@@ -22,6 +22,7 @@
     <a href="#retention">Retention and recipients</a>
     <a href="#transfers">International transfers</a>
     <a href="#rights">Your rights</a>
+    <a href="#delete">Delete your data</a>
     <a href="#contact">Contact and changes</a>
   </nav>
   <article class="document-copy">
@@ -77,6 +78,16 @@
     <div id="rights">
       <h2>Your rights</h2>
       <p>Under applicable law you can ask for access to your data, correction, deletion, restriction, and a portable copy, and you can object to processing based on legitimate interests. Email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> to use these rights. You can also complain to your local data protection authority. Where the GDPR applies, we aim to reply within one month.</p>
+    </div>
+
+    <div id="delete">
+      <h2>Delete your data</h2>
+      <p>Your vault lives on your own devices, and you can delete what Sesame's server holds about you at any time.</p>
+      <p>On a phone or computer, deleting the vault or uninstalling Sesame removes it from that device. Sesame's server never had a readable copy.</p>
+      <p>To remove one device from Sync, open Sync in Sesame on your computer and choose Remove device. Your other devices get a new vault key, and the server deletes the copy of the vault key it held for the removed device. A record that the device was removed stays until you delete the synced vault or your account.</p>
+      <p>To delete everything on Sesame's server, sign in to your Sesame account, choose Delete account on the Overview page, enter your password and type DELETE. This deletes the account at once with its sessions, licences, desktop links, security events and the synced vault with every linked device.</p>
+      <p>You can also email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> and we delete it for you and reply within one month.</p>
+      <p>A support request you sent stays, with your email address and message, until you ask us to delete it. Account emails already in the mail queue are sent or dropped within 7 days, and the server deletes them 7 days after that. The staff audit log keeps the account's ID next to any action staff took on the account, because entries in that log can't be changed or removed. If we invited you to the beta, the invitation and its entry in the staff audit log keep your email address.</p>
     </div>
 
     <div id="contact">

@@ -22,6 +22,21 @@ test('the privacy page does not promise that Sesame never receives a synced vaul
   assert.match(privacy, /hosted Sync is not available yet/)
 })
 
+test('the privacy page has a Delete your data section right after Your rights, for the link store listings use', async () => {
+  const privacy = await read('pages', 'PrivacyPage.svelte')
+  const rights = privacy.indexOf('<div id="rights">')
+  const remove = privacy.indexOf('<div id="delete">')
+  const contact = privacy.indexOf('<div id="contact">')
+  assert.ok(rights > 0 && rights < remove && remove < contact)
+  const section = privacy.slice(remove, contact)
+  assert.match(section, /<h2>Delete your data<\/h2>/)
+  assert.match(section, /choose Remove device/)
+  assert.match(section, /choose Delete account on the Overview page, enter your password and type DELETE/)
+  assert.match(section, /the synced vault with every linked device/)
+  assert.match(section, /<a href=\{`mailto:\$\{privacyEmail\}`\}>\{privacyEmail\}<\/a>/)
+  assert.match(privacy, /<a href="#rights">Your rights<\/a>\n\s*<a href="#delete">Delete your data<\/a>/)
+})
+
 test('the releases page labels a platform whose version differs and keeps a Linux download without package artifacts', async () => {
   const releases = await read('pages', 'ReleasesPage.svelte')
   assert.match(releases, /group\.version !== latest\?\.version/)
