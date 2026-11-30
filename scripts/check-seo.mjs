@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { crc32 } from 'node:zlib'
 import { loadEnv } from 'vite'
 import { routes } from '../src/lib/routes.ts'
 
@@ -12,6 +13,39 @@ const fileEnv = loadEnv('production', websiteRoot, '')
 const siteOrigin = (process.env.VITE_SESAME_SITE_ORIGIN ?? fileEnv.VITE_SESAME_SITE_ORIGIN)?.replace(/\/$/, '')
 if (!siteOrigin) throw new Error('VITE_SESAME_SITE_ORIGIN is required for the SEO check.')
 
+async function checkCardImage(path, html) {
+  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1] ?? ''
+  const width = Number(html.match(/property="og:image:width" content="(\d+)"/)?.[1])
+  const height = Number(html.match(/property="og:image:height" content="(\d+)"/)?.[1])
+  if (html.match(/name="twitter:image" content="([^"]+)"/)?.[1] !== image) errors.push(`${path}: twitter:image differs from og:image`)
+  let png
+  try {
+    png = await readFile(resolve(outputRoot, image.slice(siteOrigin.length + 1)))
+  } catch {
+    errors.push(`${path}: og:image ${image} is not in the build`)
+    return
+  }
+  const size = pngSize(png)
+  if (!size) errors.push(`${path}: og:image is not a complete PNG`)
+  else if (size.width !== width || size.height !== height) errors.push(`${path}: og:image is ${size.width}x${size.height}, not the declared ${width}x${height}`)
+}
+
+function pngSize(png) {
+  if (!png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return null
+  const types = []
+  let offset = 8
+  while (offset + 12 <= png.length) {
+    const length = png.readUInt32BE(offset)
+    const end = offset + 12 + length
+    if (end > png.length) return null
+    if (crc32(png.subarray(offset + 4, end - 4)) !== png.readUInt32BE(end - 4)) return null
+    types.push(png.subarray(offset + 4, offset + 8).toString('latin1'))
+    offset = end
+  }
+  if (offset !== png.length || types[0] !== 'IHDR' || types.at(-1) !== 'IEND' || !types.includes('IDAT')) return null
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
+}
+
 for (const route of routes) {
   const { path, title, description, index } = route
   const file = path === '/' ? resolve(outputRoot, 'index.html') : resolve(outputRoot, path.slice(1), 'index.html')
@@ -22,6 +56,7 @@ for (const route of routes) {
   if (!html.includes(`href="${canonical}"`)) errors.push(`${path}: canonical mismatch`)
   if (!html.includes(`content="${index ? 'index,follow' : 'noindex,nofollow'}"`)) errors.push(`${path}: robots mismatch`)
   if (!html.includes(`property="og:image" content="${siteOrigin}/`)) errors.push(`${path}: og:image is missing or not an absolute site URL`)
+  else await checkCardImage(path, html)
   // The home graph describes the organisation and the application, so it must
   // not appear anywhere else. /pricing carries its own FAQPage instead.
   if (path !== '/' && html.includes('SoftwareApplication')) errors.push(`${path}: home structured data leaked`)
