@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { crc32 } from 'node:zlib'
 import { loadEnv } from 'vite'
 import { routes } from '../src/lib/routes.ts'
 
@@ -24,9 +25,25 @@ async function checkCardImage(path, html) {
     errors.push(`${path}: og:image ${image} is not in the build`)
     return
   }
-  const isPng = png.subarray(1, 4).toString('latin1') === 'PNG' && png.subarray(12, 16).toString('latin1') === 'IHDR'
-  if (!isPng) errors.push(`${path}: og:image is not a PNG`)
-  else if (png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height) errors.push(`${path}: og:image is ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}, not the declared ${width}x${height}`)
+  const size = pngSize(png)
+  if (!size) errors.push(`${path}: og:image is not a complete PNG`)
+  else if (size.width !== width || size.height !== height) errors.push(`${path}: og:image is ${size.width}x${size.height}, not the declared ${width}x${height}`)
+}
+
+function pngSize(png) {
+  if (!png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return null
+  const types = []
+  let offset = 8
+  while (offset + 12 <= png.length) {
+    const length = png.readUInt32BE(offset)
+    const end = offset + 12 + length
+    if (end > png.length) return null
+    if (crc32(png.subarray(offset + 4, end - 4)) !== png.readUInt32BE(end - 4)) return null
+    types.push(png.subarray(offset + 4, offset + 8).toString('latin1'))
+    offset = end
+  }
+  if (offset !== png.length || types[0] !== 'IHDR' || types.at(-1) !== 'IEND' || !types.includes('IDAT')) return null
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
 }
 
 for (const route of routes) {
