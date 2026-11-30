@@ -124,15 +124,15 @@
   <meta property="og:title" content={route.title} />
   <meta property="og:description" content={route.description} />
   <meta property="og:url" content={canonicalUrl} />
-  <meta property="og:image" content={`${siteOrigin}/og-card.png`} />
-  <meta property="og:image:alt" content="Sesame: a password manager that works without an account, beside the desktop vault window with fictional logins" />
+  <meta property="og:image" content={`${siteOrigin}/social-card.png`} />
+  <meta property="og:image:alt" content="A password manager that works without an account, above the Sesame desktop vault window with fictional logins" />
   <meta property="og:locale" content="en_GB" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={route.title} />
   <meta name="twitter:description" content={route.description} />
-  <meta name="twitter:image" content={`${siteOrigin}/og-card.png`} />
+  <meta name="twitter:image" content={`${siteOrigin}/social-card.png`} />
 </svelte:head>
 
 <svelte:window onkeydown={closeMenuOnEscape} />

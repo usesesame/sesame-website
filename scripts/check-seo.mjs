@@ -12,6 +12,23 @@ const fileEnv = loadEnv('production', websiteRoot, '')
 const siteOrigin = (process.env.VITE_SESAME_SITE_ORIGIN ?? fileEnv.VITE_SESAME_SITE_ORIGIN)?.replace(/\/$/, '')
 if (!siteOrigin) throw new Error('VITE_SESAME_SITE_ORIGIN is required for the SEO check.')
 
+async function checkCardImage(path, html) {
+  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1] ?? ''
+  const width = Number(html.match(/property="og:image:width" content="(\d+)"/)?.[1])
+  const height = Number(html.match(/property="og:image:height" content="(\d+)"/)?.[1])
+  if (html.match(/name="twitter:image" content="([^"]+)"/)?.[1] !== image) errors.push(`${path}: twitter:image differs from og:image`)
+  let png
+  try {
+    png = await readFile(resolve(outputRoot, image.slice(siteOrigin.length + 1)))
+  } catch {
+    errors.push(`${path}: og:image ${image} is not in the build`)
+    return
+  }
+  const isPng = png.subarray(1, 4).toString('latin1') === 'PNG' && png.subarray(12, 16).toString('latin1') === 'IHDR'
+  if (!isPng) errors.push(`${path}: og:image is not a PNG`)
+  else if (png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height) errors.push(`${path}: og:image is ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}, not the declared ${width}x${height}`)
+}
+
 for (const route of routes) {
   const { path, title, description, index } = route
   const file = path === '/' ? resolve(outputRoot, 'index.html') : resolve(outputRoot, path.slice(1), 'index.html')
@@ -22,6 +39,7 @@ for (const route of routes) {
   if (!html.includes(`href="${canonical}"`)) errors.push(`${path}: canonical mismatch`)
   if (!html.includes(`content="${index ? 'index,follow' : 'noindex,nofollow'}"`)) errors.push(`${path}: robots mismatch`)
   if (!html.includes(`property="og:image" content="${siteOrigin}/`)) errors.push(`${path}: og:image is missing or not an absolute site URL`)
+  else await checkCardImage(path, html)
   // The home graph describes the organisation and the application, so it must
   // not appear anywhere else. /pricing carries its own FAQPage instead.
   if (path !== '/' && html.includes('SoftwareApplication')) errors.push(`${path}: home structured data leaked`)
