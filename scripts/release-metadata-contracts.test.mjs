@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 import { isDownloadable, parseProductRelease } from '../src/lib/product-parse.ts'
+import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
 import { compareReleaseVersions, refreshChannel, releaseSentence, summarizeRelease } from '../src/lib/release-summary.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -301,4 +302,28 @@ test('the structured data names no version when the saved release cannot back on
   const source = read('src', 'lib', 'structured-data.ts')
   assert.doesNotMatch(source, /'0\.0\.0'/)
   assert.match(source, /isDownloadable\(release\)/)
+})
+
+test('the verification script on the site matches the hash the releases page shows', () => {
+  const script = readFileSync(join(root, 'public', ...verifierScriptPath.slice(1).split('/')))
+  assert.equal(createHash('sha256').update(script).digest('hex'), verifierScriptSha256)
+})
+
+test('the signer on the site is the one the verification script pins', () => {
+  const script = read('public', ...verifierScriptPath.slice(1).split('/'))
+  const windows = releaseSigner('windows', '$($manifest.version)')
+  assert.ok(script.includes(`$expectedIdentity = "${windows}"`), windows)
+  assert.ok(script.includes(`$manifest.sigstore.issuer -ne '${releaseIssuer}'`))
+  assert.equal(releaseSigner('windows', '1.2.3'), 'https://github.com/usesesame/sesame-desktop/.github/workflows/release-early-access.yml@refs/tags/v1.2.3')
+  assert.equal(releaseSigner('linux', '1.2.3'), 'https://github.com/usesesame/sesame-desktop/.github/workflows/release-linux-early-access.yml@refs/tags/v1.2.3')
+  assert.equal(releaseIssuer, 'https://token.actions.githubusercontent.com')
+})
+
+test('the releases page shows the download check from the pinned signer', () => {
+  const page = read('src', 'pages', 'ReleasesPage.svelte')
+  assert.match(page, /id="check-a-download"/)
+  assert.match(page, /--certificate-identity \{releaseSigner\('linux', linuxVersion\)\}/)
+  assert.match(page, /--certificate-oidc-issuer \{releaseIssuer\}/)
+  assert.match(page, /\{releaseSigner\('windows', windowsVersion\)\}/)
+  assert.match(page, /\{verifierScriptSha256\}/)
 })
