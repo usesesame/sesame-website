@@ -1,19 +1,14 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import { extensionState } from '../lib/extension.svelte'
   import SourceExcerpt from '../SourceExcerpt.svelte'
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
-  import { loadExtensions, productState } from '../lib/product-state.svelte'
+  import { productState } from '../lib/product-state.svelte'
   import { excerptCommit, excerptCommitUrl } from '../lib/source-excerpts'
   import { licenceUrl, securityPolicyUrl } from '../lib/source-links'
 
   const facts = $derived(productFacts(productState.status))
   const extension = $derived(extensionState())
-
-  onMount(() => {
-    void loadExtensions()
-  })
 </script>
 
 <section class="page-hero">

@@ -8,7 +8,7 @@
   import { glideTo, stopGlideOnInput } from '../lib/glide'
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
-  import { loadExtensions, loadLatestRelease, loadStatus, productState } from '../lib/product-state.svelte'
+  import { loadLatestRelease, loadStatus, productState } from '../lib/product-state.svelte'
   import { countedLabel, loadProjectActivity, projectActivity } from '../lib/project-activity.svelte'
   import history from '../lib/release-history.json'
   import { formatReleaseDate, releaseSentence, summarizeRelease } from '../lib/release-summary'
@@ -142,7 +142,6 @@
     void loadStatus()
     void loadLatestRelease()
     void loadProjectActivity()
-    void loadExtensions()
     return stopGlideOnInput()
   })
 </script>

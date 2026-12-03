@@ -5,7 +5,7 @@
   import PlatformIcon from '../PlatformIcon.svelte'
   import { chromeExtensionNeeds, extensionState } from '../lib/extension.svelte'
   import { isDownloadable } from '../lib/product-parse'
-  import { loadExtensions, loadLatestRelease, productState } from '../lib/product-state.svelte'
+  import { loadLatestRelease, productState } from '../lib/product-state.svelte'
   import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
   import { extensionSourceUrl, releasesUrl } from '../lib/source-links'
 
@@ -18,6 +18,7 @@
   const anyAvailable = $derived([windows, linux].some((release) => isDownloadable(release)))
   const latest = $derived(summarizeRelease({ release: windows, live: productState.releaseLive.windows }, 'Windows') ?? summarizeRelease({ release: linux, live: productState.releaseLive.linux }, 'Linux'))
   const releaseNotesUrl = $derived(latest?.releaseNotesUrl)
+  const newer = $derived(productState.releaseNewer.windows ?? productState.releaseNewer.linux)
   let dialog: HTMLDialogElement | undefined = $state()
   let trigger: HTMLElement | null = null
   let cancelButton: HTMLButtonElement | undefined = $state()
@@ -111,7 +112,6 @@
 
   onMount(() => {
     void loadLatestRelease()
-    void loadExtensions()
   })
 </script>
 
@@ -119,9 +119,11 @@
   {#if anyAvailable && latest}
     <h1>Sesame <span class="mono">{latest.version}</span></h1>
     <p class="intro">This is the latest release, published on {latest.publishedOn}. {#if releaseNotesUrl}<a href={releaseNotesUrl} rel="noreferrer">Read the release notes</a>.{/if}</p>
+    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out, and this page lists its files after the site is next updated. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
   {:else}
     <h1>Releases</h1>
     <p class="intro">No desktop build has cleared the release gate yet, so there is nothing to download.</p>
+    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out, and this page lists its files after the site is next updated. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
   {/if}
 </section>
 
