@@ -155,7 +155,7 @@
         <div><dt>Opening a file</dt><dd>Sesame checks that a file is genuine before reading it, and refuses files that were tampered with, relabelled, or made by a newer version.</dd></div>
         <div><dt>Saving</dt><dd>Sesame writes a new file, checks it, and then swaps it in, so a failed save leaves the old vault as it was.</dd></div>
         <div><dt>File size</dt><dd>Sesame pads the vault file before it encrypts it, so its size does not show how long an edit was.</dd></div>
-        <div><dt>Recovery kit</dt><dd>Replacing a recovery kit rotates the vault key, so the old kit no longer opens later versions of the vault.</dd></div>
+        <div><dt>Recovery kit</dt><dd>With Sync off, replacing a recovery kit gives the vault a new key, so the old kit no longer opens later versions of the vault. With Sync on, every device shares one key and the vault keeps it, so someone with the old kit and a copy of the vault saved before the change can still read what you save afterwards. Change vault key in Sync gives every device a new key and closes that.</dd></div>
       </dl>
       <h3 class="facts-group">Keys and secrets in memory</h3>
       <dl class="hardening-facts">
