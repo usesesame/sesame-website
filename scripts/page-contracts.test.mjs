@@ -155,3 +155,27 @@ test('the privacy page covers the Android app in its scope, its contents and its
   assert.match(section, /Sesame does not keep or send that form/)
   assert.match(section, /no analytics, crash reporting, or advertising/)
 })
+
+test('the update guide points to About Sesame, where desktop 0.7.0 keeps Install and restart and Check now', async () => {
+  const guides = await read('lib', 'support-guides.ts')
+  assert.doesNotMatch(guides, /under Desktop updates/)
+  assert.match(guides, /open Settings and choose About Sesame\. Choose Install and restart when an update is ready, or Check now to look for one/)
+})
+
+test('the privacy page says the desktop app asks GitHub for new versions and how to turn that off', async () => {
+  const privacy = await read('pages', 'PrivacyPage.svelte')
+  const data = privacy.slice(privacy.indexOf('<div id="data">'), privacy.indexOf('<div id="extension">'))
+  assert.match(data, /asks GitHub whether a new version exists when it starts, once a day, and once an hour after a check that could not get through/)
+  assert.match(data, /While Sync is on, Sesame also reads the same update information from GitHub before it syncs/)
+  assert.match(data, /that switch does not stop it/)
+  assert.match(data, /A desktop linked to a Sesame account asks the account service whether the link still works and whether Sync is open, and for the account email and the Sync plan/)
+  assert.match(data, /carries no account or vault details/)
+  assert.match(data, /turn it off in Settings under About Sesame/)
+})
+
+test('the security page does not say a new recovery kit always gives the vault a new key', async () => {
+  const security = await read('pages', 'SecurityPage.svelte')
+  assert.doesNotMatch(security, /rotates the vault key/)
+  assert.match(security, /With Sync off, replacing a recovery kit gives the vault a new key/)
+  assert.match(security, /With Sync on, every device shares one key and the vault keeps it, so someone with the old kit and a copy of the vault saved before the change can still read what you save afterwards/)
+})

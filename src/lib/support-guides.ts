@@ -72,7 +72,7 @@ export const supportGroups: SupportGroup[] = [
         title: 'Update Sesame',
         summary: 'Windows updates from inside the app, and Linux packages are downloaded by hand.',
         steps: [
-          'On Windows, open Settings and choose Check now under Desktop updates.',
+          'On Windows, open Settings and choose About Sesame. Choose Install and restart when an update is ready, or Check now to look for one.',
           'On Linux, download the new package from the releases page and install it over the old one.',
           'After you replace an AppImage, start it once so it refreshes the browser helper.',
         ],
