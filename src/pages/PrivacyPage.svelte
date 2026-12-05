@@ -35,6 +35,8 @@
     <div id="data">
       <h2>What we process</h2>
       <p>The desktop app keeps your vault entries, unlock material, imported exports, 2FA seeds, backup codes, and recovery notes on your device. The website and the account service are not built to receive them. If you turn on Sync, the desktop app sends an encrypted copy of your vault to the sync server you choose. {facts.syncAvailable ? 'That is a server you run or Sesame\'s hosted Sync.' : 'That is a server you run, because hosted Sync is not available yet.'} The copy is encrypted on your device, so the server holds data it cannot read.</p>
+      <p>The desktop app asks GitHub whether a new version exists when it starts, once a day, and once an hour after a check that could not get through. The request carries no account or vault details, and GitHub sees your IP address and the time of each check. You can turn it off in Settings under About Sesame. While Sync is on, Sesame also reads the same update information from GitHub before it syncs, at most once an hour or every five minutes after a failed try, to learn the oldest version Sync accepts, and that switch does not stop it.</p>
+      <p>A desktop linked to a Sesame account asks the account service whether the link still works and whether Sync is open, and for the account email and the Sync plan when it starts and each time you open Settings. The request carries the desktop link token and nothing from the vault. A desktop paired with your own server does not make it.</p>
       <p>If you create a website account, the account service handles this data:</p>
       <ul>
         <li>Your email address, whether it is verified, a salted password hash, and the Terms and Privacy Policy versions you accepted.</li>
