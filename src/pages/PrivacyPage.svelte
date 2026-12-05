@@ -9,8 +9,8 @@
 
 <section class="page-hero compact-page-hero legal-hero">
   <h1>Privacy policy</h1>
-  <p class="intro">Sesame keeps your vault on your computer and cannot read it. This policy explains the limited data the website and account service handle, what the browser extension does, and your rights under the GDPR, UK GDPR, and similar laws.</p>
-  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, and the Sesame browser extension</p>
+  <p class="intro">Sesame keeps your vault on your own devices and cannot read it. This policy explains the limited data the website and account service handle, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
+  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, the Sesame browser extension, and the Sesame Android app</p>
 </section>
 <section class="section document-section">
   <nav class="document-nav" aria-label="On this page">
@@ -18,6 +18,7 @@
     <a href="#controller">Who we are</a>
     <a href="#data">Data we process</a>
     <a href="#extension">Browser extension</a>
+    <a href="#android">Android app</a>
     <a href="#basis">Purposes and legal bases</a>
     <a href="#retention">Retention and recipients</a>
     <a href="#transfers">International transfers</a>
@@ -28,7 +29,7 @@
   <article class="document-copy">
     <div id="controller">
       <h2>Who is responsible</h2>
-      <p>Sesame runs the desktop app and the website at {siteHost}. For the optional website account, Sesame is the data controller. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>. {facts.privacyControllerSentence}</p>
+      <p>Sesame runs the desktop app, the Android app and the website at {siteHost}. For the optional website account, Sesame is the data controller. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>. {facts.privacyControllerSentence}</p>
     </div>
 
     <div id="data">
@@ -50,6 +51,13 @@
       <p>The browser extension has no server and no account. It asks the desktop app for the value you want, and the desktop app answers only after you approve. To do this, the extension reads the structure of the form on the active tab and writes the approved value into it.</p>
       <p>If you choose Save this login after Sesame filled a sign-up form, the extension reads the new username and password from that form and sends them to the desktop app for your approval. A password the extension generates in the change password flow stays in memory until you save it, close the tab, leave the site, or ten minutes pass. Other credential values stay in memory only while a request or an approval is open.</p>
       <p>The extension writes none of these values to browser storage, logs, or any server. Its browser storage holds only the sites where you paused the inline button and whether onboarding was shown. It sends nothing to Sesame or to anyone else.</p>
+    </div>
+
+    <div id="android">
+      <h2>The Android app</h2>
+      <p>The Android app keeps your vault on your phone, encrypted with your master password, and it needs no account. Android backup and device transfer leave it out.</p>
+      <p>The app connects to the network only for Sync and PC link, and only after you set them up. Sync sends an encrypted copy of your vault, the phone's public keys and the device name "Android phone" to {facts.syncAvailable ? 'Sesame\'s hosted Sync or a server you run' : 'a server you run, because hosted Sync is not available yet'}, and the server cannot read the vault. PC link fetches an encrypted copy of your desktop vault from your computer over your local network.</p>
+      <p>When you pick Sesame as your autofill service, Android shows it the form you are filling so it can offer matching logins, and Sesame does not keep or send that form. The app has no analytics, crash reporting, or advertising.</p>
     </div>
 
     <div id="basis">
