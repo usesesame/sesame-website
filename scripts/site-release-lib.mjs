@@ -314,10 +314,39 @@ export async function currentRevision(releasesRoot) {
   }
 }
 
-export function parseCaddyfileHeaders(caddyfileText) {
+function siteBlockLines(caddyfileText, siteHost) {
+  if (typeof siteHost !== 'string' || !/^[a-z0-9.-]+$/.test(siteHost)) throw new Error('The Caddyfile check needs the site host, such as usesesame.app.')
+  const blocks = []
+  let current = null
+  for (const line of caddyfileText.split('\n')) {
+    if (current) {
+      if (line.replace(/\s+$/, '') === '}') {
+        blocks.push(current)
+        current = null
+      } else {
+        current.lines.push(line)
+      }
+      continue
+    }
+    const opening = line.match(/^(\S[^{]*?)\s*\{\s*$/)
+    if (opening) current = { addresses: opening[1].split(/[\s,]+/).filter(Boolean), lines: [] }
+  }
+  const matching = blocks.filter((block) => block.addresses.some((address) => address.replace(/^https?:\/\//, '').replace(/:\d+$/, '') === siteHost))
+  if (matching.length === 0) throw new Error(`The Caddyfile has no site block for ${siteHost}.`)
+  if (matching.length > 1) throw new Error(`The Caddyfile has more than one site block for ${siteHost}.`)
+  return matching[0].lines
+}
+
+export function siteHostFromSitemap(sitemapText) {
+  const location = String(sitemapText).match(/<loc>\s*(https:\/\/[^<\s]+)\s*<\/loc>/)
+  if (!location) throw new Error('The built sitemap names no https page, so the site host is unknown.')
+  return new URL(location[1]).hostname
+}
+
+export function parseCaddyfileHeaders(caddyfileText, siteHost) {
   const directives = new Map()
   const rules = []
-  const lines = caddyfileText.split('\n')
+  const lines = siteBlockLines(caddyfileText, siteHost)
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index].trim()
     if (line === 'header {') {

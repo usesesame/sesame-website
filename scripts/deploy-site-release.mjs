@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { readFile } from 'node:fs/promises'
 
-import { applySwitch, compareCaddyfileWithPolicy, currentRevision, parseCaddyfileHeaders, parseHeadersPolicy, readDeployedState, resolveSwitchTarget, validateRevision } from './site-release-lib.mjs'
+import { applySwitch, compareCaddyfileWithPolicy, currentRevision, parseCaddyfileHeaders, parseHeadersPolicy, readDeployedState, resolveSwitchTarget, siteHostFromSitemap, validateRevision } from './site-release-lib.mjs'
 
 const [releasesInput, command, ...rest] = process.argv.slice(2)
 if (!releasesInput || !command) {
@@ -45,11 +45,12 @@ if (command === 'validate') {
   const [revision, caddyfile] = rest
   if (!revision || !caddyfile) throw new Error('Usage: ... caddy-check <revision> <Caddyfile>')
   const policy = parseHeadersPolicy(await readFile(path.join(releasesRoot, 'releases', revision, '_headers'), 'utf8'))
-  const differences = compareCaddyfileWithPolicy(parseCaddyfileHeaders(await readFile(caddyfile, 'utf8')), policy)
+  const siteHost = siteHostFromSitemap(await readFile(path.join(releasesRoot, 'releases', revision, 'sitemap.xml'), 'utf8'))
+  const differences = compareCaddyfileWithPolicy(parseCaddyfileHeaders(await readFile(caddyfile, 'utf8'), siteHost), policy)
   if (differences.length > 0) {
     throw new Error(`The Caddyfile disagrees with the built header policy:\n${differences.map((line) => `  ${line}`).join('\n')}`)
   }
-  process.stdout.write(`The Caddyfile serves exactly the policy built into release ${revision}.\n`)
+  process.stdout.write(`The ${siteHost} block of the Caddyfile serves exactly the policy built into release ${revision}.\n`)
 } else {
   throw new Error('Usage: node scripts/deploy-site-release.mjs <releases-root> <validate|switch|rollback|status|caddy-check> ...')
 }

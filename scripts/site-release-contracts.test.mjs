@@ -10,6 +10,7 @@ import {
   collectInlineScriptHashes,
   compareCaddyfileWithPolicy,
   parseCaddyfileHeaders,
+  siteHostFromSitemap,
   parseHeadersPolicy,
   readDeployedState,
   resolveSwitchTarget,
@@ -129,16 +130,52 @@ usesesame.app {
   header /assets/* Cache-Control "public, max-age=31536000, immutable"
 }
 `
-  assert.deepEqual(compareCaddyfileWithPolicy(parseCaddyfileHeaders(caddyfile), policy), [])
+  assert.deepEqual(compareCaddyfileWithPolicy(parseCaddyfileHeaders(caddyfile, 'usesesame.app'), policy), [])
 
   const staleHash = caddyfile.replace(inlineHash, `'sha256-${'B'.repeat(43)}='`)
-  const differences = compareCaddyfileWithPolicy(parseCaddyfileHeaders(staleHash), parseHeadersPolicy(headersText(inlineHash)))
+  const differences = compareCaddyfileWithPolicy(parseCaddyfileHeaders(staleHash, 'usesesame.app'), parseHeadersPolicy(headersText(inlineHash)))
   assert.ok(differences.some((line) => /content-security-policy/i.test(line)))
 
   const droppedOrigin = caddyfile.replace('connect-src \'self\' https://api.test.invalid', 'connect-src \'self\'')
-  assert.ok(compareCaddyfileWithPolicy(parseCaddyfileHeaders(droppedOrigin), policy).length > 0)
+  assert.ok(compareCaddyfileWithPolicy(parseCaddyfileHeaders(droppedOrigin, 'usesesame.app'), policy).length > 0)
 
-  assert.throws(() => parseCaddyfileHeaders('site { encode gzip }'), /does not serve the site Content-Security-Policy/)
+  assert.throws(() => parseCaddyfileHeaders('usesesame.app {\n  encode gzip\n}\n', 'usesesame.app'), /does not serve the site Content-Security-Policy/)
+})
+
+test('the Caddyfile check reads only the block that serves the site host', () => {
+  const policy = parseHeadersPolicy(headersText(inlineHash, 'https://api.test.invalid'))
+  const siteBlock = `usesesame.app, www.usesesame.app {
+  redir @www https://usesesame.app{uri} permanent
+  header {
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security "max-age=63072000; includeSubDomains"
+    Content-Security-Policy "default-src 'self'; script-src 'self' ${inlineHash}; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.test.invalid; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    ?Cache-Control "no-cache"
+    -Server
+  }
+  header /assets/* Cache-Control "public, max-age=31536000, immutable"
+}
+`
+  const mailBlock = `mail.usesesame.app {
+  header {
+    Referrer-Policy "same-origin"
+    Content-Security-Policy "default-src 'none'"
+  }
+  header /assets/* Cache-Control "no-store"
+}
+`
+  const caddyfile = `{\n  email admin@usesesame.app\n}\n\n${siteBlock}\n${mailBlock}`
+  assert.deepEqual(compareCaddyfileWithPolicy(parseCaddyfileHeaders(caddyfile, 'usesesame.app'), policy), [])
+  assert.deepEqual(compareCaddyfileWithPolicy(parseCaddyfileHeaders(`${mailBlock}\n${siteBlock}`, 'usesesame.app'), policy), [])
+  assert.ok(compareCaddyfileWithPolicy(parseCaddyfileHeaders(caddyfile, 'mail.usesesame.app'), policy).length > 0)
+  assert.throws(() => parseCaddyfileHeaders(mailBlock, 'usesesame.app'), /no site block for usesesame\.app/)
+  assert.throws(() => parseCaddyfileHeaders(`${siteBlock}\n${siteBlock}`, 'usesesame.app'), /more than one site block for usesesame\.app/)
+  assert.throws(() => parseCaddyfileHeaders(caddyfile), /site host/)
+
+  assert.equal(siteHostFromSitemap('<urlset><url><loc>https://usesesame.app/</loc></url></urlset>'), 'usesesame.app')
+  assert.throws(() => siteHostFromSitemap('<urlset></urlset>'), /site host is unknown/)
 })
 
 test('switch, rollback, and failed validation preserve the live tree', async () => {
