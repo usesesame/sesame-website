@@ -1,1 +1,2 @@
 * text=auto eol=lf
+public/verify/*.ps1 -text

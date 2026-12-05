@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { loadExtensions, loadStatus, productState } from '../lib/product-state.svelte'
+  import { loadStatus, productState } from '../lib/product-state.svelte'
   import { productFacts, syncPricePhrase } from '../lib/product-facts'
   import { chromeExtensionNeeds, extensionSentence, extensionState } from '../lib/extension.svelte'
   import { extensionSourceUrl, selfHostingUrl } from '../lib/source-links'
@@ -10,10 +10,6 @@
 
   onMount(() => {
     void loadStatus()
-  })
-
-  onMount(() => {
-    void loadExtensions()
   })
 </script>
 

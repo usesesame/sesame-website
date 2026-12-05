@@ -1,5 +1,5 @@
 import { parseExtensions } from './extension-parse'
-import { getExtensions, getLatestLinuxRelease, getLatestWindowsRelease, getPlans, getProductStatus } from './product'
+import { getLatestLinuxRelease, getLatestWindowsRelease, getPlans, getProductStatus } from './product'
 import { fallbackPlans, withSiteWording } from './product-facts'
 import { parseProductRelease, parseProductStatus } from './product-parse'
 import { refreshChannel } from './release-summary'
@@ -15,16 +15,12 @@ export const productState = $state({
   plans: fallbackPlans,
   extensions: parseExtensions(rawExtensions) ?? [],
   releaseLive: { windows: false, linux: false },
+  releaseNewer: { windows: undefined as string | undefined, linux: undefined as string | undefined },
 })
 
 export async function loadStatus(): Promise<void> {
   const value = await getProductStatus()
   if (value) productState.status = value
-}
-
-export async function loadExtensions(): Promise<void> {
-  const value = await getExtensions()
-  if (value) productState.extensions = value
 }
 
 export async function loadPlans(): Promise<void> {
@@ -37,8 +33,8 @@ export async function loadLatestRelease(): Promise<void> {
     refreshChannel({ release: productState.release, live: productState.releaseLive.windows }, getLatestWindowsRelease),
     refreshChannel({ release: productState.linuxRelease, live: productState.releaseLive.linux }, getLatestLinuxRelease),
   ])
-  productState.release = windows.release
   productState.releaseLive.windows = windows.live
-  productState.linuxRelease = linux.release
+  productState.releaseNewer.windows = windows.newer
   productState.releaseLive.linux = linux.live
+  productState.releaseNewer.linux = linux.newer
 }

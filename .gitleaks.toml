@@ -1,0 +1,25 @@
+title = "Sesame website reviewed secret-scan exceptions"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Commit and SHA-256 pins of the desktop design tokens"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''scripts/design-tokens-contract\.mjs$''']
+regexes = ['''^[0-9a-f]{40}$''', '''^[0-9a-f]{64}$''']
+
+[[allowlists]]
+description = "Cipher name in the security page copy"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''src/pages/SecurityPage\.svelte$''']
+regexes = ['''^XChaCha20-Poly1305$''']
+
+[[allowlists]]
+description = "IndexNow key, which the site publishes at its own address by design"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''scripts/build-static-routes\.mjs$''', '''scripts/site-release-lib\.mjs$''']
+regexes = ['''^a7f3c1e94b2d48a6b5e0c9d7f8a1b3c2(\.txt)?$''']
