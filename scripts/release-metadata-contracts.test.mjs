@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 import { isDownloadable, parseProductRelease } from '../src/lib/product-parse.ts'
-import { refreshChannel, releaseSentence, summarizeRelease } from '../src/lib/release-summary.ts'
+import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
+import { compareReleaseVersions, refreshChannel, releaseSentence, summarizeRelease } from '../src/lib/release-summary.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const read = (...parts) => readFileSync(join(root, ...parts), 'utf8')
@@ -209,19 +210,76 @@ test('a failed, invalid or throwing update keeps the saved release', async () =>
   assert.deepEqual(await refreshChannel(saved, async () => { throw new Error('network') }), saved)
 })
 
-test('a valid update replaces the saved release and marks it live', async () => {
+test('an update with a different address or hash for the same version keeps the saved files', async () => {
   const saved = channel(available(), false)
-  const update = parse(available({ version: '1.2.4' }))
-  const next = await refreshChannel(saved, async () => update)
-  assert.equal(next.live, true)
-  assert.equal(next.release.version, '1.2.4')
+  for (const update of [
+    available({ url: `${base}/download/v1.2.3/Other.AppImage` }),
+    available({ sha256: digest('other appimage') }),
+    available({ artifacts: [artifact({ sha256: digest('other deb') })] }),
+  ]) {
+    const next = await refreshChannel(saved, async () => parse(update))
+    assert.deepEqual(next, saved)
+  }
 })
 
-test('a valid update that withdraws the release removes the version claim', async () => {
+test('an update for the same version and hash only marks the saved release live', async () => {
   const saved = channel(available(), false)
-  const next = await refreshChannel(saved, async () => parse(unavailable()))
-  assert.equal(next.live, true)
-  assert.equal(summarizeRelease(next, 'Linux'), null)
+  const next = await refreshChannel(saved, async () => parse(available({ message: 'Changed text.' })))
+  assert.deepEqual(next, { ...saved, live: true })
+})
+
+test('an update naming a newer version is only a hint and keeps the saved files', async () => {
+  const saved = channel(available(), false)
+  const next = await refreshChannel(saved, async () => parse(available({ version: '1.2.4', url: `${base}/download/v1.2.4/Example.AppImage`, sha256: digest('newer') })))
+  assert.deepEqual(next, { ...saved, newer: '1.2.4' })
+})
+
+test('an older, unparseable or withdrawn update keeps the saved release and shows no hint', async () => {
+  const saved = channel(available(), false)
+  for (const update of [
+    available({ version: '1.2.2' }),
+    available({ version: '1.2.4-beta.1' }),
+    available({ version: '01.2.4' }),
+    available({ version: 'v1.2.4' }),
+    unavailable(),
+  ]) {
+    assert.deepEqual(await refreshChannel(saved, async () => parse(update)), saved)
+  }
+})
+
+test('versions compare by number and refuse anything but three plain numbers', () => {
+  assert.equal(compareReleaseVersions('0.10.0', '0.9.0'), 1)
+  assert.equal(compareReleaseVersions('0.9.0', '0.10.0'), -1)
+  assert.equal(compareReleaseVersions('1.2.3', '1.2.3'), 0)
+  for (const value of ['1.2', '1.2.3.4', '1.2.3-rc.1', ' 1.2.3', '1.2.3 ', '01.2.3', '1.2.x', '']) {
+    assert.equal(compareReleaseVersions(value, '1.2.3'), null, value)
+  }
+})
+
+test('a newer version with no saved release is only a hint', async () => {
+  const saved = channel(unavailable(), false)
+  assert.deepEqual(await refreshChannel(saved, async () => parse(available())), { ...saved, newer: '1.2.3' })
+})
+
+test('the page state never takes a release or an extension listing from the API', () => {
+  const state = read('src', 'lib', 'product-state.svelte.ts')
+  assert.doesNotMatch(state, /productState\.(release|linuxRelease|extensions)\s*=/)
+  for (const file of ['product.ts', 'product-state.svelte.ts']) {
+    assert.doesNotMatch(read('src', 'lib', file), /v1\/extensions|getExtensions/)
+  }
+  for (const page of ['HomePage', 'ReleasesPage', 'RoadmapPage', 'SecurityPage', 'SupportPage']) {
+    assert.doesNotMatch(read('src', 'pages', `${page}.svelte`), /loadExtensions|getExtensions/)
+  }
+})
+
+test('the newer build hint links only to the fixed releases page', () => {
+  const page = read('src', 'pages', 'ReleasesPage.svelte')
+  const hints = [...page.matchAll(/<p class="release-newer">[\s\S]*?<\/p>/g)].map((match) => match[0])
+  assert.ok(hints.length > 0)
+  for (const hint of hints) {
+    const links = [...hint.matchAll(/href=(\{`[^`]*`\}|"[^"]*"|\{[^}`]*\})/g)].map((match) => match[1])
+    assert.deepEqual(links, ['{`${releasesUrl}/tag/v${newer}`}'])
+  }
 })
 
 test('the home page loads the current release and builds its summary from the shared source', () => {
@@ -244,4 +302,28 @@ test('the structured data names no version when the saved release cannot back on
   const source = read('src', 'lib', 'structured-data.ts')
   assert.doesNotMatch(source, /'0\.0\.0'/)
   assert.match(source, /isDownloadable\(release\)/)
+})
+
+test('the verification script on the site matches the hash the releases page shows', () => {
+  const script = readFileSync(join(root, 'public', ...verifierScriptPath.slice(1).split('/')))
+  assert.equal(createHash('sha256').update(script).digest('hex'), verifierScriptSha256)
+})
+
+test('the signer on the site is the one the verification script pins', () => {
+  const script = read('public', ...verifierScriptPath.slice(1).split('/'))
+  const windows = releaseSigner('windows', '$($manifest.version)')
+  assert.ok(script.includes(`$expectedIdentity = "${windows}"`), windows)
+  assert.ok(script.includes(`$manifest.sigstore.issuer -ne '${releaseIssuer}'`))
+  assert.equal(releaseSigner('windows', '1.2.3'), 'https://github.com/usesesame/sesame-desktop/.github/workflows/release-early-access.yml@refs/tags/v1.2.3')
+  assert.equal(releaseSigner('linux', '1.2.3'), 'https://github.com/usesesame/sesame-desktop/.github/workflows/release-linux-early-access.yml@refs/tags/v1.2.3')
+  assert.equal(releaseIssuer, 'https://token.actions.githubusercontent.com')
+})
+
+test('the releases page shows the download check from the pinned signer', () => {
+  const page = read('src', 'pages', 'ReleasesPage.svelte')
+  assert.match(page, /id="check-a-download"/)
+  assert.match(page, /--certificate-identity \{releaseSigner\('linux', linuxVersion\)\}/)
+  assert.match(page, /--certificate-oidc-issuer \{releaseIssuer\}/)
+  assert.match(page, /\{releaseSigner\('windows', windowsVersion\)\}/)
+  assert.match(page, /\{verifierScriptSha256\}/)
 })

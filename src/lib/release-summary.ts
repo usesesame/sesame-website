@@ -1,7 +1,7 @@
 import type { ProductRelease } from './product'
 import { isDownloadable } from './product-parse.ts'
 
-export type ReleaseChannel = { release: ProductRelease | null; live: boolean }
+export type ReleaseChannel = { release: ProductRelease | null; live: boolean; newer?: string }
 
 export type ReleaseSummary = {
   platform: string
@@ -13,13 +13,38 @@ export type ReleaseSummary = {
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+const releaseNumber = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/
+
+export function compareReleaseVersions(first: string, second: string): number | null {
+  const left = releaseNumber.exec(first)
+  const right = releaseNumber.exec(second)
+  if (!left || !right) return null
+  for (let index = 1; index <= 3; index += 1) {
+    const difference = Number(left[index]) - Number(right[index])
+    if (difference !== 0) return Math.sign(difference)
+  }
+  return 0
+}
+
+function fileList(release: ProductRelease): string {
+  const artifacts = (release.artifacts ?? []).map((artifact) => `${artifact.name} ${artifact.url} ${artifact.sha256}`).sort()
+  return JSON.stringify([release.url, release.sha256, artifacts])
+}
+
 export async function refreshChannel(current: ReleaseChannel, load: () => Promise<ProductRelease | null>): Promise<ReleaseChannel> {
+  let answer: ProductRelease | null
   try {
-    const release = await load()
-    return release ? { release, live: true } : current
+    answer = await load()
   } catch {
     return current
   }
+  if (!answer || !isDownloadable(answer) || !answer.version) return current
+  const saved = current.release && isDownloadable(current.release) ? current.release : null
+  if (!saved?.version) return releaseNumber.test(answer.version) ? { ...current, newer: answer.version } : current
+  const order = compareReleaseVersions(answer.version, saved.version)
+  if (order === 0 && fileList(answer) === fileList(saved)) return { ...current, live: true }
+  if (order === 1) return { ...current, newer: answer.version }
+  return current
 }
 
 export function summarizeRelease(channel: ReleaseChannel, platform: string): ReleaseSummary | null {

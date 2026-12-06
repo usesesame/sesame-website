@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -5,6 +6,7 @@ import { chromeExtensionState, parseExtensions } from '../src/lib/extension-pars
 import { IMPORT_FORMAT_COUNT } from '../src/lib/product-facts.ts'
 import { isDownloadable, parseProductRelease, parseProductStatus } from '../src/lib/product-parse.ts'
 import { notFoundRoute, routes } from '../src/lib/routes.ts'
+import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outputRoot = resolve(websiteRoot, 'dist')
@@ -66,11 +68,25 @@ for (const route of checked) {
     errors.push(`${route.path}: structured data names a version that latest-release.json does not publish`)
   }
 
+  if (route.path === '/releases') {
+    const expected = ['id="check-a-download"', `href="${verifierScriptPath}"`, verifierScriptSha256, releaseIssuer]
+    if (isDownloadable(release) && release.version) expected.push(releaseSigner('windows', release.version))
+    if (isDownloadable(linuxRelease) && linuxRelease.version) expected.push(releaseSigner('linux', linuxRelease.version))
+    for (const text of expected) if (!html.includes(text)) errors.push(`/releases: the download check is missing ${text}`)
+  }
+
   if (publicDownload && /invite-only/i.test(html)) errors.push(`${route.path}: invite-only claim while the public download is open`)
   if (publicDownload && html.includes('Private beta')) errors.push(`${route.path}: private beta claim while the public download is open`)
   if (!publicDownload && (html.includes('Public beta') || html.includes('Public download available'))) {
     errors.push(`${route.path}: public availability claim while the download is closed`)
   }
+}
+
+try {
+  const served = await readFile(resolve(outputRoot, verifierScriptPath.slice(1)))
+  if (createHash('sha256').update(served).digest('hex') !== verifierScriptSha256) errors.push(`${verifierScriptPath} in the build does not match the SHA-256 the releases page shows`)
+} catch {
+  errors.push(`${verifierScriptPath} is missing from the build output`)
 }
 
 let security = ''

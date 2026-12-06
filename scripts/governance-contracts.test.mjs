@@ -129,6 +129,24 @@ const jobBlock = (body, name) => {
   return body.slice(start).split(/^ {2}[a-z0-9_-]+:$/m)[1]
 }
 
+test('CI scans the whole history for secrets with the pinned scanner and the reviewed exceptions', () => {
+  const secrets = jobBlock(read('.github', 'workflows', 'ci.yml'), 'secrets')
+  assert.match(secrets, /actions\/checkout@[0-9a-f]{40} # [^\n]+\n\s+with:\n\s+fetch-depth: 0\n\s+persist-credentials: false\n/, 'the scan needs every commit and no token')
+  assert.match(secrets, /run: go run github\.com\/zricethezav\/gitleaks\/v8@v8\.30\.1 git --redact --verbose --log-opts="--all --full-history -m" \.$/m, 'the scan reads every branch and the diffs of merge commits')
+  assert.doesNotMatch(secrets, /continue-on-error|--exit-code|--no-git/, 'a finding must fail the job')
+  const config = read('.gitleaks.toml')
+  assert.match(config, /\[extend\]\nuseDefault = true\n/, 'the reviewed exceptions extend the default rules')
+  assert.doesNotMatch(config, /disabledRules|\[\[rules\]\]/, 'the exceptions narrow findings and never drop a rule')
+  for (const block of config.split('[[allowlists]]').slice(1)) {
+    assert.match(block, /^paths = \[/m, 'every exception names the files it covers')
+    assert.match(block, /^condition = "AND"$/m, 'every exception needs both its path and its pattern')
+    assert.doesNotMatch(block, /^regexTarget = "line"$/m, 'a line exception would also hide another secret on that line')
+    for (const pattern of block.match(/^regexes = \[(.*)\]$/m)[1].split(/,\s*/)) {
+      assert.match(pattern, /^'''\^.*\$'''$/, 'an exception matches the whole reviewed value, not part of it')
+    }
+  }
+})
+
 test('the upkeep workflow runs weekly or on demand and never from a pull request', () => {
   const body = read('.github', 'workflows', 'upkeep.yml')
   const trigger = body.slice(body.search(/^on:/m), body.search(/^permissions:/m))

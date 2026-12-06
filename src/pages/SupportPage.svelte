@@ -1,10 +1,9 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import { chromeExtensionNeeds, extensionSentence, extensionState } from '../lib/extension.svelte'
   import FaqItem from '../FaqItem.svelte'
   import { buildIn } from '../lib/build-in'
   import { IMPORT_FORMAT_COUNT, productFacts } from '../lib/product-facts'
-  import { loadExtensions, productState } from '../lib/product-state.svelte'
+  import { productState } from '../lib/product-state.svelte'
   import { accountUrl } from '../lib/runtime-config'
   import { securityPolicyUrl, sourceOrg } from '../lib/source-links'
   import { supportGroups } from '../lib/support-guides'
@@ -27,10 +26,6 @@
       .filter((group) => group.guides.length > 0),
   )
   const shownCount = $derived(shownGroups.reduce((total, group) => total + group.guides.length, 0))
-
-  onMount(() => {
-    void loadExtensions()
-  })
 </script>
 
 <section class="page-hero support-hero">

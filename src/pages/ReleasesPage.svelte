@@ -5,8 +5,10 @@
   import PlatformIcon from '../PlatformIcon.svelte'
   import { chromeExtensionNeeds, extensionState } from '../lib/extension.svelte'
   import { isDownloadable } from '../lib/product-parse'
-  import { loadExtensions, loadLatestRelease, productState } from '../lib/product-state.svelte'
+  import { loadLatestRelease, productState } from '../lib/product-state.svelte'
   import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
+  import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../lib/release-verifier'
+  import { siteOrigin } from '../lib/runtime-config'
   import { extensionSourceUrl, releasesUrl } from '../lib/source-links'
 
   type FileRow = { key: string; label: string; detail: string; name: string; url: string; sha256: string }
@@ -18,6 +20,7 @@
   const anyAvailable = $derived([windows, linux].some((release) => isDownloadable(release)))
   const latest = $derived(summarizeRelease({ release: windows, live: productState.releaseLive.windows }, 'Windows') ?? summarizeRelease({ release: linux, live: productState.releaseLive.linux }, 'Linux'))
   const releaseNotesUrl = $derived(latest?.releaseNotesUrl)
+  const newer = $derived(productState.releaseNewer.windows ?? productState.releaseNewer.linux)
   let dialog: HTMLDialogElement | undefined = $state()
   let trigger: HTMLElement | null = null
   let cancelButton: HTMLButtonElement | undefined = $state()
@@ -107,11 +110,16 @@
     return hash.match(/.{1,8}/g) ?? []
   }
 
+  const windowsVersion = $derived(windows && isDownloadable(windows) && windows.version ? windows.version : '<version>')
+  const windowsInstaller = $derived(windows && isDownloadable(windows) && windows.url ? fileName(windows.url) : 'Sesame_<version>_x64-setup.exe')
+  const linuxVersion = $derived(linux && isDownloadable(linux) && linux.version ? linux.version : '<version>')
+  const linuxPackage = $derived(linux && isDownloadable(linux) && linux.artifacts?.length ? orderLinuxArtifacts(linux.artifacts)[0].name : linux && isDownloadable(linux) && linux.url ? fileName(linux.url) : 'Sesame_<version>_amd64.deb')
+  const verifierUrl = `${siteOrigin}${verifierScriptPath}`
+
   const earlier = $derived(history.filter((entry) => entry.version !== latest?.version))
 
   onMount(() => {
     void loadLatestRelease()
-    void loadExtensions()
   })
 </script>
 
@@ -119,9 +127,11 @@
   {#if anyAvailable && latest}
     <h1>Sesame <span class="mono">{latest.version}</span></h1>
     <p class="intro">This is the latest release, published on {latest.publishedOn}. {#if releaseNotesUrl}<a href={releaseNotesUrl} rel="noreferrer">Read the release notes</a>.{/if}</p>
+    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out, and this page lists its files after the site is next updated. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
   {:else}
     <h1>Releases</h1>
     <p class="intro">No desktop build has cleared the release gate yet, so there is nothing to download.</p>
+    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out, and this page lists its files after the site is next updated. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
   {/if}
 </section>
 
@@ -175,6 +185,65 @@
       </div>
     </div>
   {/if}
+
+  <div class="release-verify" id="check-a-download">
+    <h2>Check a download</h2>
+    <p class="release-note">Use the steps and signer on this page, not the ones on the GitHub release. Anyone who could change a release could change its instructions too, and this site is published separately.</p>
+
+    <div class="release-group">
+      <div class="release-group-head">
+        <PlatformIcon name="windows" size={34} />
+        <h3>Windows</h3>
+      </div>
+      <ol class="release-steps">
+        <li>
+          <p>Download every file of the release into an empty folder, then install Cosign.</p>
+          <pre><code>gh release download v{windowsVersion} --repo usesesame/sesame-desktop
+winget install sigstore.cosign</code></pre>
+        </li>
+        <li>
+          <p>Download the <a href={verifierScriptPath}>verification script</a> from this site into the same folder and check its SHA-256.</p>
+          <pre><code>Invoke-WebRequest {verifierUrl} -OutFile verify-sesame-release.ps1
+(Get-FileHash .\verify-sesame-release.ps1).Hash.ToLower()</code></pre>
+          <p>It must print <code class="release-inline-hash">{verifierScriptSha256}</code>.</p>
+        </li>
+        <li>
+          <p>Run it in that folder. A pass ends with "Sigstore release workflow verified for Sesame {windowsVersion}."</p>
+          <pre><code>Unblock-File .\verify-sesame-release.ps1
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+.\verify-sesame-release.ps1 -Installer .\{windowsInstaller} -EvidenceDirectory .</code></pre>
+          <p>The policy change lasts only for this window. If the script says Cosign is required after you installed it, download Cosign into its own empty folder and add only that folder to the path for this window.</p>
+          <pre><code>$tools = New-Item -ItemType Directory -Path "$env:TEMP\sesame-cosign-$(Get-Random)"
+curl.exe -L -o "$tools\cosign.exe" https://github.com/sigstore/cosign/releases/latest/download/cosign-windows-amd64.exe
+$env:Path = "$tools;$env:Path"</code></pre>
+        </li>
+      </ol>
+    </div>
+
+    <div class="release-group">
+      <div class="release-group-head">
+        <PlatformIcon name="linux" size={34} />
+        <h3>Linux</h3>
+      </div>
+      <ol class="release-steps">
+        <li>
+          <p>Download the package and its <span class="mono">.sigstore.json</span> file from the release, then check them with Cosign. Use the same command with the name of the RPM or the AppImage to check those.</p>
+          <pre><code>cosign verify-blob {linuxPackage} \
+  --bundle {linuxPackage}.sigstore.json \
+  --certificate-identity {releaseSigner('linux', linuxVersion)} \
+  --certificate-oidc-issuer {releaseIssuer}</code></pre>
+          <p>A pass prints "Verified OK".</p>
+        </li>
+      </ol>
+    </div>
+
+    <dl class="release-signers">
+      <div><dt>Windows signer</dt><dd><code>{releaseSigner('windows', windowsVersion)}</code></dd></div>
+      <div><dt>Linux signer</dt><dd><code>{releaseSigner('linux', linuxVersion)}</code></dd></div>
+      <div><dt>Issuer</dt><dd><code>{releaseIssuer}</code></dd></div>
+    </dl>
+    <p class="release-note">For another version, change the version after <span class="mono">refs/tags/v</span>. The script works out the Windows signer the same way from the version it checks.</p>
+  </div>
 
   <div class="release-history">
     <h2>Earlier releases</h2>

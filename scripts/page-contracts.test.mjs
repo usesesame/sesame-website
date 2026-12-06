@@ -155,3 +155,23 @@ test('the privacy page covers the Android app in its scope, its contents and its
   assert.match(section, /Sesame does not keep or send that form/)
   assert.match(section, /no analytics, crash reporting, or advertising/)
 })
+
+test('the Windows check changes the script policy and the path only for its own window', async () => {
+  const releases = await read('pages', 'ReleasesPage.svelte')
+  assert.match(releases, /Unblock-File \.\\verify-sesame-release\.ps1\nSet-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force\n\.\\verify-sesame-release\.ps1 /)
+  assert.match(releases, /\$tools = New-Item -ItemType Directory -Path "\$env:TEMP\\sesame-cosign-\$\(Get-Random\)"\ncurl\.exe -L -o "\$tools\\cosign\.exe" /)
+  assert.match(releases, /\$env:Path = "\$tools;\$env:Path"/)
+  assert.doesNotMatch(releases, /\$env:Path = "\$PWD/, 'the release folder holds unverified files, so it must never go on the path')
+})
+
+test('the Linux check names the file the download list offers', async () => {
+  const releases = await read('pages', 'ReleasesPage.svelte')
+  assert.match(releases, /const linuxPackage = \$derived\(linux && isDownloadable\(linux\) && linux\.artifacts\?\.length \? orderLinuxArtifacts\(linux\.artifacts\)\[0\]\.name : linux && isDownloadable\(linux\) && linux\.url \? fileName\(linux\.url\) : /)
+})
+
+test('the release check heading clears the two row header on narrow screens', async () => {
+  const css = await readFile(new URL('../src/site.css', import.meta.url), 'utf8')
+  const verify = css.indexOf('.release-verify { margin-top')
+  assert.ok(verify > 0)
+  assert.match(css.slice(verify), /^[^\n]+\n@media \(max-width: 860px\) \{\n {2}\.release-verify \{ scroll-margin-top: 136px; \}\n\}/)
+})
