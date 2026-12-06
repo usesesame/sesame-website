@@ -34,8 +34,8 @@
 </script>
 
 <section class="page-hero pricing-hero">
-  <h1>The app is free</h1>
-  <p class="intro">You pay nothing for Sesame, and nothing in it is held back for a paid version. The only thing that will cost money is Sync on our servers, and you can run Sync on your own server for free.</p>
+  <h1>The app is <span class="word-free">free<svg class="free-underline" viewBox="0 0 180 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 14 C 24 4, 38 19, 60 11 C 82 3, 98 18, 122 10 C 144 3, 158 16, 176 9" pathLength="1" /></svg></span></h1>
+  <p class="intro">Every feature in Sesame is free and open source. You only pay if you want us to host Sync for you, or you can run the same server yourself.</p>
 </section>
 
 <section class="chapter price-plates">
@@ -61,9 +61,9 @@
             <a class="button button-xl button-soft" href="/#product">See what it does</a>
           {/if}
         {:else if plan.available}
-          <a class="button button-xl button-soft" href={accountUrl('/account') || '/roadmap#sync'}>Set up Sync</a>
+          <a class="button button-xl button-soft" href={accountUrl('/account') || '/roadmap#sync'} rel={accountUrl('/account') ? 'nofollow' : undefined}>Set up Sync</a>
         {:else if syncInterestUrl}
-          <a class="button button-xl button-soft" href={syncInterestUrl}>Tell us you want Sync</a>
+          <a class="button button-xl button-soft" href={syncInterestUrl} rel="nofollow">Tell us you want Sync</a>
           <p>You cannot pay for Sync yet, and telling us does not start a subscription.</p>
         {:else}
           <a class="button button-xl button-soft" href="/roadmap#sync">Read about Sync</a>
@@ -88,7 +88,7 @@
     <h2>Questions about pricing</h2>
     {#each questions as entry (entry.question)}
       <FaqItem question={entry.question}>
-        <p>{entry.answer} {#if entry.syncInterestLink && syncInterestUrl}You can <a href={syncInterestUrl}>tell us you want it</a>.{/if}</p>
+        <p>{entry.answer} {#if entry.syncInterestLink && syncInterestUrl}You can <a href={syncInterestUrl} rel="nofollow">tell us you want it</a>.{/if}</p>
       </FaqItem>
     {/each}
     <p class="pricing-note">We will publish the tax, refund, and support terms before payments open.</p>

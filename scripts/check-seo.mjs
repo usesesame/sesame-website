@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { crc32 } from 'node:zlib'
 import { loadEnv } from 'vite'
 import { routes } from '../src/lib/routes.ts'
+import { releaseFeedPath } from '../src/lib/source-links.ts'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outputRoot = resolve(websiteRoot, 'dist')
@@ -54,14 +55,20 @@ for (const route of routes) {
   if (!html.includes(`<title>${title.replaceAll('&', '&amp;')}</title>`) && !html.includes(`<title>${title}</title>`)) errors.push(`${path}: title mismatch`)
   if (!html.includes(`content="${description}"`)) errors.push(`${path}: description mismatch`)
   if (!html.includes(`href="${canonical}"`)) errors.push(`${path}: canonical mismatch`)
+  if (!html.includes(`type="application/atom+xml" title="Sesame releases" href="${siteOrigin}${releaseFeedPath}"`)) {
+    errors.push(`${path}: release Atom feed link is missing`)
+  }
   if (!html.includes(`content="${index ? 'index,follow' : 'noindex,nofollow'}"`)) errors.push(`${path}: robots mismatch`)
   if (!html.includes(`property="og:image" content="${siteOrigin}/`)) errors.push(`${path}: og:image is missing or not an absolute site URL`)
   else await checkCardImage(path, html)
-  // The home graph describes the organisation and the application, so it must
-  // not appear anywhere else. /pricing carries its own FAQPage instead.
   if (path !== '/' && html.includes('SoftwareApplication')) errors.push(`${path}: home structured data leaked`)
-  if (path === '/pricing' && !html.includes('"@type":"FAQPage"')) errors.push('/pricing: FAQ structured data is missing')
-  if (path !== '/' && path !== '/pricing' && html.includes('sesame-structured-data')) errors.push(`${path}: unexpected structured data`)
+  if ((path === '/pricing' || path === '/support') && !html.includes('"@type":"FAQPage"')) errors.push(`${path}: FAQ structured data is missing`)
+  if (['/security', '/pricing', '/roadmap', '/releases', '/support'].includes(path) && !html.includes('"@type":"BreadcrumbList"')) {
+    errors.push(`${path}: breadcrumb structured data is missing`)
+  }
+  if (['/privacy', '/terms', '/cookies'].includes(path) && html.includes('sesame-structured-data')) {
+    errors.push(`${path}: unexpected structured data`)
+  }
   if (!html.includes('class="site-header"') || !html.includes('class="site-footer"')) errors.push(`${path}: full page was not prerendered`)
   if (html.includes('class="static-page"') || /<div id="app">\s*<\/div>/.test(html)) errors.push(`${path}: static shim or empty app shell found`)
 }
@@ -71,6 +78,16 @@ for (const route of routes) {
   const present = sitemap.includes(`<loc>${siteOrigin}${route.path}</loc>`)
   if (route.index && !present) errors.push(`${route.path}: missing from sitemap`)
   if (!route.index && present) errors.push(`${route.path}: private route present in sitemap`)
+}
+
+const releaseHistory = JSON.parse(await readFile(resolve(websiteRoot, 'src', 'lib', 'release-history.json'), 'utf8'))
+const releaseFeed = await readFile(resolve(outputRoot, releaseFeedPath.slice(1)), 'utf8')
+if (!releaseFeed.includes('<feed xmlns="http://www.w3.org/2005/Atom">')) errors.push(`${releaseFeedPath}: missing Atom root element`)
+if (!releaseFeed.includes(`<link href="${siteOrigin}${releaseFeedPath}" rel="self" type="application/atom+xml" />`)) {
+  errors.push(`${releaseFeedPath}: self link mismatch`)
+}
+for (const entry of releaseHistory) {
+  if (!releaseFeed.includes(`<title>Sesame ${entry.version}</title>`)) errors.push(`${releaseFeedPath}: missing entry for ${entry.version}`)
 }
 
 if (errors.length) {

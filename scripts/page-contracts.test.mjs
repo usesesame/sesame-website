@@ -199,3 +199,53 @@ test('the security page does not say a new recovery kit always gives the vault a
   assert.match(security, /With Sync off, replacing a recovery kit gives the vault a new key/)
   assert.match(security, /With Sync on, every device shares one key and the vault keeps it, so someone with the old kit and a copy of the vault saved before the change can still read what you save afterwards/)
 })
+
+test('the Discord server link appears in the header, footer, support page, and organization metadata without third-party embeds', async () => {
+  const links = await read('lib', 'source-links.ts')
+  assert.match(links, /export const discordUrl = 'https:\/\/discord\.gg\/qYvvsbfk7U'/)
+
+  const site = await read('Site.svelte')
+  assert.match(site, /class="header-social-link" href=\{discordUrl\} target="_blank" rel="noopener noreferrer"/)
+  assert.match(site, /class="button button-sm button-soft footer-community-link" href=\{discordUrl\} target="_blank" rel="noopener noreferrer"/)
+  assert.match(site, /<a href=\{discordUrl\} target="_blank" rel="noopener noreferrer">Discord<\/a>/)
+  assert.doesNotMatch(site, /discord\.com\/widget|<iframe/i)
+
+  const support = await read('pages', 'SupportPage.svelte')
+  assert.match(support, /href=\{discordUrl\} target="_blank" rel="noopener noreferrer"/)
+  assert.match(support, /Keep passwords, vault files, recovery kits, and security bugs out of chat\./)
+
+  const structured = await read('lib', 'structured-data.ts')
+  assert.match(structured, /sameAs: \[sourceOrg, discordUrl\]/)
+})
+
+test('links to the private account portal carry rel=nofollow so crawlers do not index noindex portal routes', async () => {
+  const site = await read('Site.svelte')
+  assert.match(site, /href=\{signInUrl\} rel="nofollow"/)
+  assert.match(site, /href=\{accountHomeUrl\} rel="nofollow"/)
+  const support = await read('pages', 'SupportPage.svelte')
+  assert.match(support, /href=\{requestUrl\} rel="nofollow"/)
+  const pricing = await read('pages', 'PricingPage.svelte')
+  assert.match(pricing, /href=\{syncInterestUrl\} rel="nofollow"/)
+})
+
+test('the site advertises and links the first-party releases Atom feed', async () => {
+  const links = await read('lib', 'source-links.ts')
+  assert.match(links, /export const releaseFeedPath = '\/releases\.xml'/)
+
+  const site = await read('Site.svelte')
+  assert.match(site, /rel="alternate" type="application\/atom\+xml" title="Sesame releases"/)
+  assert.match(site, /<a href=\{releaseFeedPath\}>Release feed<\/a>/)
+
+  const releases = await read('pages', 'ReleasesPage.svelte')
+  assert.match(releases, /href=\{releaseFeedPath\}/)
+})
+
+test('product screenshot frames use shadow separation with no hairline borders, and security lists do not add double bottom dividers', async () => {
+  const css = await read('site.css')
+  assert.match(css, /\.hero-window \{[^}]*border: 0;/)
+  assert.match(css, /\.plate-figure picture \{[^}]*border: 0;/)
+  assert.match(css, /\.import-shot picture \{[^}]*border: 0;/)
+  assert.doesNotMatch(css, /\.short-version \{[^}]*border-block:/)
+  assert.doesNotMatch(css, /\.hardening-facts \{[^}]*border-bottom:/)
+  assert.doesNotMatch(css, /\.document-copy ul\.plain-rows \{[^}]*border-bottom:/)
+})

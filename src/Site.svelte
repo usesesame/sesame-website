@@ -1,11 +1,12 @@
 <script lang="ts">
   import type { Component } from 'svelte'
+  import BrandIcon from './BrandIcon.svelte'
   import { watchScroll } from './lib/motion'
   import { routeForPath, type RouteKey } from './lib/routes'
   import { productFacts } from './lib/product-facts'
   import { productState } from './lib/product-state.svelte'
   import { accountUrl, siteHost, siteOrigin } from './lib/runtime-config'
-  import { licenceUrl, repositories, sourceOrg } from './lib/source-links'
+  import { discordUrl, licenceUrl, releaseFeedPath, repositories, sourceOrg } from './lib/source-links'
   import CookiesPage from './pages/CookiesPage.svelte'
   import HomePage from './pages/HomePage.svelte'
   import NotFoundPage from './pages/NotFoundPage.svelte'
@@ -112,6 +113,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131210" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -119,6 +121,7 @@
   <meta name="description" content={route.description} />
   <meta name="robots" content={route.index ? 'index,follow' : 'noindex,nofollow'} />
   <link rel="canonical" href={canonicalUrl} />
+  <link rel="alternate" type="application/atom+xml" title="Sesame releases" href={`${siteOrigin}${releaseFeedPath}`} />
   <meta property="og:site_name" content="Sesame" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content={route.title} />
@@ -149,10 +152,15 @@
       {/each}
     </nav>
     <div class="header-account-actions">
-      <a class="header-github" href={sourceOrg} rel="noreferrer" aria-label="Sesame source on GitHub" title="Sesame source on GitHub">
-        <svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
-      </a>
-      {#if signInUrl}<a class="button button-sm button-soft" href={signInUrl}>Sign in</a>{/if}
+      <div class="header-social">
+        <a class="header-social-link" href={discordUrl} target="_blank" rel="noopener noreferrer" aria-label="Join the Sesame Discord server" title="Join the Sesame Discord server">
+          <BrandIcon name="discord" size={20} />
+        </a>
+        <a class="header-social-link header-github" href={sourceOrg} target="_blank" rel="noopener noreferrer" aria-label="Sesame source on GitHub" title="Sesame source on GitHub">
+          <BrandIcon name="github" size={19} />
+        </a>
+      </div>
+      {#if signInUrl}<a class="button button-sm button-soft" href={signInUrl} rel="nofollow">Sign in</a>{/if}
       <details class="mobile-menu" bind:open={menuOpen}>
         <summary bind:this={menuSummary}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">{#if menuOpen}<path d="M6 6l12 12M18 6 6 18" />{:else}<path d="M4 7h16M4 12h16M4 17h16" />{/if}</svg>
@@ -162,7 +170,7 @@
           {#each mainLinks as link (link.href)}
             <a href={link.href} aria-current={route.key === link.key ? 'page' : undefined}>{link.label}</a>
           {/each}
-          {#if signInUrl}<a class="button button-soft" href={signInUrl}>Sign in</a>{/if}
+          {#if signInUrl}<a class="button button-soft" href={signInUrl} rel="nofollow">Sign in</a>{/if}
         </nav>
         {#if menuOpen}<button class="mobile-menu-scrim" type="button" tabindex="-1" aria-label="Close menu" onclick={() => { menuOpen = false }}></button>{/if}
       </details>
@@ -178,8 +186,18 @@
   <div class="footer-inner">
     <div class="footer-brand">
       <a class="brand" href="/" aria-label="Sesame home"><img class="brand-mark" src="/favicon.svg" alt="" width="512" height="512" /><strong>Sesame</strong></a>
-      <p>Sesame keeps your passwords, 2FA codes, and recovery details on Windows and Linux, and it is open source under the AGPL.</p>
+      <p>Open source password and 2FA vault for Windows and Linux, licensed under the AGPL.</p>
       <p class="footer-status">{facts.betaLabel} · {facts.platformSummary}</p>
+      <div class="footer-community" aria-label="Community">
+        <a class="button button-sm button-soft footer-community-link" href={discordUrl} target="_blank" rel="noopener noreferrer">
+          <BrandIcon name="discord" size={16} />
+          <span>Join Discord</span>
+        </a>
+        <a class="button button-sm button-soft footer-community-link" href={sourceOrg} target="_blank" rel="noopener noreferrer">
+          <BrandIcon name="github" size={15} />
+          <span>GitHub</span>
+        </a>
+      </div>
     </div>
     <nav class="footer-col" aria-label="Product">
       <strong>Product</strong>
@@ -192,7 +210,9 @@
     <nav class="footer-col" aria-label="Resources">
       <strong>Resources</strong>
       <a href="/support" aria-current={route.key === 'support' ? 'page' : undefined}>Support</a>
-      {#if accountHomeUrl}<a href={accountHomeUrl}>Account</a>{/if}
+      <a href={discordUrl} target="_blank" rel="noopener noreferrer">Discord</a>
+      {#if accountHomeUrl}<a href={accountHomeUrl} rel="nofollow">Account</a>{/if}
+      <a href={releaseFeedPath}>Release feed</a>
       <a href="/#status">Project status</a>
       <a href="https://status.usesesame.app" rel="noreferrer">Service status</a>
     </nav>

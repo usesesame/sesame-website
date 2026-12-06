@@ -1,11 +1,12 @@
 <script lang="ts">
   import { chromeExtensionNeeds, extensionSentence, extensionState } from '../lib/extension.svelte'
+  import BrandIcon from '../BrandIcon.svelte'
   import FaqItem from '../FaqItem.svelte'
   import { buildIn } from '../lib/build-in'
   import { IMPORT_FORMAT_COUNT, productFacts } from '../lib/product-facts'
   import { productState } from '../lib/product-state.svelte'
   import { accountUrl } from '../lib/runtime-config'
-  import { securityPolicyUrl, sourceOrg } from '../lib/source-links'
+  import { discordUrl, securityPolicyUrl, sourceOrg } from '../lib/source-links'
   import { supportGroups } from '../lib/support-guides'
 
   const facts = $derived(productFacts(productState.status))
@@ -30,7 +31,7 @@
 
 <section class="page-hero support-hero">
   <h1>How can we help?</h1>
-  <p class="intro">Start with the guides. Each one lists the steps to take in the app, and if none of them solves it you can send us a request.</p>
+  <p class="intro">Search the guides below for step-by-step help, or reach out on Discord or through the support form.</p>
   <div class="guide-search">
     <label for="guide-search">Search the guides</label>
     <input id="guide-search" type="text" role="searchbox" enterkeyhint="search" bind:value={query} placeholder="Try recovery kit, extension, or backup" autocomplete="off" />
@@ -70,7 +71,7 @@
     {#if requestUrl}
       <p class="support-description">Tell us what happened and what you expected. You can send a request as a guest or sign in to keep a request history.</p>
       <div class="support-action">
-        <a class="button button-xl" href={requestUrl}>Open the support form</a>
+        <a class="button button-xl" href={requestUrl} rel="nofollow">Open the support form</a>
         <p>The form accepts text only.</p>
       </div>
     {:else}
@@ -78,6 +79,7 @@
       <div class="support-action"><a class="button button-xl button-soft" href="/security">Read security guidance</a></div>
     {/if}
     <dl class="support-routes">
+      <div><dt>Questions and beta testing</dt><dd>Join the <a class="inline-icon-link" href={discordUrl} target="_blank" rel="noopener noreferrer"><BrandIcon name="discord" size={15} /><span>Sesame Discord server</span></a> to talk with the developer and other users. Keep passwords, vault files, recovery kits, and security bugs out of chat.</dd></div>
       <div><dt>A bug you can reproduce</dt><dd>Open an issue in the <a href={sourceOrg} rel="noreferrer">repository</a> for the part that failed, and use made-up data in it.</dd></div>
       <div><dt>A security problem</dt><dd>Report it privately through the <a href={securityPolicyUrl} rel="noreferrer">security policy</a>, never in a public issue.</dd></div>
     </dl>
@@ -105,7 +107,7 @@
       {#if facts.syncAvailable}
         <p>Yes. Sesame Sync is available for accounts that have it enabled.</p>
       {:else}
-        <p>Yes, on a server you run. Sync is in the latest desktop release and is off until you turn it on. The hosted Sesame service does not offer it yet, and the <a href="/roadmap#sync">roadmap</a> has the details.</p>
+        <p>Yes, on your own server. Sync is built into the desktop app and stays off until you enable it. Hosted Sync is not open yet. See the <a href="/roadmap#sync">roadmap</a> for updates.</p>
       {/if}
     </FaqItem>
     <FaqItem question="Is there a mobile app or browser extension?">
@@ -115,7 +117,7 @@
       <p>Your vault is a file on your computer.</p>
     </FaqItem>
     <FaqItem question="Has Sesame been independently reviewed?">
-      <p>Not yet. The <a href="/security">security page</a> shows what that means for the current release.</p>
+      <p>Not yet. See the <a href="/security">security page</a> for our threat model and known limits.</p>
     </FaqItem>
   </div>
 </section>

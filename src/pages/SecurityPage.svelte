@@ -11,9 +11,8 @@
   const extension = $derived(extensionState())
 </script>
 
-<section class="page-hero">
+<section class="page-hero compact-page-hero">
   <h1>Your vault stays on your computer</h1>
-  <p class="intro">Sesame keeps your passwords in one encrypted file on your computer. Only the desktop app can open it, and only with your master password.</p>
 </section>
 
 <section class="section document-section">
@@ -42,7 +41,7 @@
 
     <div id="code">
       <h2>The code behind the claims</h2>
-      <p>Here are five security claims, each with the code that does it. The code is copied from the public repository at commit <a class="mono" href={excerptCommitUrl} rel="noreferrer">{excerptCommit.slice(0, 7)}</a>, and each link opens the same lines on GitHub.</p>
+      <p>Five security claims paired with the exact lines from commit <a class="mono" href={excerptCommitUrl} rel="noreferrer">{excerptCommit.slice(0, 7)}</a> on GitHub.</p>
       <div class="proof-stack">
         {#each principles as principle (principle.key)}
           <section>
@@ -58,7 +57,7 @@
 
     <div id="parts">
       <h2>How the parts fit</h2>
-      <p>Sesame has three parts. Only the desktop app reads your vault. You can create, unlock, import, back up, and restore it without an account or an internet connection.</p>
+      <p>Only the desktop app reads your vault, and every core feature works offline without an account.</p>
       <div class="security-map">
         <div class="map-outer">
           <p><strong>Website and account service</strong><span>They publish releases and run optional accounts, and they never receive your vault.</span></p>
@@ -147,7 +146,7 @@
 
     <div id="details">
       <h2>Technical details</h2>
-      <p>This part is for readers who want to check the design against the source code.</p>
+      <p>Exact cryptographic and hardening details you can verify against the source.</p>
       <h3 class="facts-group">The vault file</h3>
       <dl class="hardening-facts">
         <div><dt>Encryption</dt><dd><span class="mono">XChaCha20-Poly1305</span></dd></div>

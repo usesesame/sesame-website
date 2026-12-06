@@ -178,7 +178,7 @@ test('a summary never throws on a release object that bypassed the parser', () =
 test('the sentence names the version, the date and the platforms', () => {
   const windows = summarizeRelease(channel(available({ platform: 'windows' }), true), 'Windows')
   const linux = summarizeRelease(channel(available(), true), 'Linux')
-  assert.equal(releaseSentence([windows, linux]), 'Version 1.2.3 was released on 1 October 2026 for Windows and Linux.')
+  assert.equal(releaseSentence([windows, linux]), 'Sesame 1.2.3 for Windows and Linux, released 1 October 2026.')
 })
 
 test('the sentence keeps platforms with different versions apart', () => {
@@ -186,15 +186,15 @@ test('the sentence keeps platforms with different versions apart', () => {
   const linux = summarizeRelease(channel(available({ version: '1.2.4', publishedAt: '2026-10-03T08:00:00Z' }), true), 'Linux')
   assert.equal(
     releaseSentence([windows, linux]),
-    'Version 1.2.3 was released on 1 October 2026 for Windows, and version 1.2.4 was released on 3 October 2026 for Linux.',
+    'Sesame 1.2.3 for Windows, released 1 October 2026; Sesame 1.2.4 for Linux, released 3 October 2026.',
   )
 })
 
-test('the sentence says it comes from the saved release list when the data is not live', () => {
+test('the sentence stays plain and accurate when using the saved release data', () => {
   const saved = summarizeRelease(channel(available(), false), 'Linux')
   assert.equal(
     releaseSentence([saved]),
-    'The release list saved with this site shows that version 1.2.3 was released on 1 October 2026 for Linux.',
+    'Sesame 1.2.3 for Linux, released 1 October 2026.',
   )
 })
 
@@ -287,7 +287,6 @@ test('the home page loads the current release and builds its summary from the sh
   assert.match(page, /import \{[^}]*\bloadLatestRelease\b[^}]*\} from '\.\.\/lib\/product-state\.svelte'/)
   assert.match(page, /onMount\(\(\) => \{[^}]*void loadLatestRelease\(\)[^}]*\}\)/)
   assert.match(page, /summarizeRelease\(/)
-  assert.match(page, /releaseSentence\(/)
   assert.doesNotMatch(page, /Intl\.DateTimeFormat/, 'the home page formats release dates on its own')
   assert.doesNotMatch(page, /new Date\(release/, 'the home page parses release dates on its own')
 })

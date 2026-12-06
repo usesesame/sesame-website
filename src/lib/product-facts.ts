@@ -33,8 +33,8 @@ export const planFeatures: ReadonlyMap<string, PlanFeature[]> = new Map([
 ])
 
 const planDescriptions: ReadonlyMap<string, string> = new Map([
-  ['free', 'The whole app, open source under the AGPL. There is no paid version.'],
-  ['sync', 'Keeps your vault the same on every device you approve. We run the server, so you do not have to.'],
+  ['free', 'Every desktop feature, free and open source under the AGPL.'],
+  ['sync', 'End-to-end encrypted sync across your approved devices, hosted on our servers.'],
 ])
 
 export function withSiteWording(plan: ProductPlan): ProductPlan {
@@ -137,19 +137,21 @@ export function pricingFaqEntries(syncAvailable: boolean): PricingFaqEntry[] {
     },
     {
       question: 'Why does Sesame Sync cost money?',
-      answer: `Sesame Sync is Sync on our servers, and servers cost money to run, so it is planned at ${syncPricePhrase('symbol')}. Our servers only receive encrypted data that they cannot read.`,
+      answer: syncAvailable
+        ? `Running Sync servers costs money, so hosted Sync costs ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`
+        : `Running Sync servers costs money, so hosted Sync is planned at ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`,
     },
     {
       question: 'Can I sync without paying?',
       answer: syncAvailable
-        ? 'Yes. The Sync server is open source under the same licence as the app, so you can run it yourself for free. Sesame Sync is for people who would rather have us run it.'
-        : 'Yes. Sync is in the latest desktop release and is off until you turn it on. The Sync server is open source under the same licence as the app, so you can run it yourself for free. Sesame Sync, which is Sync on our servers, is not open yet.',
+        ? 'Yes. The Sync server is open source under the AGPL, so you can host it yourself for free. Sesame Sync is for people who want us to run it.'
+        : 'Yes. The Sync server is open source under the AGPL, so you can host it yourself for free today. Hosted Sync on our servers is not open yet.',
       syncInterestLink: !syncAvailable,
     },
     {
       question: 'What happens if I stop paying, or Sesame shuts down?',
       answer:
-        'Nothing changes for your vault. It is a file you already have, and it still opens with your master password, recovery kit, PIN, or Windows Hello.',
+        'Your vault stays on your computer and keeps working offline with your master password, recovery kit, PIN, or Windows Hello.',
     },
   ]
 }

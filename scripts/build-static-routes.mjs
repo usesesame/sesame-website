@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import { routes } from '../src/lib/routes.ts'
+import { releaseFeedPath, releasesUrl } from '../src/lib/source-links.ts'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outputRoot = resolve(websiteRoot, 'dist')
@@ -74,6 +75,47 @@ const sitemapEntries = routes
   .join('\n')
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`
 await writeFile(resolve(outputRoot, 'sitemap.xml'), sitemap, 'utf8')
+
+function escapeXml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;')
+}
+
+const releaseHistory = JSON.parse(await readFile(resolve(websiteRoot, 'src', 'lib', 'release-history.json'), 'utf8'))
+const feedUpdated = releaseHistory[0]?.publishedAt ? `${releaseHistory[0].publishedAt}T00:00:00Z` : `${lastmod}T00:00:00Z`
+const feedEntries = releaseHistory
+  .map((entry) => {
+    const link = `${releasesUrl}/tag/v${entry.version}`
+    const updated = `${entry.publishedAt}T00:00:00Z`
+    return [
+      '  <entry>',
+      `    <id>${escapeXml(link)}</id>`,
+      `    <title>Sesame ${escapeXml(entry.version)}</title>`,
+      `    <link href="${escapeXml(link)}" rel="alternate" />`,
+      `    <updated>${escapeXml(updated)}</updated>`,
+      `    <summary>${escapeXml(entry.summary)}</summary>`,
+      '  </entry>',
+    ].join('\n')
+  })
+  .join('\n')
+const releaseFeed = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<feed xmlns="http://www.w3.org/2005/Atom">',
+  `  <id>${escapeXml(`${siteOrigin}${releaseFeedPath}`)}</id>`,
+  '  <title>Sesame releases</title>',
+  `  <link href="${escapeXml(`${siteOrigin}${releaseFeedPath}`)}" rel="self" type="application/atom+xml" />`,
+  `  <link href="${escapeXml(`${siteOrigin}/releases`)}" rel="alternate" type="text/html" />`,
+  `  <updated>${escapeXml(feedUpdated)}</updated>`,
+  '  <author><name>Sesame</name></author>',
+  feedEntries,
+  '</feed>',
+  '',
+].join('\n')
+await writeFile(resolve(outputRoot, releaseFeedPath.slice(1)), releaseFeed, 'utf8')
 
 // IndexNow lets Bing and Yandex fetch changed pages immediately instead of
 // waiting for a crawl. The key file must be reachable at the site root.
