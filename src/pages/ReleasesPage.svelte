@@ -113,7 +113,7 @@
   const windowsVersion = $derived(windows && isDownloadable(windows) && windows.version ? windows.version : '<version>')
   const windowsInstaller = $derived(windows && isDownloadable(windows) && windows.url ? fileName(windows.url) : 'Sesame_<version>_x64-setup.exe')
   const linuxVersion = $derived(linux && isDownloadable(linux) && linux.version ? linux.version : '<version>')
-  const linuxPackage = $derived(linux && isDownloadable(linux) && linux.artifacts?.length ? orderLinuxArtifacts(linux.artifacts)[0].name : 'Sesame_<version>_amd64.deb')
+  const linuxPackage = $derived(linux && isDownloadable(linux) && linux.artifacts?.length ? orderLinuxArtifacts(linux.artifacts)[0].name : linux && isDownloadable(linux) && linux.url ? fileName(linux.url) : 'Sesame_<version>_amd64.deb')
   const verifierUrl = `${siteOrigin}${verifierScriptPath}`
 
   const earlier = $derived(history.filter((entry) => entry.version !== latest?.version))
@@ -210,10 +210,12 @@ winget install sigstore.cosign</code></pre>
         <li>
           <p>Run it in that folder. A pass ends with "Sigstore release workflow verified for Sesame {windowsVersion}."</p>
           <pre><code>Unblock-File .\verify-sesame-release.ps1
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
 .\verify-sesame-release.ps1 -Installer .\{windowsInstaller} -EvidenceDirectory .</code></pre>
-          <p>If the script says Cosign is required after you installed it, put a copy beside the installer and add the folder to the path for this window.</p>
-          <pre><code>curl.exe -L -o cosign.exe https://github.com/sigstore/cosign/releases/latest/download/cosign-windows-amd64.exe
-$env:Path = "$PWD;$env:Path"</code></pre>
+          <p>The policy change lasts only for this window. If the script says Cosign is required after you installed it, download Cosign into its own empty folder and add only that folder to the path for this window.</p>
+          <pre><code>$tools = New-Item -ItemType Directory -Path "$env:TEMP\sesame-cosign-$(Get-Random)"
+curl.exe -L -o "$tools\cosign.exe" https://github.com/sigstore/cosign/releases/latest/download/cosign-windows-amd64.exe
+$env:Path = "$tools;$env:Path"</code></pre>
         </li>
       </ol>
     </div>

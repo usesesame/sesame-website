@@ -345,6 +345,9 @@ h1 .mono, h3 .mono, .release-history strong .mono { font-size: .8em; font-weight
 .release-note { max-width: var(--measure); margin: 10px 0 0; color: var(--text-muted); font-size: var(--type-2); line-height: 1.6; }
 
 .release-verify { margin-top: clamp(32px, 6vh, 64px); scroll-margin-top: 96px; }
+@media (max-width: 860px) {
+  .release-verify { scroll-margin-top: 136px; }
+}
 .release-verify h2 { margin: 0; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; }
 .release-steps { display: grid; gap: 18px; min-width: 0; margin: 0; padding: 16px 0 6px 1.4em; }
 .release-steps li { min-width: 0; color: var(--text-2); }
