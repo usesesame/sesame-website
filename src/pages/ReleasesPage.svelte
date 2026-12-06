@@ -9,7 +9,7 @@
   import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
   import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../lib/release-verifier'
   import { siteOrigin } from '../lib/runtime-config'
-  import { extensionSourceUrl, releasesUrl } from '../lib/source-links'
+  import { extensionSourceUrl, releaseFeedPath, releasesUrl } from '../lib/source-links'
 
   type FileRow = { key: string; label: string; detail: string; name: string; url: string; sha256: string }
   type Group = { platform: 'windows' | 'linux'; title: string; version: string; files: FileRow[] }
@@ -56,9 +56,9 @@
   function linuxPackageDetail(format: string): string {
     switch (format) {
       case 'deb':
-        return 'Install-checked on Ubuntu 24.04 in the release build'
+        return 'Debian and Ubuntu, x86_64'
       case 'rpm':
-        return 'Install-checked on Ubuntu 24.04 in the release build'
+        return 'Fedora and RPM-based Linux, x86_64'
       case 'appimage':
         return 'Needs GLib 2.80 or newer. Mark it executable and run it.'
       default:
@@ -126,12 +126,12 @@
 <section class="page-hero compact-page-hero release-hero">
   {#if anyAvailable && latest}
     <h1>Sesame <span class="mono">{latest.version}</span></h1>
-    <p class="intro">This is the latest release, published on {latest.publishedOn}. {#if releaseNotesUrl}<a href={releaseNotesUrl} rel="noreferrer">Read the release notes</a>.{/if}</p>
-    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out, and this page lists its files after the site is next updated. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
+    <p class="intro">Latest release, published on {latest.publishedOn}. {#if releaseNotesUrl}<a href={releaseNotesUrl} rel="noreferrer">Read the release notes</a> or <a href={releaseFeedPath}>follow the Atom feed</a>.{:else}<a href={releaseFeedPath}>Follow the Atom feed</a>.{/if}</p>
+    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out on GitHub. This page updates on the next site deploy. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
   {:else}
     <h1>Releases</h1>
-    <p class="intro">No desktop build has cleared the release gate yet, so there is nothing to download.</p>
-    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out, and this page lists its files after the site is next updated. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
+    <p class="intro">No desktop release is available to download yet. <a href={releaseFeedPath}>Follow the Atom feed</a>.</p>
+    {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out on GitHub. This page updates on the next site deploy. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
   {/if}
 </section>
 
@@ -139,7 +139,6 @@
   {#if anyAvailable && latest}
     <div class="release-downloads">
       <h2>Downloads</h2>
-      <p class="release-note">Each desktop file is built in public and carries Sigstore evidence. Windows on Arm is not supported.</p>
 
       {#each groups as group (group.platform)}
         <div class="release-group">

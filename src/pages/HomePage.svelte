@@ -9,12 +9,12 @@
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
   import { loadLatestRelease, loadStatus, productState } from '../lib/product-state.svelte'
-  import { countedLabel, loadProjectActivity, projectActivity } from '../lib/project-activity.svelte'
+  import { loadProjectActivity, projectActivity } from '../lib/project-activity.svelte'
   import history from '../lib/release-history.json'
-  import { formatReleaseDate, releaseSentence, summarizeRelease } from '../lib/release-summary'
+  import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
   import { accountUrl } from '../lib/runtime-config'
   import { excerptCommit, excerptCommitUrl } from '../lib/source-excerpts'
-  import { extensionSourceUrl, licenceUrl, releasesUrl, sourceOrg } from '../lib/source-links'
+  import { extensionSourceUrl, releasesUrl, sourceOrg } from '../lib/source-links'
 
   const facts = $derived(productFacts(productState.status))
   const release = $derived(productState.release)
@@ -22,7 +22,6 @@
     summarizeRelease({ release: productState.release, live: productState.releaseLive.windows }, 'Windows'),
     summarizeRelease({ release: productState.linuxRelease, live: productState.releaseLive.linux }, 'Linux'),
   ].filter((summary) => summary !== null))
-  const releaseLine = $derived(releaseSentence(summaries))
   const releaseNotesUrl = $derived(summaries.find((summary) => summary.releaseNotesUrl)?.releaseNotesUrl)
 
   type Plate = { key: string; size: 'wide' | 'half'; title: string; detail: string; shot: string; width: number; height: number; alt: string; frame: 'pane' | 'dialog' }
@@ -31,8 +30,8 @@
     {
       key: 'search',
       size: 'wide',
-      title: 'Find and copy',
-      detail: 'Search matches titles, sites, usernames, email addresses, notes, tags, and folders. It never matches a password, so typing a guess cannot confirm one. A copied password clears from the clipboard after 30 seconds by default.',
+      title: 'Search without touching passwords',
+      detail: 'Search titles, usernames, URLs, tags, and notes. Passwords are never indexed, and copied secrets clear after 30 seconds.',
       shot: 'shot-search',
       width: 888,
       height: 618,
@@ -42,8 +41,8 @@
     {
       key: 'check',
       size: 'half',
-      title: 'Fix weak passwords',
-      detail: 'The security check finds weak, reused, and old passwords, logins without a 2FA code, and recovery details you have not reviewed. It runs on your computer, and for each finding it offers the next step.',
+      title: 'Local password checkup',
+      detail: 'Catch weak, reused, and breached passwords or missing 2FA codes without uploading your vault.',
       shot: 'shot-weak',
       width: 540,
       height: 618,
@@ -53,8 +52,8 @@
     {
       key: 'fields',
       size: 'half',
-      title: 'Add your own fields',
-      detail: 'A login can hold its own named fields, such as an account number or a security answer. A hidden field is only shown or copied after Sesame checks your master password.',
+      title: 'Store more than logins',
+      detail: 'Keep account numbers, recovery codes, and password-gated custom fields beside each account.',
       shot: 'shot-fields',
       width: 540,
       height: 406,
@@ -64,8 +63,8 @@
     {
       key: 'fill',
       size: 'half',
-      title: 'Approve every fill',
-      detail: 'The browser extension stores no passwords. It asks the desktop app each time, and nothing is filled until you approve it in the Sesame window.',
+      title: 'Approve every browser fill',
+      detail: 'The extension stores no passwords. It asks Sesame each time, and nothing fills until you allow it.',
       shot: 'shot-fill',
       width: 540,
       height: 642,
@@ -75,8 +74,8 @@
     {
       key: 'terminal',
       size: 'half',
-      title: 'Get passwords in a terminal',
-      detail: 'The sesame list, sesame get, and sesame totp commands let a terminal ask the running app for an item. Nothing leaves until you allow it in the Sesame window.',
+      title: 'Secrets in your terminal',
+      detail: 'Run sesame get or sesame totp from a shell with an explicit approval prompt in the app.',
       shot: 'shot-terminal',
       width: 540,
       height: 524,
@@ -86,8 +85,8 @@
     {
       key: 'backups',
       size: 'wide',
-      title: 'Keep your own backups',
-      detail: 'Export an encrypted backup to any folder or drive. A recovery drill opens a backup without changing your vault, and a restore keeps a safety copy of the current vault first.',
+      title: 'Backups you can actually test',
+      detail: 'Export an encrypted copy anywhere and run a recovery drill to prove it opens before you ever need it.',
       shot: 'shot-backups',
       width: 936,
       height: 560,
@@ -113,7 +112,6 @@
 
   const windowsVersions = $derived(release?.supportedWindows?.length ? release.supportedWindows.join(' and ').replace('Windows 10 and Windows 11', 'Windows 10 and 11') : 'Windows 10 and 11')
 
-  const notShipped = $derived(new Intl.ListFormat('en', { type: 'disjunction' }).format([...(facts.syncAvailable ? [] : ['hosted Sync']), 'mobile apps', 'passkeys', 'sharing', 'emergency access']))
   const importGroups = [
     { key: 'managers', title: 'Password managers', names: ['Bitwarden CSV and JSON', '1Password', 'LastPass', 'Dashlane', 'KeePass', 'Keeper', 'NordPass', 'Proton Pass'] },
     { key: 'browsers', title: 'Browsers', names: ['Google Chrome', 'Microsoft Edge', 'Brave', 'Firefox', 'Google Password Manager', 'Apple Passwords'] },
@@ -149,18 +147,17 @@
 <section id="intro" class="hero">
   <div class="hero-copy">
     <h1>A password manager that works without an account.</h1>
-    <p class="intro">Your vault is a file on your computer. Sesame unlocks it, searches it, and copies from it with no account and no network connection.</p>
     <div class="hero-actions">
       {#if facts.publicDownload}
         <a class="button button-xl" href="/releases">Download for Windows and Linux</a>
       {:else if betaAccessUrl}
-        <a class="button button-xl" href={betaAccessUrl}>Request beta access</a>
+        <a class="button button-xl" href={betaAccessUrl} rel="nofollow">Request beta access</a>
       {:else}
         <a class="button button-xl button-soft" href="/releases">See release status</a>
       {/if}
       <a class="text-link hero-text-link" href="#product" onclick={(event) => glideToSection(event, 'product')}>See how it works</a>
     </div>
-    <p class="hero-caveat">Beta software that no independent reviewer has audited. Keep an encrypted backup and start with a few accounts.</p>
+    <p class="hero-caveat">Early beta without an independent security audit yet.</p>
   </div>
 
   <div class="hero-stage">
@@ -171,13 +168,12 @@
 </section>
 
 <section class="statement" aria-label="What happens if Sesame shuts down">
-  <p use:buildIn>Your vault is a file on your computer. If Sesame shut down, you could still open it with your master password.</p>
+  <p use:buildIn>If Sesame disappeared tomorrow, your vault would still open.</p>
 </section>
 
 <section id="product" class="chapter">
   <header class="chapter-head" use:buildIn>
-    <h2 class="section-heading">How Sesame works</h2>
-    <p class="lede">Everything below happens in the desktop app, on your computer.</p>
+    <h2 class="section-heading">Built for daily use</h2>
   </header>
   <div class="plates">
     {#each plates as plate (plate.key)}
@@ -197,7 +193,7 @@
 <section id="switch" class="chapter import-layout">
   <div class="import-intro" use:buildIn>
     <h2 class="section-heading">Bring everything with you</h2>
-    <p class="lede">Choose the export from your old manager. Sesame reads it on your computer and shows what it found before anything is saved.</p>
+    <p class="lede">Import an export locally and review every item before saving it to your vault.</p>
     <dl class="source-list">
       {#each importGroups as group (group.key)}
         <div><dt>{group.title}</dt><dd>{group.names.join(', ')}</dd></div>
@@ -213,23 +209,23 @@
 <section id="security" class="band" use:buildIn>
   <div class="band-inner">
     <h2 class="section-heading">Where your data lives</h2>
-    <p class="lede">Your vault works without the website, and a website account is optional.</p>
+    <p class="lede">The app works completely offline. An account is optional.</p>
 
     <div class="data-split">
       <section class="data-side" aria-labelledby="data-device-heading">
         <h3 id="data-device-heading">On your computer</h3>
         <ul>
-          <li><strong>Vault file</strong><span>Every login, card, note, and 2FA secret, encrypted and unlocked by your master password.</span></li>
-          <li><strong>Unlock secrets</strong><span>Your PIN and Windows Hello setup stay on the device that created them.</span></li>
-          <li><strong>Imported exports</strong><span>Read on your computer and never uploaded.</span></li>
+          <li><strong>Vault file</strong><span>Logins, cards, notes, and 2FA codes, encrypted with your master password.</span></li>
+          <li><strong>Unlock keys</strong><span>Your PIN and Windows Hello setup stay on this device.</span></li>
+          <li><strong>Imports</strong><span>Exports from other managers are parsed locally and never uploaded.</span></li>
         </ul>
       </section>
       <section class="data-side" aria-labelledby="data-website-heading">
-        <h3 id="data-website-heading">On the Sesame website</h3>
+        <h3 id="data-website-heading">On our servers, only if you opt in</h3>
         <ul>
-          <li><strong>Account</strong><span>An email and a password hash, only if you create an account. They cannot open a vault.</span></li>
-          <li><strong>Support and linked desktops</strong><span>What you send to support and a record of each desktop you link.</span></li>
-          <li><strong>Release information</strong><span>Version numbers, download checksums, and the project status.</span></li>
+          <li><strong>Account</strong><span>An email and password hash that cannot open your vault.</span></li>
+          <li><strong>Support and devices</strong><span>Requests you send and desktops you choose to link.</span></li>
+          <li><strong>Releases</strong><span>Version numbers, download checksums, and service status.</span></li>
         </ul>
       </section>
     </div>
@@ -239,7 +235,7 @@
 <section id="principles" class="chapter">
   <header class="chapter-head" use:buildIn>
     <h2 class="section-heading">The code behind each security claim</h2>
-    <p class="lede">Pick a claim to see the code that does it. The code is copied from the public repository at commit <a class="mono" href={excerptCommitUrl} rel="noreferrer">{excerptCommit.slice(0, 7)}</a>.</p>
+    <p class="lede">Read the exact lines from commit <a class="mono" href={excerptCommitUrl} rel="noreferrer">{excerptCommit.slice(0, 7)}</a> on GitHub.</p>
   </header>
   <div class="proof" use:buildIn>
     <div class="proof-list" role="tablist" aria-label="Security claims" aria-orientation="vertical">
@@ -270,13 +266,13 @@
       {/key}
     </div>
   </div>
-  <p class="proof-note">No independent reviewer has audited Sesame yet. The <a href="/security">security page</a> lists what Sesame cannot protect you from.</p>
+  <p class="proof-note">No independent audit yet. Read the full threat model on the <a href="/security">security page</a>.</p>
 </section>
 
 <section id="releases" class="chapter ledger-layout">
   <div class="spec-intro" use:buildIn>
     <h2 class="section-heading">Recent releases</h2>
-    <p id="status" class="lede">Sesame is licensed under <a href={licenceUrl} rel="noreferrer">AGPL-3.0-or-later</a>, and its four repositories had <a href={sourceOrg} rel="noreferrer"><span class="mono">{recentCommits.toLocaleString('en-GB')}</span> commits</a> in the last {projectActivity.current.windowDays} days, counted {countedLabel(projectActivity.current, projectActivity.live)}.</p>
+    <p id="status" class="lede"><a href={sourceOrg} rel="noreferrer"><span class="mono">{recentCommits.toLocaleString('en-GB')}</span> commits</a> shipped in the last {projectActivity.current.windowDays} days.</p>
     <a class="text-link" href="/releases">See every release</a>
   </div>
   <ol class="ledger" use:buildIn>
@@ -294,13 +290,14 @@
 
 <section id="download" class="closing">
   <div class="closing-copy" use:buildIn>
-    <h2 class="section-heading">Try Sesame on a few accounts first</h2>
-    <p class="lede">{#if releaseLine}{releaseLine}{/if} Each release lists its SHA-256 checksums. Sesame does not have {notShipped} yet.</p>
+    <h2 class="section-heading">Download Sesame</h2>
+    <p class="lede">Free and open source for Windows and Linux.{#if facts.syncAvailable} Hosted Sync is open.{/if}</p>
+    <p class="closing-aside">Coming to an Android near you soon!</p>
     <div class="hero-actions">
       {#if facts.publicDownload}
         <a class="button button-xl" href="/releases">Download for Windows and Linux</a>
       {:else if betaAccessUrl}
-        <a class="button button-xl" href={betaAccessUrl}>Request beta access</a>
+        <a class="button button-xl" href={betaAccessUrl} rel="nofollow">Request beta access</a>
       {:else}
         <a class="button button-xl button-soft" href="/releases">See release status</a>
       {/if}

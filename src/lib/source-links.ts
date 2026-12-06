@@ -15,4 +15,8 @@ export const selfHostingUrl = `${sourceOrg}/sesame-server/blob/main/SELF-HOSTING
 
 export const releasesUrl = `${sourceOrg}/sesame-desktop/releases`
 
+export const releaseFeedPath = '/releases.xml'
+
 export const extensionSourceUrl = `${sourceOrg}/sesame-browser-extension`
+
+export const discordUrl = 'https://discord.gg/qYvvsbfk7U'

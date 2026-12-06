@@ -70,10 +70,9 @@ export function releaseSentence(summaries: ReleaseSummary[]): string {
     group.platforms.push(summary.platform)
     groups.set(key, group)
   }
-  const clauses = [...groups.values()].map((group) => `version ${group.version} was released on ${group.publishedOn} for ${group.platforms.join(' and ')}`)
-  const joined = clauses.join(', and ')
-  if (summaries.every((summary) => summary.live)) return `${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`
-  return `The release list saved with this site shows that ${joined}.`
+  const clauses = [...groups.values()].map((group) => `Sesame ${group.version} for ${group.platforms.join(' and ')}, released ${group.publishedOn}`)
+  const joined = clauses.join('; ')
+  return `${joined}.`
 }
 
 export function formatReleaseDate(isoDate: string): string {

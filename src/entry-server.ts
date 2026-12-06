@@ -1,8 +1,14 @@
 import { render } from 'svelte/server'
 import Site from './Site.svelte'
-import { homeGraph, ldJson, pricingFaqPage } from './lib/structured-data'
+import { homeGraph, ldJson, pageGraph, pricingFaqPage, supportFaqPage } from './lib/structured-data'
 import { routeForPath } from './lib/routes'
 import { privacyEmail, siteOrigin } from './lib/runtime-config'
+
+const breadcrumbLabels: Readonly<Partial<Record<string, string>>> = {
+  security: 'Security',
+  roadmap: 'Roadmap',
+  releases: 'Releases',
+}
 
 function structuredDataScript(path: string): string {
   const route = routeForPath(path)
@@ -10,7 +16,14 @@ function structuredDataScript(path: string): string {
     return `<script id="sesame-structured-data" type="application/ld+json">${ldJson(homeGraph(siteOrigin, privacyEmail))}</script>`
   }
   if (route.key === 'pricing') {
-    return `<script id="sesame-structured-data" type="application/ld+json">${ldJson(pricingFaqPage())}</script>`
+    return `<script id="sesame-structured-data" type="application/ld+json">${ldJson(pricingFaqPage(siteOrigin))}</script>`
+  }
+  if (route.key === 'support') {
+    return `<script id="sesame-structured-data" type="application/ld+json">${ldJson(supportFaqPage(siteOrigin))}</script>`
+  }
+  const label = breadcrumbLabels[route.key]
+  if (label) {
+    return `<script id="sesame-structured-data" type="application/ld+json">${ldJson(pageGraph(siteOrigin, route.path, label))}</script>`
   }
   return ''
 }
