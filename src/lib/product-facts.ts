@@ -137,7 +137,9 @@ export function pricingFaqEntries(syncAvailable: boolean): PricingFaqEntry[] {
     },
     {
       question: 'Why does Sesame Sync cost money?',
-      answer: `Running Sync servers costs money, so hosted Sync is planned at ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`,
+      answer: syncAvailable
+        ? `Running Sync servers costs money, so hosted Sync costs ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`
+        : `Running Sync servers costs money, so hosted Sync is planned at ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`,
     },
     {
       question: 'Can I sync without paying?',

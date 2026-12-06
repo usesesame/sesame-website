@@ -9,7 +9,7 @@
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
   import { loadLatestRelease, loadStatus, productState } from '../lib/product-state.svelte'
-  import { loadProjectActivity, projectActivity } from '../lib/project-activity.svelte'
+  import { countedLabel, loadProjectActivity, projectActivity } from '../lib/project-activity.svelte'
   import history from '../lib/release-history.json'
   import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
   import { accountUrl } from '../lib/runtime-config'
@@ -31,7 +31,7 @@
       key: 'search',
       size: 'wide',
       title: 'Search without touching passwords',
-      detail: 'Search titles, usernames, URLs, tags, and notes. Passwords are never indexed, and copied secrets clear after 30 seconds.',
+      detail: 'Search titles, usernames, URLs, tags, and notes. Passwords are never indexed, and copied secrets clear after 30 seconds by default.',
       shot: 'shot-search',
       width: 888,
       height: 618,
@@ -272,7 +272,7 @@
 <section id="releases" class="chapter ledger-layout">
   <div class="spec-intro" use:buildIn>
     <h2 class="section-heading">Recent releases</h2>
-    <p id="status" class="lede"><a href={sourceOrg} rel="noreferrer"><span class="mono">{recentCommits.toLocaleString('en-GB')}</span> commits</a> shipped in the last {projectActivity.current.windowDays} days.</p>
+    <p id="status" class="lede"><a href={sourceOrg} rel="noreferrer"><span class="mono">{recentCommits.toLocaleString('en-GB')}</span> commits</a> over {projectActivity.current.windowDays} days, as of {countedLabel(projectActivity.current, projectActivity.live)}.</p>
     <a class="text-link" href="/releases">See every release</a>
   </div>
   <ol class="ledger" use:buildIn>
