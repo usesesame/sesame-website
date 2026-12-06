@@ -1,6 +1,6 @@
 {
   "repository": "usesesame/sesame-desktop",
-  "commit": "cbde29516cf2f830e02e5bc0b4d8aef79116deab",
+  "commit": "9fb644efc538dc7658dc53f363a57df31578025f",
   "excerpts": [
     {
       "key": "kdf-memory",
@@ -91,11 +91,11 @@
     {
       "key": "approval-settle",
       "path": "src/lib/ui/ModalShell.svelte",
-      "start": 86,
-      "end": 96,
+      "start": 87,
+      "end": 97,
       "marked": [
-        89,
-        93
+        90,
+        94
       ],
       "lines": [
         "  function unsettle() {",
@@ -152,10 +152,10 @@
     {
       "key": "clipboard-clear",
       "path": "src/lib/preferences.ts",
-      "start": 23,
-      "end": 24,
+      "start": 24,
+      "end": 25,
       "marked": [
-        24
+        25
       ],
       "lines": [
         "export const clipboardClearOptions = [10, 30, 60]",

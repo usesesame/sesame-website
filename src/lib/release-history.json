@@ -1,4 +1,5 @@
 [
+  { "version": "0.7.0", "publishedAt": "2026-12-06", "summary": "Moved approvals into a native system dialog, added Trash clean-up and update checks, and fixed the Checkup breach check. Sync must be set up again after every device updates." },
   { "version": "0.6.0", "publishedAt": "2026-11-21", "summary": "Added custom fields, per-site fill rules, an Activity log, email aliases, and the command line tool. Vaults move to format 11, which 0.5.3 cannot open." },
   { "version": "0.5.3", "publishedAt": "2026-11-16", "summary": "Added Undo on delete notices, automatic 30-second password hiding in the editor, and cleaner recovery kit and PIN resets." },
   { "version": "0.5.2", "publishedAt": "2026-11-13", "summary": "Moved website icon decoding into Sesame, added vault locking when the window exits, and removed 21 unused AppImage libraries." },
