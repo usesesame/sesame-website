@@ -311,6 +311,10 @@ test('structured data is recognised the way a browser reads the type attribute',
     '<script type="text/javascript" type="application/ld+json">d()</script>',
     '<script title=" src=/a.js">e()</script>',
     '<script data-src="/a.js">f()</script>',
+    '<script type\u00a0="application/ld+json">g()</script>',
+    '<script type=application/ld+json\u00a0>h()</script>',
+    '<script type="\u00a0application/ld+json">i()</script>',
+    '<script\u00a0src="/a.js">j()</script>',
   ]
   for (const tag of disguised) {
     const { required, dataBlocks } = collectInlineScriptHashes(tag)

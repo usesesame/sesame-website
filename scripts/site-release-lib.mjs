@@ -44,7 +44,7 @@ const DATA_BLOCK_TYPES = new Set(['application/ld+json'])
 
 function scriptAttributes(text) {
   const attributes = new Map()
-  for (const [, name, double, single, bare] of text.matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+  for (const [, name, double, single, bare] of text.matchAll(/([^\t\n\f\r "'>/=]+)(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"([^"]*)"|'([^']*)'|([^\t\n\f\r "'=<>`]+)))?/g)) {
     const key = name.toLowerCase()
     if (!attributes.has(key)) attributes.set(key, double ?? single ?? bare ?? '')
   }
@@ -58,7 +58,7 @@ export function collectInlineScriptHashes(htmlText) {
     const attributes = scriptAttributes(match[1])
     if (attributes.has('src')) continue
     const hash = `'sha256-${createHash('sha256').update(match[2]).digest('base64')}'`
-    const type = (attributes.get('type') ?? '').trim().toLowerCase()
+    const type = (attributes.get('type') ?? '').replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '').toLowerCase()
     if (DATA_BLOCK_TYPES.has(type)) dataBlocks.add(hash)
     else required.add(hash)
   }
