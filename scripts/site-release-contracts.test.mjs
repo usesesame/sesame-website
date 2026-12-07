@@ -8,6 +8,7 @@ import test from 'node:test'
 import {
   applySwitch,
   collectInlineScriptHashes,
+  fillInlineScriptHashes,
   compareCaddyfileWithPolicy,
   parseCaddyfileHeaders,
   siteHostFromSitemap,
@@ -20,6 +21,8 @@ import {
 
 const inlineScript = '<script id="sesame-structured-data" type="application/ld+json">{"name":"fictional"}</script>'
 const inlineHash = `'sha256-${createHash('sha256').update('{"name":"fictional"}').digest('base64')}'`
+const runningScript = '<script>window.fictional = 1</script>'
+const hashOf = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`
 
 const headersText = (hash = inlineHash, api = '') => `/*
   X-Content-Type-Options: nosniff
@@ -91,8 +94,12 @@ test('validation rejects broken links, placeholder residue, stale hashes, cachea
     cases.push([await stageSiteRelease(stale, path.join(root, 'releases')), /script-src hashes/])
 
     const hashless = path.join(root, 'hashless')
-    await siteFixture(hashless, { headersHash: null })
+    await siteFixture(hashless, { headersHash: null, files: { 'pricing/index.html': `<!doctype html><html><body><a href="/">Home</a>${runningScript}</body></html>` } })
     cases.push([await stageSiteRelease(hashless, path.join(root, 'releases')), /script-src hashes/])
+
+    const dataHashOnly = path.join(root, 'data-hash-only')
+    await siteFixture(dataHashOnly, { files: { 'pricing/index.html': `<!doctype html><html><body><a href="/">Home</a>${runningScript}</body></html>` } })
+    cases.push([await stageSiteRelease(dataHashOnly, path.join(root, 'releases')), /script-src hashes/])
 
     const cacheable = path.join(root, 'cacheable')
     await siteFixture(cacheable, { files: { '_headers': headersText(inlineHash).replace('  Cache-Control: no-cache\n', '') } })
@@ -238,6 +245,130 @@ async function readlinkText(link) {
 }
 
 test('collectInlineScriptHashes skips external scripts and dedupes', async () => {
-  const hashes = collectInlineScriptHashes(`<script src="/assets/app.js"></script>${inlineScript}${inlineScript}`)
-  assert.deepEqual([...hashes], [inlineHash])
+  const hashes = collectInlineScriptHashes(`<script src="/assets/app.js"></script>${runningScript}${runningScript}${inlineScript}${inlineScript}`)
+  assert.deepEqual([...hashes.required], [hashOf('window.fictional = 1')])
+  assert.deepEqual([...hashes.dataBlocks], [inlineHash])
+})
+
+test('structured data needs no hash, so a site with only structured data ships script-src self', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'site-release-data-'))
+  try {
+    const dist = path.join(root, 'dist')
+    await siteFixture(dist, { headersHash: null })
+    const staged = await stageSiteRelease(dist, path.join(root, 'releases'))
+    await validateRevision(staged.target)
+    assert.match(await readFile(path.join(staged.target, '_headers'), 'utf8'), / script-src 'self'; /)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
+test('a release built before structured data went unhashed still validates, so rollback keeps working', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'site-release-legacy-'))
+  try {
+    const dist = path.join(root, 'dist')
+    await siteFixture(dist, { headersHash: inlineHash })
+    const staged = await stageSiteRelease(dist, path.join(root, 'releases'))
+    await validateRevision(staged.target)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
+test('every inline script the browser runs needs its hash, whatever its type', () => {
+  const running = [
+    '<script>a()</script>',
+    '<script type="">b()</script>',
+    '<script type="text/javascript">c()</script>',
+    '<script type="module">d()</script>',
+    '<script type="importmap">{"imports":{}}</script>',
+    '<script type="application/json">{"e":1}</script>',
+    '<script type="text/x-template">f</script>',
+    '<script type="application/ld+json; charset=utf-8">{"g":1}</script>',
+    '<script language="JavaScript">h()</script>',
+  ]
+  for (const tag of running) {
+    const { required, dataBlocks } = collectInlineScriptHashes(tag)
+    assert.equal(required.size, 1, tag)
+    assert.equal(dataBlocks.size, 0, tag)
+  }
+})
+
+test('structured data is recognised the way a browser reads the type attribute', () => {
+  const data = [
+    '<script type="application/ld+json">{"a":1}</script>',
+    '<script type=" APPLICATION/LD+JSON ">{"b":1}</script>',
+    "<script type='application/ld+json'>{\"c\":1}</script>",
+    '<script type=application/ld+json>{"d":1}</script>',
+    '<script id="x" TYPE="application/ld+json">{"e":1}</script>',
+    '<script type="application/ld+json" type="text/javascript">{"f":1}</script>',
+  ]
+  for (const tag of data) {
+    const { required, dataBlocks } = collectInlineScriptHashes(tag)
+    assert.equal(required.size, 0, tag)
+    assert.equal(dataBlocks.size, 1, tag)
+  }
+  const disguised = [
+    '<script data-type="application/ld+json">a()</script>',
+    '<script title="type=application/ld+json">b()</script>',
+    "<script title='x type=\"application/ld+json\"'>c()</script>",
+    '<script type="text/javascript" type="application/ld+json">d()</script>',
+    '<script title=" src=/a.js">e()</script>',
+    '<script data-src="/a.js">f()</script>',
+    '<script type\u00a0="application/ld+json">g()</script>',
+    '<script type=application/ld+json\u00a0>h()</script>',
+    '<script type="\u00a0application/ld+json">i()</script>',
+    '<script\u00a0src="/a.js">j()</script>',
+  ]
+  for (const tag of disguised) {
+    const { required, dataBlocks } = collectInlineScriptHashes(tag)
+    assert.equal(required.size, 1, tag)
+    assert.equal(dataBlocks.size, 0, tag)
+  }
+  for (const tag of ['<script src>a()</script>', '<script src="/a.js">b()</script>', '<script SRC=/a.js>c()</script>']) {
+    const { required, dataBlocks } = collectInlineScriptHashes(tag)
+    assert.equal(required.size + dataBlocks.size, 0, tag)
+  }
+})
+
+test('upper case tags and spaced closing tags are found like lower case ones', () => {
+  assert.deepEqual([...collectInlineScriptHashes('<SCRIPT>a()</SCRIPT>').required], [hashOf('a()')])
+  assert.deepEqual([...collectInlineScriptHashes('<script>b()</script >').required], [hashOf('b()')])
+  assert.deepEqual([...collectInlineScriptHashes('<Script Type="Application/LD+JSON">{}</Script>').dataBlocks], [hashOf('{}')])
+})
+
+test('the build fills script-src only with hashes of inline scripts the browser runs', () => {
+  const template = "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' __SESAME_INLINE_SCRIPT_HASHES__; style-src 'self'\n"
+  assert.equal(fillInlineScriptHashes(template, [inlineScript, `<p>${inlineScript}</p>`]), "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'\n")
+  assert.equal(fillInlineScriptHashes(template, [inlineScript, runningScript, '<script>b()</script>', runningScript]), `/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' ${[hashOf('window.fictional = 1'), hashOf('b()')].sort().join(' ')}; style-src 'self'\n`)
+  assert.throws(() => fillInlineScriptHashes("/*\n  Content-Security-Policy: script-src 'self'\n", []), /placeholder/)
+})
+
+test('the build hashes inline scripts with the same function validation uses', async () => {
+  const source = await readFile(new URL('./build-static-routes.mjs', import.meta.url), 'utf8')
+  assert.match(source, /import \{ fillInlineScriptHashes \} from '\.\/site-release-lib\.mjs'/)
+  assert.match(source, /headers = fillInlineScriptHashes\(headers, pages\)/)
+  assert.doesNotMatch(source, /createHash|<script|sha256|__SESAME_INLINE_SCRIPT_HASHES__/)
+})
+
+test('script-src holds only self and sha256 hashes, and nothing can widen it elsewhere in the policy', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'site-release-policy-'))
+  try {
+    const widened = [
+      ["script-src 'self'", "script-src 'self' https:"],
+      ["script-src 'self'", "script-src 'self' 'UNSAFE-INLINE'"],
+      ["script-src 'self'", "script-src 'self' 'strict-dynamic'"],
+      ["script-src 'self'", "script-src 'self' 'nonce-fictional'"],
+      ["script-src 'self'", `script-src 'self' 'sha384-${'A'.repeat(64)}'`],
+      ["script-src 'self'", "script-src 'self'; script-src-elem 'unsafe-inline'"],
+      ["script-src 'self'", "script-src 'self'; script-src-attr 'unsafe-inline'"],
+      ["default-src 'self'", "script-src 'unsafe-inline'; default-src 'self'"],
+      ["default-src 'self'", "default-src 'self' 'UNSAFE-EVAL'"],
+      ["object-src 'none'", "object-src 'none'; OBJECT-SRC *"],
+    ]
+    for (const [index, [from, to]] of widened.entries()) {
+      const dist = path.join(root, `case-${index}`)
+      const text = headersText(null)
+      assert.ok(text.includes(from), from)
+      await siteFixture(dist, { files: { '_headers': text.replace(from, to) } })
+      const staged = await stageSiteRelease(dist, path.join(root, `releases-${index}`))
+      await assert.rejects(validateRevision(staged.target), /Content-Security-Policy/, to)
+    }
+  } finally { await rm(root, { recursive: true, force: true }) }
 })

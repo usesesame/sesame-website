@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { fillInlineScriptHashes } from './site-release-lib.mjs'
 import { loadEnv } from 'vite'
 import { routes } from '../src/lib/routes.ts'
 import { releaseFeedPath, releasesUrl } from '../src/lib/source-links.ts'
@@ -129,28 +129,16 @@ let headers = await readFile(headersPath, 'utf8')
 // shipped policy never names a host the site does not use.
 headers = headers.replace(' __SESAME_API_ORIGIN__', apiOrigin ? ` ${apiOrigin}` : '')
 
-// The inline hashes are derived from the rendered pages on every build. A
-// hand-maintained hash goes stale with the next copy change and the CSP then
-// blocks the site's own structured data, so this may never be edited by hand.
-const inlineHashes = new Set()
+const pages = []
 const walk = async (directory) => {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const target = resolve(directory, entry.name)
     if (entry.isDirectory()) await walk(target)
-    else if (entry.name.endsWith('.html')) {
-      for (const match of (await readFile(target, 'utf8')).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-        if (/\ssrc=/.test(match[1])) continue
-        inlineHashes.add(`'sha256-${createHash('sha256').update(match[2]).digest('base64')}'`)
-      }
-    }
+    else if (entry.name.endsWith('.html')) pages.push(await readFile(target, 'utf8'))
   }
 }
 await walk(outputRoot)
-const scriptHashes = [...inlineHashes].sort().join(' ')
-if (!headers.includes(" script-src 'self' __SESAME_INLINE_SCRIPT_HASHES__;")) {
-  throw new Error('_headers no longer declares the inline script hash placeholder.')
-}
-headers = headers.replace(" script-src 'self' __SESAME_INLINE_SCRIPT_HASHES__;", scriptHashes ? ` script-src 'self' ${scriptHashes};` : " script-src 'self';")
+headers = fillInlineScriptHashes(headers, pages)
 await writeFile(headersPath, headers, 'utf8')
 
 for (const file of ['index.html', '404.html', 'robots.txt', '.well-known/security.txt']) {

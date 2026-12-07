@@ -40,20 +40,51 @@ export function apiOriginFromPolicy(policy) {
   return origins[0] ?? ''
 }
 
-export function collectInlineScriptHashes(htmlText) {
-  const hashes = new Set()
-  for (const match of htmlText.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-    if (/\ssrc=/.test(match[1])) continue
-    hashes.add(`'sha256-${createHash('sha256').update(match[2]).digest('base64')}'`)
+const DATA_BLOCK_TYPES = new Set(['application/ld+json'])
+
+function scriptAttributes(text) {
+  const attributes = new Map()
+  for (const [, name, double, single, bare] of text.matchAll(/([^\t\n\f\r "'>/=]+)(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"([^"]*)"|'([^']*)'|([^\t\n\f\r "'=<>`]+)))?/g)) {
+    const key = name.toLowerCase()
+    if (!attributes.has(key)) attributes.set(key, double ?? single ?? bare ?? '')
   }
-  return hashes
+  return attributes
+}
+
+export function collectInlineScriptHashes(htmlText) {
+  const required = new Set()
+  const dataBlocks = new Set()
+  for (const match of htmlText.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[\s/>]/gi)) {
+    const attributes = scriptAttributes(match[1])
+    if (attributes.has('src')) continue
+    const hash = `'sha256-${createHash('sha256').update(match[2]).digest('base64')}'`
+    const type = (attributes.get('type') ?? '').replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, '').toLowerCase()
+    if (DATA_BLOCK_TYPES.has(type)) dataBlocks.add(hash)
+    else required.add(hash)
+  }
+  return { required, dataBlocks }
+}
+
+export function fillInlineScriptHashes(headersText, pages) {
+  const placeholder = " script-src 'self' __SESAME_INLINE_SCRIPT_HASHES__;"
+  if (!headersText.includes(placeholder)) throw new Error('_headers no longer declares the inline script hash placeholder.')
+  const sources = [...new Set(pages.flatMap((page) => [...collectInlineScriptHashes(page).required]))].sort().join(' ')
+  return headersText.replace(placeholder, sources ? ` script-src 'self' ${sources};` : " script-src 'self';")
 }
 
 export function assertHeaderPolicy(policy, { inlineScriptHashes }) {
   if (/__SESAME_/.test(policy.text)) throw new Error('The built _headers still carries an unresolved placeholder.')
   const csp = policy.directives.get('content-security-policy')
   if (!csp) throw new Error('The built _headers carries no Content-Security-Policy.')
-  const sections = new Map(csp.split(';').map((part) => part.trim().split(/\s+/)).filter((parts) => parts[0]).map((parts) => [parts[0], parts.slice(1)]))
+  const sections = new Map()
+  for (const [name, ...sources] of csp.split(';').map((part) => part.trim().split(/\s+/)).filter((parts) => parts[0])) {
+    const key = name.toLowerCase()
+    if (sections.has(key)) throw new Error(`The built Content-Security-Policy names ${key} twice, and a browser obeys only the first.`)
+    sections.set(key, sources)
+  }
+  for (const name of ['script-src-elem', 'script-src-attr']) {
+    if (sections.has(name)) throw new Error(`The built Content-Security-Policy sets ${name}, which would override script-src.`)
+  }
   const requireSources = (name, expected) => {
     const sources = sections.get(name)
     if (!sources) throw new Error(`The built Content-Security-Policy omits ${name}.`)
@@ -63,7 +94,7 @@ export function assertHeaderPolicy(policy, { inlineScriptHashes }) {
     }
   }
   for (const forbidden of ["'unsafe-inline'", "'unsafe-eval'", 'data:', '*']) {
-    const sources = [...(sections.get('script-src') ?? []), ...(sections.get('default-src') ?? [])]
+    const sources = [...(sections.get('script-src') ?? []), ...(sections.get('default-src') ?? [])].map((source) => source.toLowerCase())
     if (sources.includes(forbidden)) throw new Error(`The built Content-Security-Policy ${forbidden === 'data:' ? 'allows data: scripts' : `allows ${forbidden}`} scripts.`)
   }
   requireSources("default-src", ["'self'"])
@@ -73,10 +104,13 @@ export function assertHeaderPolicy(policy, { inlineScriptHashes }) {
   requireSources('frame-ancestors', ["'none'"])
   const scriptSources = sections.get('script-src')
   if (!scriptSources || scriptSources[0] !== "'self'") throw new Error("The built Content-Security-Policy script-src must start with 'self'.")
-  const declared = scriptSources.filter((source) => source.startsWith("'sha256-")).sort()
-  const computed = [...inlineScriptHashes].sort()
-  if (declared.join(' ') !== computed.join(' ')) {
-    throw new Error(`The built script-src hashes do not match the rendered pages: policy has ${declared.length || 'no'} hashes, pages need ${computed.length || 'no'}.`)
+  const other = scriptSources.slice(1).find((source) => !/^'sha256-[A-Za-z0-9+/]{43}='$/.test(source))
+  if (other !== undefined) throw new Error(`The built Content-Security-Policy script-src may hold only 'self' and sha256 hashes, not ${other}.`)
+  const declared = new Set(scriptSources.filter((source) => source.startsWith("'sha256-")))
+  const missing = [...inlineScriptHashes.required].filter((hash) => !declared.has(hash))
+  const stale = [...declared].filter((hash) => !inlineScriptHashes.required.has(hash) && !inlineScriptHashes.dataBlocks.has(hash))
+  if (missing.length > 0 || stale.length > 0) {
+    throw new Error(`The built script-src hashes do not match the rendered pages: ${missing.length} inline scripts that run have no hash and ${stale.length} hashes match no inline script.`)
   }
   const apiOrigin = apiOriginFromPolicy(policy)
   const connectSources = sections.get('connect-src') ?? []
@@ -141,10 +175,12 @@ export async function validateRevision(revisionDirectory) {
     if (!names.has(required)) throw new Error(`The staged release is missing ${required}.`)
   }
   const policy = parseHeadersPolicy(await readFile(path.join(revisionDirectory, '_headers'), 'utf8'))
-  const hashes = new Set()
+  const hashes = { required: new Set(), dataBlocks: new Set() }
   for (const relative of names) {
     if (!relative.endsWith('.html')) continue
-    for (const hash of collectInlineScriptHashes(await readFile(path.join(revisionDirectory, relative), 'utf8'))) hashes.add(hash)
+    const page = collectInlineScriptHashes(await readFile(path.join(revisionDirectory, relative), 'utf8'))
+    for (const hash of page.required) hashes.required.add(hash)
+    for (const hash of page.dataBlocks) hashes.dataBlocks.add(hash)
   }
   const { apiOrigin } = assertHeaderPolicy(policy, { inlineScriptHashes: hashes })
   if (apiOrigin) {
