@@ -1,6 +1,6 @@
 {
   "repository": "usesesame/sesame-desktop",
-  "commit": "9fb644efc538dc7658dc53f363a57df31578025f",
+  "commit": "984cfa0a50cb35a2cf7fd6ab4475996d3841b2a6",
   "excerpts": [
     {
       "key": "kdf-memory",
@@ -57,13 +57,13 @@
     {
       "key": "search-fields",
       "path": "src-tauri/sesame-app/src/application/search.rs",
-      "start": 337,
-      "end": 344,
+      "start": 332,
+      "end": 339,
       "marked": [
-        340,
-        341,
-        342,
-        343
+        335,
+        336,
+        337,
+        338
       ],
       "lines": [
         "fn searchable_fields(item: &TaggedItem) -> Vec<&str> {",
@@ -114,10 +114,10 @@
     {
       "key": "breach-prefix",
       "path": "src-tauri/sesame-app/src/application/breach_scan.rs",
-      "start": 17,
-      "end": 17,
+      "start": 19,
+      "end": 19,
       "marked": [
-        17
+        19
       ],
       "lines": [
         "pub const SHA1_PREFIX_CHARS: usize = 5;"
@@ -126,11 +126,11 @@
     {
       "key": "breach-range",
       "path": "src-tauri/sesame-app/src/application/breach_scan.rs",
-      "start": 59,
-      "end": 72,
+      "start": 61,
+      "end": 74,
       "marked": [
-        65,
-        67
+        67,
+        69
       ],
       "lines": [
         "pub fn password_range(password: &str) -> PasswordRange {",
