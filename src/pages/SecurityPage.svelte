@@ -33,7 +33,7 @@
       <ul class="short-version">
         <li><strong>Your passwords stay on your computer.</strong> <span>{facts.syncAvailable ? 'Sync is off until you turn it on, and then it sends only encrypted data that the server cannot open.' : 'The Sesame website never receives your vault. Sync is off until you turn it on, and then it sends only encrypted data to a server you run. You do not need a Sesame website account.'}</span></li>
         <li><strong>Only you can open the vault.</strong> <span>It opens with your master password or your recovery kit. We cannot open it, and we cannot reset your password for you.</span></li>
-        <li><strong>Sensitive actions ask for your password again.</strong> <span>Showing or copying a password, card number, security code, Wi-Fi password, SSH key, or licence key, and exporting your vault, a backup, or your recovery kit, all need your master password, even while the vault is unlocked.</span></li>
+        <li><strong>Sensitive actions ask for your password again.</strong> <span>Exporting your vault, a backup, or your recovery kit, and deleting items for good, all need your master password, even while the vault is unlocked. Showing or copying a secret asks again after many reads in a short time, or every time if you turn that on.</span></li>
         <li><strong>The browser extension cannot fill on its own.</strong> <span>It stores no passwords and waits for you to approve each fill in the desktop app.</span></li>
         <li><strong>You can check the code.</strong> <span>Sesame is open source, and every download can be traced to the source code it was built from.</span></li>
       </ul>
@@ -99,7 +99,7 @@
           <h3>Someone uses your computer while you are away</h3>
           <div>
             <p>By default the vault locks after five minutes without use, and when the computer wakes from a longer sleep. Some Linux desktops do not report idle time, so lock the vault yourself there.</p>
-            <p>Even while it is unlocked, showing or copying a password asks for your master password. After three wrong tries Sesame makes them wait, starting at five seconds and growing to five minutes.</p>
+            <p>While it is unlocked, Sesame asks for your master password again after 15 secrets are shown or copied in one minute, or 40 in 15 minutes, and you can make it ask every time in Security settings. After three wrong tries Sesame makes them wait, starting at five seconds and growing to five minutes.</p>
           </div>
         </section>
         <section>
