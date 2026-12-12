@@ -25,13 +25,19 @@ if ($HashOnly) {
   Write-Warning 'Hash-only verification does not authenticate who published the manifest. Run without -HashOnly after installing Cosign for publisher verification.'
   exit 0
 }
-$cosign = Get-Command cosign -ErrorAction SilentlyContinue
-if ($null -eq $cosign) { throw 'Cosign is required for publisher verification. Install Cosign or rerun explicitly with -HashOnly.' }
+$cosignVersion = 'v3.1.6'
+$cosignSha256 = '0a5abb35f16b18266d6f3991cb69f8933c4449c1eafb475ae57bde554b273ddf'
+$cosignUrl = "https://github.com/sigstore/cosign/releases/download/$cosignVersion/cosign-windows-amd64.exe"
+$cosign = Get-Command cosign -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($null -eq $cosign) { throw "Cosign $cosignVersion is required for publisher verification. Download it from $cosignUrl or rerun explicitly with -HashOnly." }
+$cosignPath = $cosign.Source
+$cosignDigest = (Get-FileHash -LiteralPath $cosignPath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($cosignDigest -ne $cosignSha256) { throw "The Cosign at $cosignPath is not Cosign $cosignVersion. Download it from $cosignUrl into its own empty folder and put only that folder first on the path." }
 $manifestBundle = Join-Path $root "$($manifests[0].Name).sigstore.json"
 $artifactBundle = Join-Path $root "$($manifest.artifact.filename).sigstore.json"
-& $cosign.Source verify-blob $manifestPath --bundle $manifestBundle --certificate-identity $expectedIdentity --certificate-oidc-issuer $manifest.sigstore.issuer
+& $cosignPath verify-blob $manifestPath --bundle $manifestBundle --certificate-identity $expectedIdentity --certificate-oidc-issuer $manifest.sigstore.issuer
 if ($LASTEXITCODE -ne 0) { throw 'The release manifest Sigstore verification failed.' }
-& $cosign.Source verify-blob $installerPath --bundle $artifactBundle --certificate-identity $expectedIdentity --certificate-oidc-issuer $manifest.sigstore.issuer
+& $cosignPath verify-blob $installerPath --bundle $artifactBundle --certificate-identity $expectedIdentity --certificate-oidc-issuer $manifest.sigstore.issuer
 if ($LASTEXITCODE -ne 0) { throw 'The installer Sigstore verification failed.' }
 $sbomPath = Join-Path $root $manifest.sbom.filename
 $sbomDigest = (Get-FileHash -LiteralPath $sbomPath -Algorithm SHA256).Hash.ToLowerInvariant()

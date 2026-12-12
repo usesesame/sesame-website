@@ -6,7 +6,7 @@ import { chromeExtensionState, parseExtensions } from '../src/lib/extension-pars
 import { IMPORT_FORMAT_COUNT } from '../src/lib/product-facts.ts'
 import { isDownloadable, parseProductRelease, parseProductStatus } from '../src/lib/product-parse.ts'
 import { notFoundRoute, routes } from '../src/lib/routes.ts'
-import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
+import { cosignWindowsUrl, releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outputRoot = resolve(websiteRoot, 'dist')
@@ -69,7 +69,7 @@ for (const route of checked) {
   }
 
   if (route.path === '/releases') {
-    const expected = ['id="check-a-download"', `href="${verifierScriptPath}"`, verifierScriptSha256, releaseIssuer]
+    const expected = ['id="check-a-download"', `href="${verifierScriptPath}"`, verifierScriptSha256, releaseIssuer, cosignWindowsUrl]
     if (isDownloadable(release) && release.version) expected.push(releaseSigner('windows', release.version))
     if (isDownloadable(linuxRelease) && linuxRelease.version) expected.push(releaseSigner('linux', linuxRelease.version))
     for (const text of expected) if (!html.includes(text)) errors.push(`/releases: the download check is missing ${text}`)

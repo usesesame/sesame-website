@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 import { isDownloadable, parseProductRelease } from '../src/lib/product-parse.ts'
-import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
+import { cosignVersion, cosignWindowsSha256, cosignWindowsUrl, releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
 import { compareReleaseVersions, refreshChannel, releaseSentence, summarizeRelease } from '../src/lib/release-summary.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -316,6 +316,34 @@ test('the signer on the site is the one the verification script pins', () => {
   assert.equal(releaseSigner('windows', '1.2.3'), 'https://github.com/usesesame/sesame-desktop/.github/workflows/release-early-access.yml@refs/tags/v1.2.3')
   assert.equal(releaseSigner('linux', '1.2.3'), 'https://github.com/usesesame/sesame-desktop/.github/workflows/release-linux-early-access.yml@refs/tags/v1.2.3')
   assert.equal(releaseIssuer, 'https://token.actions.githubusercontent.com')
+})
+
+test('the verification script runs only the Cosign build the site pins', () => {
+  const script = read('public', ...verifierScriptPath.slice(1).split('/'))
+  assert.match(cosignVersion, /^v\d+\.\d+\.\d+$/)
+  assert.match(cosignWindowsSha256, /^[0-9a-f]{64}$/)
+  assert.equal(cosignWindowsUrl, `https://github.com/sigstore/cosign/releases/download/${cosignVersion}/cosign-windows-amd64.exe`)
+  assert.ok(script.includes(`$cosignVersion = '${cosignVersion}'`))
+  assert.ok(script.includes(`$cosignSha256 = '${cosignWindowsSha256}'`))
+  assert.ok(script.includes('$cosignUrl = "https://github.com/sigstore/cosign/releases/download/$cosignVersion/cosign-windows-amd64.exe"'))
+  assert.ok(script.includes('$cosign = Get-Command cosign -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1'))
+  assert.ok(script.includes('$cosignPath = $cosign.Source'))
+  const lines = script.split(/\r?\n/)
+  const hashed = lines.findIndex((line) => line === '$cosignDigest = (Get-FileHash -LiteralPath $cosignPath -Algorithm SHA256).Hash.ToLowerInvariant()')
+  const refused = lines.findIndex((line) => line.startsWith('if ($cosignDigest -ne $cosignSha256) { throw '))
+  const runs = lines.flatMap((line, index) => (/cosign/i.test(line) && /^\s*&/.test(line) ? [index] : []))
+  assert.ok(hashed >= 0 && refused === hashed + 1, 'the script hashes Cosign and refuses a mismatch on the next line')
+  assert.ok(lines[refused].includes('$cosignVersion') && lines[refused].includes('$cosignUrl'), 'the refusal names the pinned version and where to get it')
+  const lookup = lines.findIndex((line) => line.startsWith('$cosign = Get-Command cosign '))
+  const hashOnly = lines.findIndex((line) => line === 'if ($HashOnly) {')
+  const hashOnlyExit = lines.findIndex((line, index) => index > hashOnly && line === '  exit 0')
+  assert.ok(hashOnly >= 0 && hashOnlyExit > hashOnly && hashOnlyExit < lookup, '-HashOnly finishes before the script looks for Cosign')
+  assert.equal(runs.length, 2)
+  for (const index of runs) {
+    assert.ok(index > refused, 'Cosign runs only after its hash is checked')
+    assert.match(lines[index], /^& \$cosignPath verify-blob /)
+  }
+  assert.doesNotMatch(script, /\$cosign\.Source verify-blob|releases\/latest/)
 })
 
 test('the releases page shows the download check from the pinned signer', () => {

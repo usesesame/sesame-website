@@ -159,9 +159,19 @@ test('the privacy page covers the Android app in its scope, its contents and its
 test('the Windows check changes the script policy and the path only for its own window', async () => {
   const releases = await read('pages', 'ReleasesPage.svelte')
   assert.match(releases, /Unblock-File \.\\verify-sesame-release\.ps1\nSet-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force\n\.\\verify-sesame-release\.ps1 /)
-  assert.match(releases, /\$tools = New-Item -ItemType Directory -Path "\$env:TEMP\\sesame-cosign-\$\(Get-Random\)"\ncurl\.exe -L -o "\$tools\\cosign\.exe" /)
+  assert.match(releases, /\$tools = New-Item -ItemType Directory -Path "\$env:TEMP\\sesame-cosign-\$\(Get-Random\)"\ncurl\.exe -L -o "\$tools\\cosign\.exe" \{cosignWindowsUrl\}\n/)
   assert.match(releases, /\$env:Path = "\$tools;\$env:Path"/)
   assert.doesNotMatch(releases, /\$env:Path = "\$PWD/, 'the release folder holds unverified files, so it must never go on the path')
+})
+
+test('the Windows check downloads the Cosign build the script pins', async () => {
+  const releases = await read('pages', 'ReleasesPage.svelte')
+  const verifierImport = releases.match(/import \{([^}]*)\} from '\.\.\/lib\/release-verifier'/)?.[1].split(',').map((name) => name.trim()) ?? []
+  assert.ok(verifierImport.includes('cosignVersion') && verifierImport.includes('cosignWindowsUrl'))
+  assert.match(releases, /Download Cosign \{cosignVersion\} into its own empty folder/)
+  assert.doesNotMatch(releases, /winget/i, 'winget installs the current Cosign, which the script refuses')
+  assert.doesNotMatch(releases, /cosign\/releases\/latest/)
+  assert.ok(releases.indexOf('{cosignWindowsUrl}') < releases.indexOf('.\\verify-sesame-release.ps1 -Installer'), 'Cosign is on the path before the script runs')
 })
 
 test('the Linux check names the file the download list offers', async () => {
