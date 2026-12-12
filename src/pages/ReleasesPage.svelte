@@ -7,7 +7,7 @@
   import { isDownloadable } from '../lib/product-parse'
   import { loadLatestRelease, productState } from '../lib/product-state.svelte'
   import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
-  import { releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../lib/release-verifier'
+  import { cosignVersion, cosignWindowsUrl, releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../lib/release-verifier'
   import { siteOrigin } from '../lib/runtime-config'
   import { extensionSourceUrl, releaseFeedPath, releasesUrl } from '../lib/source-links'
 
@@ -196,12 +196,17 @@
       </div>
       <ol class="release-steps">
         <li>
-          <p>Download every file of the release into an empty folder, then install Cosign.</p>
-          <pre><code>gh release download v{windowsVersion} --repo usesesame/sesame-desktop
-winget install sigstore.cosign</code></pre>
+          <p>Download every file of the release into an empty folder.</p>
+          <pre><code>gh release download v{windowsVersion} --repo usesesame/sesame-desktop</code></pre>
         </li>
         <li>
-          <p>Download the <a href={verifierScriptPath}>verification script</a> from this site into the same folder and check its SHA-256.</p>
+          <p>Download Cosign {cosignVersion} into its own empty folder and add only that folder to the path for this window. The script refuses any other Cosign.</p>
+          <pre><code>$tools = New-Item -ItemType Directory -Path "$env:TEMP\sesame-cosign-$(Get-Random)"
+curl.exe -L -o "$tools\cosign.exe" {cosignWindowsUrl}
+$env:Path = "$tools;$env:Path"</code></pre>
+        </li>
+        <li>
+          <p>Download the <a href={verifierScriptPath}>verification script</a> from this site into the release folder and check its SHA-256.</p>
           <pre><code>Invoke-WebRequest {verifierUrl} -OutFile verify-sesame-release.ps1
 (Get-FileHash .\verify-sesame-release.ps1).Hash.ToLower()</code></pre>
           <p>It must print <code class="release-inline-hash">{verifierScriptSha256}</code>.</p>
@@ -211,10 +216,7 @@ winget install sigstore.cosign</code></pre>
           <pre><code>Unblock-File .\verify-sesame-release.ps1
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
 .\verify-sesame-release.ps1 -Installer .\{windowsInstaller} -EvidenceDirectory .</code></pre>
-          <p>The policy change lasts only for this window. If the script says Cosign is required after you installed it, download Cosign into its own empty folder and add only that folder to the path for this window.</p>
-          <pre><code>$tools = New-Item -ItemType Directory -Path "$env:TEMP\sesame-cosign-$(Get-Random)"
-curl.exe -L -o "$tools\cosign.exe" https://github.com/sigstore/cosign/releases/latest/download/cosign-windows-amd64.exe
-$env:Path = "$tools;$env:Path"</code></pre>
+          <p>The policy change lasts only for this window.</p>
         </li>
       </ol>
     </div>
