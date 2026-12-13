@@ -111,7 +111,7 @@
         <section>
           <h3>A server is broken into</h3>
           <div>
-            <p>{facts.syncAvailable ? 'A Sync server holds only encrypted data it cannot open.' : 'The Sesame website never has your vault. A server you run for Sync holds only encrypted data it cannot read, and your desktops check signed history before they accept a change.'} If you made an account, the Sesame website holds your email, a password hash, your sessions, your licence records, your linked desktops, your passkeys, your support requests, and a record of security events, and none of that can open a vault.</p>
+            <p>{facts.syncAvailable ? 'A Sync server holds only encrypted data it cannot open.' : 'The Sesame website never has your vault. A server you run for Sync holds only encrypted data it cannot read, and your desktops check signed history before they accept a change.'} If you made an account, the Sesame website holds your username, a password hash, a recovery email if you added one, your sessions, your licence records, your linked desktops, your passkeys, your support requests, and a record of security events, and none of that can open a vault.</p>
           </div>
         </section>
         <section>

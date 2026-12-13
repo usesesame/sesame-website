@@ -223,7 +223,7 @@
       <section class="data-side" aria-labelledby="data-website-heading">
         <h3 id="data-website-heading">On our servers, only if you opt in</h3>
         <ul>
-          <li><strong>Account</strong><span>An email and password hash that cannot open your vault.</span></li>
+          <li><strong>Account</strong><span>A username, a password hash and an optional recovery email. None of it can open your vault.</span></li>
           <li><strong>Support and devices</strong><span>Requests you send and desktops you choose to link.</span></li>
           <li><strong>Releases</strong><span>Version numbers, download checksums, and service status.</span></li>
         </ul>
