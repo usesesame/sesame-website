@@ -15,6 +15,19 @@ test('a keyboard section jump moves focus to the section', async () => {
   assert.match(home, /event\.detail === 0[\s\S]{0,120}target\.focus\(\{ preventScroll: true \}\)/)
 })
 
+for (const [page, section] of [
+  ['HomePage', /<strong>Account<\/strong>([\s\S]*?)<\/li>/],
+  ['SecurityPage', /<h3>A server is broken into<\/h3>([\s\S]*?)<\/section>/],
+]) {
+  test(page + ' covers both account identifiers and optional recovery email', async () => {
+    const source = await read('pages', page + '.svelte')
+    const account = source.match(section)?.[1] ?? ''
+    assert.match(account, /account service stores your username or sign-in email/)
+    assert.match(account, /password hash/)
+    assert.match(account, /any recovery email you add/)
+  })
+}
+
 test('the privacy page does not promise that Sesame never receives a synced vault or that no mail service sees email', async () => {
   const privacy = await read('pages', 'PrivacyPage.svelte')
   assert.doesNotMatch(privacy, /Sesame never receives it/)
