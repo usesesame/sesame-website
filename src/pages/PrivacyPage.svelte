@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LEGAL_UPDATED, LEGAL_VERSION } from '../lib/legal'
   import { productFacts } from '../lib/product-facts'
   import { productState } from '../lib/product-state.svelte'
   import { privacyEmail, siteHost } from '../lib/runtime-config'
@@ -8,8 +9,8 @@
 
 <section class="page-hero compact-page-hero legal-hero">
   <h1>Privacy policy</h1>
-  <p class="intro">Sesame keeps your vault on your devices unless you turn on Sync. The sync server receives an encrypted copy. This policy explains the limited data the website and account service handle, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
-  <p class="page-meta">Version 2026-12-16 · Updated 16 December 2026 · Applies to {siteHost}, the Sesame website account, the Sesame browser extension, and the Sesame Android app</p>
+  <p class="intro">Sesame keeps your vault on your devices. If you turn on Sync, your server also receives an encrypted copy. This policy explains the limited data the website and account service handle, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
+  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, the Sesame browser extension, and the Sesame Android app</p>
 </section>
 <section class="section document-section">
   <nav class="document-nav" aria-label="On this page">
@@ -49,9 +50,11 @@
 
     <div id="extension">
       <h2>The browser extension</h2>
-      <p>The browser extension has no server and no account. It asks the desktop app for the value you want, and the desktop app answers only after you approve. To do this, the extension reads the structure of the form on the active tab and writes the approved value into it.</p>
-      <p>When you ask to save or change a login, the extension sends the username and password to the desktop app on your computer for approval. The paired extension encrypts vault requests and replies. It does not save passwords in browser storage or send them to a Sesame server.</p>
-      <p>Your browser profile stores pairing keys, site preferences and setup choices. While a save is pending, the extension can keep the site address, a reference to the request, its type and its start time in browser session storage. To revoke access for all profiles, choose Disconnect all in the desktop app's Browser settings.</p>
+      <p class="page-meta">Extension notice updated 16 December 2026</p>
+      <p>The extension reads the form on the active tab. When you ask it to fill a form, it asks the desktop app for the values and waits for your approval. The paired extension encrypts vault requests and replies.</p>
+      <p>When you save a login from a form, the extension sends the password and any username you entered to the desktop app on your computer. When you ask Sesame to generate a replacement password, the extension sends the site address and password settings. After you approve, the desktop app returns the current and new passwords to fill the form.</p>
+      <p>The extension does not save passwords in browser storage or send them to a Sesame server. Your browser profile stores pairing keys, site preferences and setup choices. For a pending sign-up or password change, the extension can keep the site address, a reference to the request, its type and its start time in browser session storage.</p>
+      <p>To revoke access for all profiles, choose Disconnect all in Browser settings in the desktop app.</p>
     </div>
 
     <div id="android">
@@ -102,7 +105,7 @@
     <div id="contact">
       <h2>Contact and changes</h2>
       <p>Send privacy questions and requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> or use the <a href="/support">support page</a>. Before a material change applies to existing accounts, we will publish the new version and highlight what changed.</p>
-      <p class="doc-meta">Version 2026-12-16 · Updated 16 December 2026.</p>
+      <p class="doc-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED}.</p>
     </div>
   </article>
 </section>

@@ -51,7 +51,7 @@
       detail: 'See when you copied a password, filled a login or denied a request. Repeated actions appear together with a count.',
       width: 536,
       height: 597,
-      alt: 'Activity shows a browser fill, three denied requests and a password copy',
+      alt: 'Activity groups six refused terminal requests and shows when a one-time code was copied',
     },
     {
       shot: 'shot-backups',
@@ -60,7 +60,7 @@
       detail: 'Save an encrypted copy to another drive. Run a recovery drill to check that it opens without replacing your vault.',
       width: 1000,
       height: 660,
-      alt: 'Backups shows recovery health and options to save a snapshot, test a backup or restore a vault',
+      alt: 'Backups shows recovery health and options to save a snapshot or run a recovery drill',
     },
   ]
 
