@@ -1,7 +1,7 @@
 import { chromeExtensionState, type ChromeExtensionState } from './extension-parse'
 import { productState } from './product-state.svelte'
 
-export const chromeExtensionNeeds = 'It needs Sesame 0.4.1 or newer.'
+export const chromeExtensionNeeds = 'Desktop 0.8.0 needs extension 0.5.0 or 0.5.1.'
 
 export function extensionState(): ChromeExtensionState {
   return chromeExtensionState(productState.extensions)

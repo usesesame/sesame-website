@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { chromeExtensionNeeds, extensionSentence, extensionState } from '../lib/extension.svelte'
   import BrandIcon from '../BrandIcon.svelte'
   import FaqItem from '../FaqItem.svelte'
@@ -12,6 +13,11 @@
   const facts = $derived(productFacts(productState.status))
   const requestUrl = accountUrl('/support')
   const extension = $derived(extensionState())
+
+  onMount(() => {
+    const target = document.getElementById(location.hash.slice(1))
+    if (target instanceof HTMLDetailsElement && target.classList.contains('guide')) target.open = true
+  })
 
   let query = $state('')
   const words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean))
@@ -107,11 +113,11 @@
       {#if facts.syncAvailable}
         <p>Yes. Sesame Sync is available for accounts that have it enabled.</p>
       {:else}
-        <p>Yes, on your own server. Sync is built into the desktop app and stays off until you enable it. Hosted Sync is not open yet. See the <a href="/roadmap#sync">roadmap</a> for updates.</p>
+        <p>Yes, on your own server. Desktop 0.8.0 needs server 0.7.5 or later. Sync is built into the desktop app and stays off until you enable it. Hosted Sync is not open yet. See the <a href="/roadmap#sync">roadmap</a> for updates.</p>
       {/if}
     </FaqItem>
     <FaqItem question="Is there a mobile app or browser extension?">
-      <p>There is no mobile app yet. {extensionSentence(extension)}{#if extension.status === 'published'} <a href={extension.listingUrl} rel="noreferrer">Open the listing</a>.{/if} {chromeExtensionNeeds}</p>
+      <p>The Android app is in closed testing. {extensionSentence(extension)}{#if extension.status === 'published'} <a href={extension.listingUrl} rel="noreferrer">Open the listing</a>.{/if} {chromeExtensionNeeds} <a href="/releases#browser">Get the compatible extension</a>.</p>
     </FaqItem>
     <FaqItem question="Where is my vault stored?">
       <p>Your vault is a file on your computer.</p>

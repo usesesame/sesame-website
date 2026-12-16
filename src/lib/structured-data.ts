@@ -40,7 +40,7 @@ export function homeGraph(origin: string, email: string) {
         applicationSubCategory: 'Password Manager',
         operatingSystem: 'Windows 10, Windows 11, Linux',
         url: `${origin}/`,
-        screenshot: `${origin}/social-card.png`,
+        screenshot: `${origin}/screenshots/vault-window.png`,
         ...(releasedVersion ? { softwareVersion: releasedVersion } : {}),
         downloadUrl: 'https://github.com/usesesame/sesame-desktop/releases/latest',
         releaseNotes: 'https://github.com/usesesame/sesame-desktop/releases',

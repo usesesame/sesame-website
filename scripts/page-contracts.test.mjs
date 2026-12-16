@@ -259,3 +259,74 @@ test('product screenshot frames use shadow separation with no hairline borders, 
   assert.doesNotMatch(css, /\.hardening-facts \{[^}]*border-bottom:/)
   assert.doesNotMatch(css, /\.document-copy ul\.plain-rows \{[^}]*border-bottom:/)
 })
+
+test('the sample keeps duplicate accounts distinct and searches all words in any order', async () => {
+  const { sampleLogins, matchingLogins } = await import('../src/lib/sample-vault.ts')
+  const accounts = matchingLogins(sampleLogins, 'Google', 'All items')
+  assert.deepEqual(accounts.map(login => login.username), ['alex@home.test', 'alex@studio.test'])
+  assert.deepEqual(matchingLogins(sampleLogins, '  STUDIO.test   google.com ', 'All items'), [accounts[1]])
+  assert.deepEqual(matchingLogins(sampleLogins, 'Google studio', 'Personal'), [])
+  assert.deepEqual(matchingLogins(sampleLogins, 'home.test', 'Work'), [])
+  assert.deepEqual(matchingLogins(sampleLogins, 'work google', 'All items'), [accounts[1]])
+  assert.deepEqual(matchingLogins(sampleLogins, '<script>', 'All items'), [])
+})
+
+test('the sample applies favourites to the current results without reordering or changing the originals', async () => {
+  const { sampleLogins, matchingLogins } = await import('../src/lib/sample-vault.ts')
+  const starred = matchingLogins(sampleLogins, '', 'Favourites')
+  assert.deepEqual(starred.map(login => login.name), ['Figma', 'Google', 'GitHub'])
+  const changed = sampleLogins.map(login => login === starred[1] ? { ...login, favourite: false } : login)
+  assert.deepEqual(matchingLogins(changed, 'Google', 'Favourites'), [])
+  assert.deepEqual(matchingLogins(sampleLogins, 'Google', 'Favourites'), [starred[1]])
+  assert.deepEqual(matchingLogins(changed, ' ', 'All items'), changed)
+})
+
+test('the website offers a keyhole at browser and home screen sizes', async () => {
+  const icon = await readFile(new URL('../public/favicon.ico', import.meta.url))
+  const touch = await readFile(new URL('../public/apple-touch-icon.png', import.meta.url))
+  assert.equal(icon.readUInt16LE(2), 1)
+  const sizes = Array.from({ length: icon.readUInt16LE(4) }, (_, index) => {
+    const entry = 6 + index * 16
+    const png = icon.readUInt32LE(entry + 12)
+    assert.equal(icon.readUInt32BE(png + 16), icon[entry])
+    assert.equal(icon.readUInt32BE(png + 20), icon[entry + 1])
+    return icon[entry]
+  })
+  assert.deepEqual(sizes, [16, 24, 32, 48, 64])
+  assert.equal(touch.readUInt32BE(16), 180)
+  assert.equal(touch.readUInt32BE(20), 180)
+})
+
+test('desktop metadata uses the app screenshot even when the social card shows the website sample', async () => {
+  const metadata = await read('lib', 'structured-data.ts')
+  assert.match(metadata, /screenshot: `\$\{origin\}\/screenshots\/vault-window\.png`/)
+  const screenshot = await readFile(new URL('../public/screenshots/vault-window.png', import.meta.url))
+  assert.equal(screenshot.readUInt32BE(0), 0x89504e47)
+})
+
+test('desktop upgrades explain pairing, including mismatched codes and revocation', async () => {
+  const { supportGroups } = await import('../src/lib/support-guides.ts')
+  const pairing = supportGroups.flatMap(group => group.guides).find(guide => guide.key === 'pair-browser')
+  assert.ok(pairing)
+  const steps = pairing.steps.join(' ')
+  assert.match(steps, /Pair browser.*Pair with desktop.*[Cc]ancel.*Codes match/)
+  assert.match(pairing.note, /Disconnect all/)
+  const releases = await read('pages', 'ReleasesPage.svelte')
+  assert.match(releases, /0\.7\.5 or later[\s\S]*\/support#pair-browser[\s\S]*<h2>Downloads/)
+  assert.match(await read('lib', 'extension.svelte.ts'), /0\.5\.0 or 0\.5\.1/)
+  assert.match(await read('pages', 'PrivacyPage.svelte'), /pairing keys/)
+})
+
+test('the product tour has a light and dark capture of each desktop view', async () => {
+  const home = await read('pages', 'HomePage.svelte')
+  for (const name of ['vault-window', 'shot-security', 'shot-activity', 'shot-backups', 'import-card']) {
+    assert.ok(home.includes(name), name)
+    for (const theme of ['', '-dark']) {
+      const file = new URL(`../public/screenshots/${name}${theme}.png`, import.meta.url)
+      const png = await readFile(file)
+      assert.equal(png.readUInt32BE(0), 0x89504e47)
+      const avif = await readFile(new URL(file.href.replace(/\.png$/, '.avif')))
+      assert.equal(avif.toString('ascii', 4, 12), 'ftypavif')
+    }
+  }
+})
