@@ -60,59 +60,13 @@
 
   let headerScrolled: boolean | null = $state(null)
   $effect(() => watchScroll((scrolled) => { headerScrolled = scrolled }))
-
-  let navEl: HTMLElement | undefined = $state()
-  let indicatorEl: HTMLElement | undefined = $state()
-  let didInitialPlace = $state(false)
-  let indicator = $state({ left: 0, width: 0, placed: false, instant: false })
-
-  $effect(() => {
-    if (!indicatorEl || !indicator.placed) return
-    indicatorEl.style.transform = `translateX(${indicator.left}px)`
-    indicatorEl.style.width = `${indicator.width}px`
-  })
-
-  let indicatorShown = false
-
-  function placeIndicator(link: HTMLElement, instant: boolean) {
-    indicator = { left: link.offsetLeft, width: link.offsetWidth, placed: true, instant: instant || !indicatorShown }
-    indicatorShown = true
-  }
-
-  function settleIndicator(instant = false) {
-    const link = navEl?.querySelector<HTMLAnchorElement>('a[aria-current="page"]')
-    if (link instanceof HTMLElement) {
-      placeIndicator(link, instant)
-      return
-    }
-    indicator = { left: 0, width: 0, placed: false, instant: true }
-    indicatorShown = false
-  }
-
-  function trackLinkTarget(target: EventTarget | null) {
-    const link = target instanceof Element ? target.closest('a') : null
-    if (link instanceof HTMLElement && link.parentElement === navEl) placeIndicator(link, false)
-  }
-
-  $effect(() => {
-    route.key
-    settleIndicator(!didInitialPlace)
-    didInitialPlace = true
-  })
-
-  $effect(() => {
-    const onResize = () => settleIndicator(false)
-    window.addEventListener('resize', onResize)
-    void document.fonts?.ready.then(() => settleIndicator(false))
-    return () => window.removeEventListener('resize', onResize)
-  })
 </script>
 
 <svelte:head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131210" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f1ec" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101813" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -128,7 +82,7 @@
   <meta property="og:description" content={route.description} />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={`${siteOrigin}/social-card.png`} />
-  <meta property="og:image:alt" content="A password manager that works without an account, above the Sesame desktop vault window with fictional logins" />
+  <meta property="og:image:alt" content="A password manager that works without an account, above the sample vault with six fictional logins" />
   <meta property="og:locale" content="en_GB" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -142,24 +96,25 @@
 
 <a class="skip-link" href="#top">Skip to content</a>
 
+{#snippet socialLinks()}
+  <a class="header-social-link" href={discordUrl} target="_blank" rel="noopener noreferrer" aria-label="Join the Sesame Discord server" title="Join the Sesame Discord server">
+    <BrandIcon name="discord" size={20} />
+  </a>
+  <a class="header-social-link header-github" href={sourceOrg} target="_blank" rel="noopener noreferrer" aria-label="Sesame source on GitHub" title="Sesame source on GitHub">
+    <BrandIcon name="github" size={19} />
+  </a>
+{/snippet}
+
 <header class="site-header" data-scrolled={headerScrolled === null ? undefined : headerScrolled}>
   <div class="site-header-inner">
     <a class="brand" href="/" aria-label="Sesame home"><img class="brand-mark" src="/favicon.svg" alt="" width="512" height="512" /><strong>Sesame</strong></a>
-    <nav bind:this={navEl} aria-label="Main navigation" onpointerover={(event) => trackLinkTarget(event.target)} onpointerleave={() => settleIndicator()} onfocusin={(event) => trackLinkTarget(event.target)} onfocusout={() => settleIndicator()}>
-      <span bind:this={indicatorEl} class="nav-indicator" class:instant={indicator.instant} aria-hidden="true" data-placed={indicator.placed ? '' : undefined}></span>
+    <nav aria-label="Main navigation">
       {#each mainLinks as link (link.href)}
         <a href={link.href} aria-current={route.key === link.key ? 'page' : undefined}>{link.label}</a>
       {/each}
     </nav>
     <div class="header-account-actions">
-      <div class="header-social">
-        <a class="header-social-link" href={discordUrl} target="_blank" rel="noopener noreferrer" aria-label="Join the Sesame Discord server" title="Join the Sesame Discord server">
-          <BrandIcon name="discord" size={20} />
-        </a>
-        <a class="header-social-link header-github" href={sourceOrg} target="_blank" rel="noopener noreferrer" aria-label="Sesame source on GitHub" title="Sesame source on GitHub">
-          <BrandIcon name="github" size={19} />
-        </a>
-      </div>
+      <div class="header-social">{@render socialLinks()}</div>
       {#if signInUrl}<a class="button button-sm button-soft" href={signInUrl} rel="nofollow">Sign in</a>{/if}
       <details class="mobile-menu" bind:open={menuOpen}>
         <summary bind:this={menuSummary}>
@@ -170,6 +125,7 @@
           {#each mainLinks as link (link.href)}
             <a href={link.href} aria-current={route.key === link.key ? 'page' : undefined}>{link.label}</a>
           {/each}
+          <div class="menu-social">{@render socialLinks()}</div>
           {#if signInUrl}<a class="button button-soft" href={signInUrl} rel="nofollow">Sign in</a>{/if}
         </nav>
         {#if menuOpen}<button class="mobile-menu-scrim" type="button" tabindex="-1" aria-label="Close menu" onclick={() => { menuOpen = false }}></button>{/if}

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { LEGAL_UPDATED, LEGAL_VERSION } from '../lib/legal'
   import { productFacts } from '../lib/product-facts'
   import { productState } from '../lib/product-state.svelte'
   import { privacyEmail, siteHost } from '../lib/runtime-config'
@@ -9,8 +8,8 @@
 
 <section class="page-hero compact-page-hero legal-hero">
   <h1>Privacy policy</h1>
-  <p class="intro">Sesame keeps your vault on your own devices and cannot read it. This policy explains the limited data the website and account service handle, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
-  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, the Sesame browser extension, and the Sesame Android app</p>
+  <p class="intro">Sesame keeps your vault on your devices unless you turn on Sync. The sync server receives an encrypted copy. This policy explains the limited data the website and account service handle, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
+  <p class="page-meta">Version 2026-12-16 · Updated 16 December 2026 · Applies to {siteHost}, the Sesame website account, the Sesame browser extension, and the Sesame Android app</p>
 </section>
 <section class="section document-section">
   <nav class="document-nav" aria-label="On this page">
@@ -51,8 +50,8 @@
     <div id="extension">
       <h2>The browser extension</h2>
       <p>The browser extension has no server and no account. It asks the desktop app for the value you want, and the desktop app answers only after you approve. To do this, the extension reads the structure of the form on the active tab and writes the approved value into it.</p>
-      <p>If you choose Save this login after Sesame filled a sign-up form, the extension reads the new username and password from that form and sends them to the desktop app for your approval. A password the extension generates in the change password flow stays in memory until you save it, close the tab, leave the site, or ten minutes pass. Other credential values stay in memory only while a request or an approval is open.</p>
-      <p>The extension writes none of these values to browser storage, logs, or any server. Its browser storage holds only the sites where you paused the inline button and whether onboarding was shown. It sends nothing to Sesame or to anyone else.</p>
+      <p>When you ask to save or change a login, the extension sends the username and password to the desktop app on your computer for approval. The paired extension encrypts vault requests and replies. It does not save passwords in browser storage or send them to a Sesame server.</p>
+      <p>Your browser profile stores pairing keys, site preferences and setup choices. While a save is pending, the extension can keep the site address, a reference to the request, its type and its start time in browser session storage. To revoke access for all profiles, choose Disconnect all in the desktop app's Browser settings.</p>
     </div>
 
     <div id="android">
@@ -103,7 +102,7 @@
     <div id="contact">
       <h2>Contact and changes</h2>
       <p>Send privacy questions and requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> or use the <a href="/support">support page</a>. Before a material change applies to existing accounts, we will publish the new version and highlight what changed.</p>
-      <p class="doc-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED}.</p>
+      <p class="doc-meta">Version 2026-12-16 · Updated 16 December 2026.</p>
     </div>
   </article>
 </section>

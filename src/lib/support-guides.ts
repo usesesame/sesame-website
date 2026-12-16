@@ -84,6 +84,18 @@ export const supportGroups: SupportGroup[] = [
     title: 'Browser extension',
     guides: [
       {
+        key: 'pair-browser',
+        title: 'Pair a browser profile with Sesame',
+        summary: 'Use extension 0.5.0 or 0.5.1 with desktop 0.8.0. Pair each Chrome or Edge profile separately.',
+        steps: [
+          'Unlock Sesame on this computer. Open Settings, choose Browser and select Pair browser.',
+          'Within two minutes, open the extension options and choose Pair with desktop.',
+          'Compare all three groups of characters in both windows. Cancel if any group differs.',
+          'If they match, approve in Sesame and choose Codes match in the extension.',
+        ],
+        note: 'To revoke access for every profile, choose Disconnect all in Browser settings. After changing your vault key, disconnect all profiles and pair them again.',
+      },
+      {
         key: 'extension-cannot-reach',
         title: 'The extension cannot reach Sesame',
         summary: 'The extension talks to the installed desktop app on the same computer.',

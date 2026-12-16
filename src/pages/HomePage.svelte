@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import PlatformIcon from '../PlatformIcon.svelte'
+  import SampleVault from '../SampleVault.svelte'
   import ProductPicture from '../ProductPicture.svelte'
   import SourceExcerpt from '../SourceExcerpt.svelte'
   import { buildIn } from '../lib/build-in'
@@ -14,7 +15,7 @@
   import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
   import { accountUrl } from '../lib/runtime-config'
   import { excerptCommit, excerptCommitUrl } from '../lib/source-excerpts'
-  import { extensionSourceUrl, releasesUrl, sourceOrg } from '../lib/source-links'
+  import { releasesUrl, sourceOrg } from '../lib/source-links'
 
   const facts = $derived(productFacts(productState.status))
   const release = $derived(productState.release)
@@ -24,74 +25,42 @@
   ].filter((summary) => summary !== null))
   const releaseNotesUrl = $derived(summaries.find((summary) => summary.releaseNotesUrl)?.releaseNotesUrl)
 
-  type Plate = { key: string; size: 'wide' | 'half'; title: string; detail: string; shot: string; width: number; height: number; alt: string; frame: 'pane' | 'dialog' }
-
-  const plates: Plate[] = [
+  const plates = [
     {
-      key: 'search',
+      shot: 'vault-window',
       size: 'wide',
-      title: 'Search without touching passwords',
-      detail: 'Search titles, usernames, URLs, tags, and notes. Passwords are never indexed, and copied secrets clear after 30 seconds by default.',
-      shot: 'shot-search',
-      width: 888,
-      height: 618,
-      alt: 'A search for git in Sesame, with the fictional GitHub login open and flagged for a missing 2FA code',
-      frame: 'pane',
+      title: 'Find the right account',
+      detail: 'Keep work and personal logins separate, even when they share a website. Switch between a grid and a list, or press / to search.',
+      width: 1260,
+      height: 790,
+      alt: 'The desktop vault with separate work and personal logins for Figma, GitHub and Google',
     },
     {
-      key: 'check',
+      shot: 'shot-security',
       size: 'half',
-      title: 'Local password checkup',
-      detail: 'Catch weak, reused, and breached passwords or missing 2FA codes without uploading your vault.',
-      shot: 'shot-weak',
-      width: 540,
-      height: 618,
-      alt: 'A weak password finding for a fictional Notion login, with a password score and a button to change it on the site',
-      frame: 'pane',
+      title: 'See what needs attention',
+      detail: 'Review weak passwords, duplicate logins and missing two-factor codes without uploading your vault.',
+      width: 536,
+      height: 597,
+      alt: 'Security groups findings by type and lists sites that offer two-factor authentication',
     },
     {
-      key: 'fields',
+      shot: 'shot-activity',
       size: 'half',
-      title: 'Store more than logins',
-      detail: 'Keep account numbers, recovery codes, and password-gated custom fields beside each account.',
-      shot: 'shot-fields',
-      width: 540,
-      height: 406,
-      alt: 'Custom fields on a fictional login, with an account ID in view and two hidden answers, above a list of what was recently done with the login',
-      frame: 'pane',
+      title: 'Check recent activity',
+      detail: 'See when you copied a password, filled a login or denied a request. Repeated actions appear together with a count.',
+      width: 536,
+      height: 597,
+      alt: 'Activity shows a browser fill, three denied requests and a password copy',
     },
     {
-      key: 'fill',
-      size: 'half',
-      title: 'Approve every browser fill',
-      detail: 'The extension stores no passwords. It asks Sesame each time, and nothing fills until you allow it.',
-      shot: 'shot-fill',
-      width: 540,
-      height: 642,
-      alt: 'Sesame asking whether to fill a login on a fictional page, with the requesting address and three matching logins',
-      frame: 'dialog',
-    },
-    {
-      key: 'terminal',
-      size: 'half',
-      title: 'Secrets in your terminal',
-      detail: 'Run sesame get or sesame totp from a shell with an explicit approval prompt in the app.',
-      shot: 'shot-terminal',
-      width: 540,
-      height: 524,
-      alt: 'Sesame asking whether a terminal may read the password of a fictional login, naming the item, the field, the terminal, and the program',
-      frame: 'dialog',
-    },
-    {
-      key: 'backups',
-      size: 'wide',
-      title: 'Backups you can actually test',
-      detail: 'Export an encrypted copy anywhere and run a recovery drill to prove it opens before you ever need it.',
       shot: 'shot-backups',
-      width: 936,
-      height: 560,
-      alt: 'The Sesame backups screen with export, snapshot, recovery drill, and restore actions',
-      frame: 'pane',
+      size: 'wide',
+      title: 'Test your backup',
+      detail: 'Save an encrypted copy to another drive. Run a recovery drill to check that it opens without replacing your vault.',
+      width: 1000,
+      height: 660,
+      alt: 'Backups shows recovery health and options to save a snapshot, test a backup or restore a vault',
     },
   ]
 
@@ -146,25 +115,24 @@
 
 <section id="intro" class="hero">
   <div class="hero-copy">
-    <h1>A password manager that works without an account.</h1>
+    <h1>A password manager that works <span>without an account.</span></h1>
     <div class="hero-actions">
+      <a class="button" href="#sample-search">Try the sample vault</a>
       {#if facts.publicDownload}
-        <a class="button button-xl" href="/releases">Download for Windows and Linux</a>
+        <a class="text-link hero-text-link" href="/releases">Download for Windows and Linux</a>
       {:else if betaAccessUrl}
-        <a class="button button-xl" href={betaAccessUrl} rel="nofollow">Request beta access</a>
+        <a class="text-link hero-text-link" href={betaAccessUrl} rel="nofollow">Request beta access</a>
       {:else}
-        <a class="button button-xl button-soft" href="/releases">See release status</a>
+        <a class="text-link hero-text-link" href="/releases">See release status</a>
       {/if}
-      <a class="text-link hero-text-link" href="#product" onclick={(event) => glideToSection(event, 'product')}>See how it works</a>
     </div>
     <p class="hero-caveat">Early beta without an independent security audit yet.</p>
   </div>
 
   <div class="hero-stage">
-    <div class="hero-window">
-      <ProductPicture eager priority name="vault-window" width={1200} height={760} alt="The Sesame vault window with eight fictional logins and a Gmail login open, showing its username, hidden password, 2FA code, and recovery details" />
-    </div>
+    <SampleVault />
   </div>
+  <a class="text-link" href="#product" onclick={(event) => glideToSection(event, 'product')}>See how it works</a>
 </section>
 
 <section class="statement" aria-label="What happens if Sesame shuts down">
@@ -173,17 +141,17 @@
 
 <section id="product" class="chapter">
   <header class="chapter-head" use:buildIn>
-    <h2 class="section-heading">Built for daily use</h2>
+    <h2 class="section-heading">Inside the desktop app</h2>
   </header>
   <div class="plates">
-    {#each plates as plate (plate.key)}
-      <article class="plate" data-size={plate.size} data-frame={plate.frame} use:buildIn>
+    {#each plates as plate (plate.shot)}
+      <article class="plate" data-size={plate.size} use:buildIn>
         <div class="plate-copy">
           <h3>{plate.title}</h3>
           <p>{plate.detail}</p>
         </div>
         <div class="plate-figure">
-          <ProductPicture name={plate.shot} alt={plate.alt} width={plate.width} height={plate.height} />
+          <ProductPicture name={plate.shot} narrow={plate.size === 'wide'} alt={plate.alt} width={plate.width} height={plate.height} />
         </div>
       </article>
     {/each}
@@ -192,8 +160,8 @@
 
 <section id="switch" class="chapter import-layout">
   <div class="import-intro" use:buildIn>
-    <h2 class="section-heading">Bring everything with you</h2>
-    <p class="lede">Import an export locally and review every item before saving it to your vault.</p>
+    <h2 class="section-heading">Move your passwords to Sesame</h2>
+    <p class="lede">Choose the file you exported from your old password manager. Sesame reads it on your computer so you can review the items before saving them.</p>
     <dl class="source-list">
       {#each importGroups as group (group.key)}
         <div><dt>{group.title}</dt><dd>{group.names.join(', ')}</dd></div>
@@ -202,7 +170,7 @@
     <p class="logo-note">Sesame is not affiliated with these products. Their names belong to their owners.</p>
   </div>
   <div class="import-shot" use:buildIn>
-    <ProductPicture name="import-card" alt="The Sesame import check for a Bitwarden export, showing three logins found and what happens to each item" width={440} height={680} />
+    <ProductPicture name="import-card" alt="The import window with Bitwarden JSON selected and a reminder to delete the unencrypted export" width={440} height={447} />
   </div>
 </section>
 
@@ -292,7 +260,7 @@
   <div class="closing-copy" use:buildIn>
     <h2 class="section-heading">Download Sesame</h2>
     <p class="lede">Free and open source for Windows and Linux.{#if facts.syncAvailable} Hosted Sync is open.{/if}</p>
-    <p class="closing-aside">Coming to an Android near you soon!</p>
+    <p class="closing-aside">The Android app is in closed testing.</p>
     <div class="hero-actions">
       {#if facts.publicDownload}
         <a class="button button-xl" href="/releases">Download for Windows and Linux</a>
@@ -320,11 +288,11 @@
     <li class="platform-split">
       <div>
         <span>
-          <strong>Chrome extension</strong>
-          <small>{extension.status === 'published' ? 'Add it from the Chrome Web Store.' : extension.status === 'approved' ? 'Accepted by the Chrome Web Store and coming soon.' : 'Not in a browser store yet.'} {chromeExtensionNeeds}</small>
+          <strong>Chrome and Edge</strong>
+          <small>{chromeExtensionNeeds} Approve each fill in the desktop app.</small>
           <span class="platform-links">
             {#if extension.status === 'published'}<a href={extension.listingUrl} rel="noreferrer">Chrome Web Store</a>{:else}<a href="/roadmap#browser">See its status</a>{/if}
-            <a href={extensionSourceUrl} rel="noreferrer">Source on GitHub</a>
+            <a href="/releases#browser">Get the paired extension</a>
           </span>
         </span>
       </div>

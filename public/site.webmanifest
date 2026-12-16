@@ -4,8 +4,8 @@
   "description": "A password, 2FA, and recovery vault for Windows and Linux.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#f6f4ee",
-  "theme_color": "#f6f4ee",
+  "background_color": "#f0f1ec",
+  "theme_color": "#f0f1ec",
   "icons": [
     {
       "src": "/favicon.svg",

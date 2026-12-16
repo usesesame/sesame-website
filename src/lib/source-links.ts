@@ -19,4 +19,6 @@ export const releaseFeedPath = '/releases.xml'
 
 export const extensionSourceUrl = `${sourceOrg}/sesame-browser-extension`
 
+export const pairedExtensionUrl = `${extensionSourceUrl}/releases/tag/v0.5.1`
+
 export const discordUrl = 'https://discord.gg/qYvvsbfk7U'

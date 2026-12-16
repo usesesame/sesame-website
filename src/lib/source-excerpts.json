@@ -1,6 +1,6 @@
 {
   "repository": "usesesame/sesame-desktop",
-  "commit": "984cfa0a50cb35a2cf7fd6ab4475996d3841b2a6",
+  "commit": "92d9b2c7e20be131a2c83921a44df358756b80be",
   "excerpts": [
     {
       "key": "kdf-memory",
@@ -17,10 +17,10 @@
     {
       "key": "kdf-passes",
       "path": "src-tauri/sesame-core/src/lib.rs",
-      "start": 108,
-      "end": 108,
+      "start": 109,
+      "end": 109,
       "marked": [
-        108
+        109
       ],
       "lines": [
         "pub const MIN_KDF_ITERATIONS: u32 = 3;"
