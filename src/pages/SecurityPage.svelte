@@ -62,7 +62,7 @@
         <div class="map-outer">
           <p><strong>Website and account service</strong><span>They publish releases and run optional accounts, and they never receive your vault.</span></p>
           <p><strong>Your own server</strong><span>If you turn Sync on, it holds an encrypted copy of your vault that it cannot read.</span></p>
-          <p><strong>Browser extension</strong><span>It stores no passwords and asks the app each time it fills one.</span></p>
+          <p><strong>Browser extension</strong><span>Pair each browser profile once. Sesame encrypts vault requests and replies between that profile and the desktop app.</span></p>
         </div>
         <div class="map-app">
           <strong>Sesame desktop app</strong>
@@ -135,7 +135,7 @@
       <p>No password manager can protect you from everything, and these are the limits we know about.</p>
       <ul class="plain-rows">
         <li>Malware running on your computer can read your screen, record your keys, and read the app's memory while the vault is unlocked.</li>
-        <li>Malware in your browser can pretend to be the extension, so the approval in the Sesame window is the last check before a fill.</li>
+        <li>Malware that controls a paired browser can read what you fill. Check the website in the desktop approval window before you allow a fill.</li>
         <li>A PIN is a shortcut for this computer rather than a second lock. Software running as you can try PINs against a copy of the vault file, and each extra digit makes the search ten times larger.</li>
         <li>Changing your master password tries to remove the local backups and says which remain, but it does not change exports or system backups you made before the change.</li>
         <li>Anyone who can write to the vault folder can put back an older copy of the vault. Sesame keeps a record on this computer of the newest vault it has opened and asks you to confirm before it uses an older one, but a program running as you can delete that record.</li>
