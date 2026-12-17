@@ -19,6 +19,8 @@ export const releaseFeedPath = '/releases.xml'
 
 export const extensionSourceUrl = `${sourceOrg}/sesame-browser-extension`
 
-export const pairedExtensionUrl = `${extensionSourceUrl}/releases/tag/v0.5.1`
+export const extensionVersion = '0.5.3'
+export const extensionPackage = `sesame-extension-${extensionVersion}-chromium.zip`
+export const pairedExtensionUrl = `${extensionSourceUrl}/releases/tag/v${extensionVersion}`
 
 export const discordUrl = 'https://discord.gg/qYvvsbfk7U'

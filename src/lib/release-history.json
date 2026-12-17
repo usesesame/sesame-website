@@ -1,4 +1,5 @@
 [
+  { "version": "0.8.1", "publishedAt": "2026-12-17", "summary": "Choose Needs attention to see logins marked for review. Ctrl+F searches within your filters and Ctrl+K searches the whole vault. With extension 0.5.3, you can finish filling a login after you unlock Sesame." },
   { "version": "0.8.0", "publishedAt": "2026-12-16", "summary": "The vault now opens in a grid or list. Pair each browser profile once to encrypt requests and replies between the extension and the desktop app." },
   { "version": "0.7.1", "publishedAt": "2026-12-11", "summary": "Stopped asking for the master password on every everyday read, asked for it before deleting for good, and tied Sync to the verified device list. Sync on Windows needs 0.7.0 or later." },
   { "version": "0.7.0", "publishedAt": "2026-12-06", "summary": "Moved approvals into a native system dialog, added Trash clean-up and update checks, and fixed the Checkup breach check. Sync must be set up again after every device updates." },

@@ -699,8 +699,10 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
 .guide summary:hover .faq-bar, .guide[open] .faq-bar { background: var(--accent-link); }
 .guide[open] .faq-bar:last-child { transform: rotate(0deg); }
 .guide-steps { display: grid; gap: 12px; max-width: 62ch; margin: 4px 0 0; padding: 0 0 4px; counter-reset: step; list-style: none; }
-.guide-steps li { position: relative; padding-left: 44px; color: var(--text); font-size: 1.0625rem; line-height: 1.5; counter-increment: step; }
+.guide-steps li { overflow-wrap: anywhere; position: relative; padding-left: 44px; color: var(--text); font-size: 1.0625rem; line-height: 1.5; counter-increment: step; }
 .guide-steps li::before { content: counter(step); position: absolute; top: 1px; left: 0; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; color: var(--text-heading); background: var(--field-bg); font: var(--type-2) / 1 var(--font-code); }
+.guide-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); }
+.guide-links a { color: var(--accent-link); line-height: var(--leading-reading); text-underline-offset: .15em; }
 .guide-note { max-width: 62ch; margin: 18px 0 0; border-left: 2px solid var(--gold); padding-left: 16px; color: var(--text-2); font-size: var(--type-reading); line-height: 1.5; }
 .guide > :last-child:not(summary) { margin-bottom: 24px; }
 

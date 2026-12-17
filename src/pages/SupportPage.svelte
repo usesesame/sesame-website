@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { chromeExtensionNeeds, extensionSentence, extensionState } from '../lib/extension.svelte'
   import BrandIcon from '../BrandIcon.svelte'
   import FaqItem from '../FaqItem.svelte'
@@ -7,19 +7,36 @@
   import { IMPORT_FORMAT_COUNT, productFacts } from '../lib/product-facts'
   import { productState } from '../lib/product-state.svelte'
   import { accountUrl } from '../lib/runtime-config'
-  import { discordUrl, securityPolicyUrl, sourceOrg } from '../lib/source-links'
+  import { discordUrl, pairedExtensionUrl, securityPolicyUrl, sourceOrg } from '../lib/source-links'
   import { supportGroups } from '../lib/support-guides'
 
   const facts = $derived(productFacts(productState.status))
   const requestUrl = accountUrl('/support')
   const extension = $derived(extensionState())
 
-  onMount(() => {
-    const target = document.getElementById(location.hash.slice(1))
-    if (target instanceof HTMLDetailsElement && target.classList.contains('guide')) target.open = true
-  })
-
+  const guideTitles = new Map(supportGroups.flatMap(group => group.guides.map(guide => [guide.key, guide.title])))
   let query = $state('')
+
+  async function openLinkedGuide() {
+    const key = location.hash.slice(1)
+    if (!guideTitles.has(key)) return
+    query = ''
+    await tick()
+    const target = document.getElementById(key)
+    if (!(target instanceof HTMLDetailsElement)) return
+    target.open = true
+    target.focus({ preventScroll: true })
+    target.scrollIntoView()
+  }
+
+  function followGuide(event: MouseEvent & { currentTarget: HTMLAnchorElement }) {
+    if (event.currentTarget.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      void openLinkedGuide()
+    }
+  }
+
+  onMount(() => { void openLinkedGuide() })
+
   const words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean))
   const shownGroups = $derived(
     supportGroups
@@ -34,6 +51,8 @@
   )
   const shownCount = $derived(shownGroups.reduce((total, group) => total + group.guides.length, 0))
 </script>
+
+<svelte:window onhashchange={openLinkedGuide} />
 
 <section class="page-hero support-hero">
   <h1>How can we help?</h1>
@@ -54,7 +73,7 @@
       <h2 id={`guide-group-${group.key}`}>{group.title}</h2>
       <div class="guide-list">
         {#each group.guides as guide (guide.key)}
-          <details class="guide" id={guide.key} open={words.length > 0 && shownCount <= 2}>
+          <details class="guide" id={guide.key} tabindex="-1" open={words.length > 0 && shownCount <= 2}>
             <summary>
               <span class="guide-title">{guide.title}</span>
               <span class="guide-summary">{guide.summary}</span>
@@ -64,6 +83,12 @@
               {#each guide.steps as step (step)}<li>{step}</li>{/each}
             </ol>
             {#if guide.note}<p class="guide-note">{guide.note}</p>{/if}
+            {#if guide.next}
+              <div class="guide-links">
+                {#if guide.key === 'install-extension'}<a href={pairedExtensionUrl} rel="noreferrer">Open the GitHub release</a>{/if}
+                <a href={`#${guide.next}`} onclick={followGuide}>{guideTitles.get(guide.next)}</a>
+              </div>
+            {/if}
           </details>
         {/each}
       </div>
@@ -113,11 +138,11 @@
       {#if facts.syncAvailable}
         <p>Yes. Sesame Sync is available for accounts that have it enabled.</p>
       {:else}
-        <p>Yes, on your own server. Desktop 0.8.0 needs server 0.7.5 or later. Sync is built into the desktop app and stays off until you enable it. Hosted Sync is not open yet. See the <a href="/roadmap#sync">roadmap</a> for updates.</p>
+        <p>Yes, on your own server. Desktop 0.8.1 needs server 0.7.5 or later. Sync is built into the desktop app and stays off until you enable it. Hosted Sync is not open yet. See the <a href="/roadmap#sync">roadmap</a> for updates.</p>
       {/if}
     </FaqItem>
     <FaqItem question="Is there a mobile app or browser extension?">
-      <p>The Android app is in closed testing. {extensionSentence(extension)}{#if extension.status === 'published'} <a href={extension.listingUrl} rel="noreferrer">Open the listing</a>.{/if} {chromeExtensionNeeds} <a href="/releases#browser">Get the compatible extension</a>.</p>
+      <p>The Android app is in closed testing. {extensionSentence(extension)} {chromeExtensionNeeds} <a href="/releases#browser">Get the compatible extension</a>.</p>
     </FaqItem>
     <FaqItem question="Where is my vault stored?">
       <p>Your vault is a file on your computer.</p>

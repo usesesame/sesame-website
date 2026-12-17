@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
+import { supportGroups } from '../src/lib/support-guides.ts'
+
+const guides = supportGroups.flatMap(group => group.guides)
 const read = (...parts) => readFile(new URL(`../src/${parts.join('/')}`, import.meta.url), 'utf8')
 
 test('a keydown that a control already handled does not cancel a glide', async () => {
@@ -107,17 +110,13 @@ test('each number a rule states is in the source lines shown beside it', async (
   assert.doesNotMatch(code('search-fields').split('TaggedItem::Identity')[0], /password/i)
 })
 
-test('every support guide has its own address, a summary and at least two steps', async () => {
-  const source = await read('lib', 'support-guides.ts')
-  const keys = [...source.matchAll(/^ {8}key: '([a-z-]+)',$/gm)].map((match) => match[1])
-  assert.ok(keys.length >= 10)
-  assert.equal(new Set(keys).size, keys.length, 'two support guides share a key')
-  const guides = source.split(/^ {6}\{$/m).slice(1)
-  assert.equal(guides.length, keys.length)
+test('every support guide has its own address, a summary and at least two steps', () => {
+  assert.ok(guides.length >= 10)
+  assert.equal(new Set(guides.map(guide => guide.key)).size, guides.length)
   for (const guide of guides) {
-    assert.match(guide, /summary: '[^']{20,}'/)
-    const steps = /steps: \[([\s\S]*?)\n {8}\],/.exec(guide)
-    assert.ok(steps && steps[1].split('\n').filter((line) => line.trim().startsWith("'")).length >= 2, guide.slice(0, 80))
+    assert.match(guide.key, /^[a-z-]+$/)
+    assert.ok(guide.summary.length >= 20, guide.key)
+    assert.ok(guide.steps.filter(step => step.trim()).length >= 2, guide.key)
   }
 })
 
@@ -318,15 +317,13 @@ test('desktop metadata uses the app screenshot even when the social card shows t
 })
 
 test('desktop upgrades explain pairing, including mismatched codes and revocation', async () => {
-  const { supportGroups } = await import('../src/lib/support-guides.ts')
-  const pairing = supportGroups.flatMap(group => group.guides).find(guide => guide.key === 'pair-browser')
+  const pairing = guides.find(guide => guide.key === 'pair-browser')
   assert.ok(pairing)
   const steps = pairing.steps.join(' ')
   assert.match(steps, /Pair browser.*Pair with desktop.*[Cc]ancel.*Codes match/)
   assert.match(pairing.note, /Disconnect all/)
   const releases = await read('pages', 'ReleasesPage.svelte')
   assert.match(releases, /0\.7\.5 or later[\s\S]*\/support#pair-browser[\s\S]*<h2>Downloads/)
-  assert.match(await read('lib', 'extension.svelte.ts'), /0\.5\.0 or 0\.5\.1/)
   assert.match(await read('pages', 'PrivacyPage.svelte'), /pairing keys/)
 })
 
@@ -342,4 +339,16 @@ test('the product tour has a light and dark capture of each desktop view', async
       assert.equal(avif.toString('ascii', 4, 12), 'ftypavif')
     }
   }
+})
+
+test('browser setup covers the published package and a locked or closed desktop', async () => {
+  const { pairedExtensionUrl } = await import('../src/lib/source-links.ts')
+  assert.equal(pairedExtensionUrl, 'https://github.com/usesesame/sesame-browser-extension/releases/tag/v0.5.3')
+  const install = guides.find(guide => guide.key === 'install-extension')
+  assert.ok(install)
+  assert.equal(install.next, 'pair-browser')
+  assert.match(install.steps.join(' '), /sesame-extension-0\.5\.3-chromium\.zip.*Developer mode.*Load unpacked/)
+  assert.match(install.note, /close the browser.*same folder.*same profile/i)
+  const fill = guides.find(guide => guide.key === 'nothing-fills')
+  assert.match(fill.steps.join(' '), /Open Sesame and fill login.*Unlock and fill login.*minute.*check the site.*approve/i)
 })

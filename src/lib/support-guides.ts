@@ -1,4 +1,6 @@
-export type SupportGuide = { key: string; title: string; summary: string; steps: string[]; note?: string }
+import { extensionPackage, extensionVersion } from './source-links.ts'
+
+export type SupportGuide = { key: string; title: string; summary: string; steps: string[]; note?: string; next?: string }
 export type SupportGroup = { key: string; title: string; guides: SupportGuide[] }
 
 export const supportGroups: SupportGroup[] = [
@@ -84,14 +86,27 @@ export const supportGroups: SupportGroup[] = [
     title: 'Browser extension',
     guides: [
       {
+        key: 'install-extension',
+        next: 'pair-browser',
+        title: 'Install the extension in Chrome or Edge',
+        summary: `Use the Chrome Web Store if it lists ${extensionVersion}. Otherwise, use the Chromium ZIP from the Sesame releases page.`,
+        steps: [
+          'On Linux, use a browser from your system packages or its vendor. Snap and Flatpak browsers cannot reach Sesame.',
+          `For a manual install, download ${extensionPackage} from the GitHub release and unzip it into a folder you can keep.`,
+          'Open the extensions page in your browser, turn on Developer mode and choose Load unpacked. Select the folder you unzipped.',
+        ],
+        note: 'The store updates automatically. To update a ZIP install, close the browser, replace the files in the same folder and reopen the same profile.',
+      },
+      {
         key: 'pair-browser',
         title: 'Pair a browser profile with Sesame',
-        summary: 'Use extension 0.5.0 or 0.5.1 with desktop 0.8.0. Pair each Chrome or Edge profile separately.',
+        summary: 'Pair each Chrome or Edge profile separately on this computer.',
         steps: [
           'Unlock Sesame on this computer. Open Settings, choose Browser and select Pair browser.',
           'Within two minutes, open the extension options and choose Pair with desktop.',
           'Compare all three groups of characters in both windows. Cancel if any group differs.',
           'If they match, approve in Sesame and choose Codes match in the extension.',
+          'On a sign-in page for a saved login, open the extension and choose Fill login. Check the site in Sesame before you approve.',
         ],
         note: 'To revoke access for every profile, choose Disconnect all in Browser settings. After changing your vault key, disconnect all profiles and pair them again.',
       },
@@ -111,7 +126,8 @@ export const supportGroups: SupportGroup[] = [
         title: 'Nothing fills when I choose Fill',
         summary: 'Every fill waits for your approval in the Sesame window.',
         steps: [
-          'Look at the Sesame window. It names the page that is asking and waits for your answer.',
+          'If the app is closed, choose Open Sesame and fill login. If it is locked, choose Unlock and fill login.',
+          'Unlock within a minute. You can let the popup close. In Sesame, check the site and approve only if it matches the page you meant to fill.',
           'Wait a moment before you click, because an approval ignores clicks for the first 750 milliseconds.',
           'Check the Browser filling rule of the login. A login set to This address only does not fill on another address of the same site.',
         ],
