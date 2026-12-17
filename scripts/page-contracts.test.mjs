@@ -320,7 +320,7 @@ test('desktop upgrades explain pairing, including mismatched codes and revocatio
   const pairing = guides.find(guide => guide.key === 'pair-browser')
   assert.ok(pairing)
   const steps = pairing.steps.join(' ')
-  assert.match(steps, /Pair browser.*Pair with desktop.*[Cc]ancel.*Codes match/)
+  assert.match(steps, /Pair browser.*Within two minutes,.*Pair with desktop.*[Cc]ancel.*Codes match/)
   assert.match(pairing.note, /Disconnect all/)
   const releases = await read('pages', 'ReleasesPage.svelte')
   assert.match(releases, /0\.7\.5 or later[\s\S]*\/support#pair-browser">Pair each browser profile once[\s\S]*<h2>Downloads/)
@@ -351,7 +351,7 @@ test('browser setup covers the published package and a locked or closed desktop'
   const browser = supportGroups.find(group => group.key === 'browser')
   for (const guide of browser.guides) {
     const text = [guide.title, guide.summary, ...guide.steps, guide.note].join(' ')
-    for (const version of text.match(/\b\d+\.\d+\.\d+\b/g) ?? []) {
+    for (const [, version] of text.matchAll(/\bv?(\d+\.\d+\.\d+)\b/gi)) {
       assert.ok(['0.5.3', '0.8.1'].includes(version), `${guide.key} mentions ${version}`)
     }
   }
