@@ -323,7 +323,7 @@ test('desktop upgrades explain pairing, including mismatched codes and revocatio
   assert.match(steps, /Pair browser.*Pair with desktop.*[Cc]ancel.*Codes match/)
   assert.match(pairing.note, /Disconnect all/)
   const releases = await read('pages', 'ReleasesPage.svelte')
-  assert.match(releases, /0\.7\.5 or later[\s\S]*\/support#pair-browser[\s\S]*<h2>Downloads/)
+  assert.match(releases, /0\.7\.5 or later[\s\S]*\/support#pair-browser">Pair each browser profile once[\s\S]*<h2>Downloads/)
   assert.match(await read('pages', 'PrivacyPage.svelte'), /pairing keys/)
 })
 
@@ -347,8 +347,16 @@ test('browser setup covers the published package and a locked or closed desktop'
   const install = guides.find(guide => guide.key === 'install-extension')
   assert.ok(install)
   assert.equal(install.next, 'pair-browser')
+  assert.match(install.summary, /Chrome Web Store if it lists 0\.5\.3\./)
+  const browser = supportGroups.find(group => group.key === 'browser')
+  for (const guide of browser.guides) {
+    const text = [guide.title, guide.summary, ...guide.steps, guide.note].join(' ')
+    for (const version of text.match(/\b\d+\.\d+\.\d+\b/g) ?? []) {
+      assert.ok(['0.5.3', '0.8.1'].includes(version), `${guide.key} mentions ${version}`)
+    }
+  }
   assert.match(install.steps.join(' '), /sesame-extension-0\.5\.3-chromium\.zip.*Developer mode.*Load unpacked/)
   assert.match(install.note, /close the browser.*same folder.*same profile/i)
   const fill = guides.find(guide => guide.key === 'nothing-fills')
-  assert.match(fill.steps.join(' '), /Open Sesame and fill login.*Unlock and fill login.*minute.*check the site.*approve/i)
+  assert.match(fill.steps.join(' '), /Open Sesame and fill login.*Unlock and fill login.*Unlock within a minute\..*check the site.*approve/i)
 })

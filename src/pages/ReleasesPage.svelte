@@ -140,7 +140,7 @@
     <aside class="upgrade-guide" aria-labelledby="before-update">
       <h2 id="before-update">Before you update</h2>
       <p>If you run your own server, <a href={selfHostingUrl} rel="noreferrer">update it to 0.7.5 or later</a> first. Older servers cannot answer the new identity check.</p>
-      <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each new browser profile</a> to fill and save passwords.</p>
+      <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile once</a> to fill and save passwords.</p>
     </aside>
     <div class="release-downloads">
       <h2>Downloads</h2>
