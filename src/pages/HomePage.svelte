@@ -5,7 +5,7 @@
   import ProductPicture from '../ProductPicture.svelte'
   import SourceExcerpt from '../SourceExcerpt.svelte'
   import { buildIn } from '../lib/build-in'
-  import { chromeExtensionNeeds, extensionState } from '../lib/extension.svelte'
+  import { chromeExtensionNeeds } from '../lib/extension.svelte'
   import { glideTo, stopGlideOnInput } from '../lib/glide'
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
@@ -90,8 +90,6 @@
 
   const recentCommits = $derived(projectActivity.current.repositories.reduce((total, entry) => total + entry.recentCommits, 0))
   const recentReleases = history.slice(0, 3)
-
-  const extension = $derived(extensionState())
 
   function glideToSection(event: MouseEvent, id: string) {
     const target = document.getElementById(id)
@@ -291,8 +289,7 @@
           <strong>Chrome and Edge</strong>
           <small>{chromeExtensionNeeds} Approve each fill in the desktop app.</small>
           <span class="platform-links">
-            {#if extension.status === 'published'}<a href={extension.listingUrl} rel="noreferrer">Chrome Web Store</a>{:else}<a href="/roadmap#browser">See its status</a>{/if}
-            <a href="/releases#browser">Get the paired extension</a>
+            <a href="/releases#browser">Get the browser extension</a>
           </span>
         </span>
       </div>

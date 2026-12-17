@@ -9,7 +9,7 @@
   import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
   import { cosignVersion, cosignWindowsUrl, releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../lib/release-verifier'
   import { siteOrigin } from '../lib/runtime-config'
-  import { pairedExtensionUrl, releaseFeedPath, selfHostingUrl, releasesUrl } from '../lib/source-links'
+  import { extensionVersion, pairedExtensionUrl, releaseFeedPath, selfHostingUrl, releasesUrl } from '../lib/source-links'
 
   type FileRow = { key: string; label: string; detail: string; name: string; url: string; sha256: string }
   type Group = { platform: 'windows' | 'linux'; title: string; version: string; files: FileRow[] }
@@ -140,7 +140,7 @@
     <aside class="upgrade-guide" aria-labelledby="before-update">
       <h2 id="before-update">Before you update</h2>
       <p>If you run your own server, <a href={selfHostingUrl} rel="noreferrer">update it to 0.7.5 or later</a> first. Older servers cannot answer the new identity check.</p>
-      <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile</a> to keep filling and saving passwords.</p>
+      <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile once</a> to fill and save passwords.</p>
     </aside>
     <div class="release-downloads">
       <h2>Downloads</h2>
@@ -177,12 +177,15 @@
           <li>
             <div class="release-file-main">
               <strong>Chrome and Edge</strong>
-              <span>0.5.1 prerelease</span>
+              <span>{extensionVersion} prerelease</span>
             </div>
             <div class="release-file-hash">
-              <small>{#if extension.status === 'published'}Check the version in the <a href={extension.listingUrl} rel="noreferrer">Chrome Web Store</a>. If it is older than 0.5.0, use the Chromium ZIP on GitHub.{:else}Use the Chromium ZIP on GitHub.{/if} You need to update the unpacked copy yourself.</small>
+              <small>
+                {#if extension.status === 'published'}If the <a href={extension.listingUrl} rel="noreferrer">Chrome Web Store</a> lists {extensionVersion}, install it there for automatic updates. {/if}
+                The Chromium ZIP needs manual updates. <a href="/support#install-extension">Installation guide</a>
+              </small>
             </div>
-            <a class="button button-sm button-soft" href={pairedExtensionUrl} rel="noreferrer">Get 0.5.1</a>
+            <a class="button button-sm button-soft" href={pairedExtensionUrl} rel="noreferrer">Get {extensionVersion}</a>
           </li>
         </ul>
       </div>
