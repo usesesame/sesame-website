@@ -362,7 +362,7 @@ test('browser setup covers the published package and a locked or closed desktop'
   const pairing = guides.find(guide => guide.key === 'pair-browser')
   assert.equal(pairing.next, 'login-button')
   const button = guides.find(guide => guide.key === pairing.next)
-  assert.match(button.summary, /optional.*fill from the toolbar without website access/i)
+  assert.equal(button.summary, 'The button is optional. You can fill from the toolbar without website access.')
   assert.match(button.steps.join(' '), /Show Sesame on websites.*all HTTPS sites.*Resume/)
   const fill = guides.find(guide => guide.key === 'nothing-fills')
   assert.match(fill.note, /Alt\+Shift\+L.*leaving the page cancels.*Back.*fill again/i)
