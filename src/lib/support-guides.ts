@@ -95,10 +95,11 @@ export const supportGroups: SupportGroup[] = [
           `For a manual install, download ${extensionPackage} from the GitHub release and unzip it into a folder you can keep.`,
           'Open the extensions page in your browser, turn on Developer mode and choose Load unpacked. Select the folder you unzipped.',
         ],
-        note: 'The store updates automatically. To update a ZIP install, close the browser, replace the files in the same folder and reopen the same profile.',
+        note: 'The store updates automatically. For a ZIP update, close the browser, replace the files in the same folder and reopen the same profile. On the extensions page, choose Reload next to Sesame.',
       },
       {
         key: 'pair-browser',
+        next: 'login-button',
         title: 'Pair a browser profile with Sesame',
         summary: 'Pair each Chrome or Edge profile separately on this computer.',
         steps: [
@@ -109,6 +110,16 @@ export const supportGroups: SupportGroup[] = [
           'On a sign-in page for a saved login, open the extension and choose Fill login. Check the site in Sesame before you approve.',
         ],
         note: 'To revoke access for every profile, choose Disconnect all in Browser settings. After changing your vault key, disconnect all profiles and pair them again.',
+      },
+      {
+        key: 'login-button',
+        title: 'Show Fill with Sesame beside login fields',
+        summary: 'The button is optional. You can fill from the toolbar without website access.',
+        steps: [
+          'Open the extension options and turn on Show Sesame on websites.',
+          'Allow access to all HTTPS sites when the browser asks.',
+          'Click the username or password field. If the site is paused, open Sesame in the toolbar and choose Resume.',
+        ],
       },
       {
         key: 'extension-cannot-reach',
@@ -131,7 +142,7 @@ export const supportGroups: SupportGroup[] = [
           'Wait a moment before you click, because an approval ignores clicks for the first 750 milliseconds.',
           'Check the Browser filling rule of the login. A login set to This address only does not fill on another address of the same site.',
         ],
-        note: 'You can also fill with Alt+Shift+L on Windows and Linux.',
+        note: 'On Windows and Linux, press Alt+Shift+L to fill. Leaving the page cancels the request. Use Back to return to the login page, then fill again.',
       },
     ],
   },
