@@ -357,6 +357,13 @@ test('browser setup covers the published package and a locked or closed desktop'
   }
   assert.match(install.steps.join(' '), /sesame-extension-0\.5\.3-chromium\.zip.*Developer mode.*Load unpacked/)
   assert.match(install.note, /close the browser.*same folder.*same profile/i)
+  assert.match(install.note, /extensions page.*Reload.*Sesame/)
+  const pairing = guides.find(guide => guide.key === 'pair-browser')
+  assert.equal(pairing.next, 'login-button')
+  const button = guides.find(guide => guide.key === pairing.next)
+  assert.match(button.summary, /optional.*toolbar/i)
+  assert.match(button.steps.join(' '), /Show Sesame on websites.*all HTTPS sites.*Resume/)
   const fill = guides.find(guide => guide.key === 'nothing-fills')
+  assert.match(fill.note, /Alt\+Shift\+L.*leaving the page cancels.*Back.*fill again/i)
   assert.match(fill.steps.join(' '), /Open Sesame and fill login.*Unlock and fill login.*Unlock within a minute\..*check the site.*approve/i)
 })
