@@ -34,6 +34,7 @@ export function followNavigation(nav: HTMLElement) {
   }
   const resize = new ResizeObserver(restore)
   resize.observe(nav)
+  for (const link of nav.children) resize.observe(link)
   restore()
   nav.classList.add('tracking')
   nav.addEventListener('pointerover', follow)

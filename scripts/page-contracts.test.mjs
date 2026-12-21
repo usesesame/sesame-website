@@ -191,7 +191,12 @@ test('pricing names each plan and puts the action before its feature list', asyn
   assert.match(page, /class="price-figure"[\s\S]+class="price-action"[\s\S]+class="price-includes"/)
   assert.match(page, /initiallyOpen=\{entry\.initiallyOpen\}/)
   assert.match(await read('lib', 'product-facts.ts'), /initiallyOpen: true,\s*question: 'What happens if I stop paying/)
-  assert.match(page, /compact\.current[\s\S]+<FaqItem[\s\S]+\{:else\}\s*\{@render features\(\)\}/)
+  assert.doesNotMatch(page, /compact\.current|new MediaQuery/)
+  assert.match(page, /<details class="guide plan-features">[\s\S]+<summary>[\s\S]+\{@render features\(\)\}/)
+  assert.match(page, /<\/details>\s*\{@render features\(\)\}/)
+  const css = await read('site.css')
+  assert.match(css, /\.price-plate > \.price-includes \{ display: none; \}/)
+  assert.match(css, /\.price-plate > \.plan-features \{ display: block;/)
 })
 
 test('the pricing page shows cents in the yearly price and the saving', async () => {
@@ -428,6 +433,8 @@ test('recovery distinguishes unlocking this computer from resetting the master p
   assert.match(steps, /Use recovery kit instead.*Use master password or recovery kit.*current recovery kit.*Unlock vault/)
   assert.match(steps, /Settings.*Security.*Change.*Master password.*Forgot it\? Use your recovery kit instead.*new master password.*new recovery kit/)
   const security = await read('pages', 'SecurityPage.svelte')
+  assert.match(guide.note, /We cannot reset your master password for you\./)
+  assert.match(security, /We cannot open it or reset your master password for you\./)
   const scenario = security.split('You forget your master password')[1].split('</details>')[0]
   for (const note of [guide.note, scenario]) {
     assert.match(note, /PIN or Windows Hello.*computer where you set/)

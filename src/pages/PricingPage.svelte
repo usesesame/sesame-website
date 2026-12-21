@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { MediaQuery } from 'svelte/reactivity'
   import FaqItem from '../FaqItem.svelte'
   import FeatureIcon from '../FeatureIcon.svelte'
   import type { ProductPlan } from '../lib/product'
@@ -11,7 +10,6 @@
   const facts = $derived(productFacts(productState.status))
   const syncInterestUrl = accountUrl('/support?category=billing&intent=sync#new-request')
   const faq = $derived(pricingFaqEntries(facts.syncAvailable))
-  const compact = new MediaQuery('(max-width: 760px)')
 
   function euros(amount: number) {
     const cents = Math.round(amount * 100)
@@ -82,11 +80,14 @@
         </ul>
       {/snippet}
       {#if planFeatures.has(plan.id) || plan.includes.length}
-        {#if compact.current}
-          <FaqItem question={"What's included in " + plan.name + "?"}>{@render features()}</FaqItem>
-        {:else}
+        <details class="guide plan-features">
+          <summary>
+            What's included in {plan.name}?
+            <span class="faq-toggle" aria-hidden="true"><span class="faq-bar"></span><span class="faq-bar"></span></span>
+          </summary>
           {@render features()}
-        {/if}
+        </details>
+        {@render features()}
       {/if}
     </article>
   {/each}

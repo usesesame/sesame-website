@@ -549,6 +549,7 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
 .price-action { display: grid; align-content: start; justify-items: start; gap: var(--space-2); margin: var(--space-5) 0; }
 .price-action .button { text-wrap: balance; }
 .price-action p { margin: 0; color: var(--text-muted); font-size: var(--type-2); line-height: 1.5; text-wrap: pretty; }
+.plan-features { display: none; }
 .price-includes { align-self: start; display: grid; gap: var(--space-4); margin: 0; padding: var(--space-5) 0 0; border-top: 1px solid var(--border); list-style: none; }
 .price-includes li { display: flex; align-items: center; gap: var(--space-3); color: var(--text-heading); font-size: var(--type-reading); line-height: 1.4; overflow-wrap: anywhere; }
 .price-includes svg { flex: none; color: var(--accent-link); }
@@ -560,9 +561,6 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
   .price-plate { display: block; grid-row: auto; }
   .price-plate + .price-plate { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--border); border-left: 0; }
   .price-action .button { width: 100%; padding-inline: var(--space-3); }
-  .price-plate .faq-item { margin-bottom: calc(-1 * var(--space-3)); border-bottom: 0; }
-  .price-plate .faq-item button { padding: var(--space-4) 0; }
-  .price-plate .faq-item button span:first-child { font: var(--weight-medium) var(--type-3) / 1.4 var(--font-ui); overflow-wrap: anywhere; }
   .price-plate .price-includes { gap: var(--space-3); padding-top: var(--space-2); border-top: 0; }
   .price-figure { column-gap: var(--space-3); }
   .price-period { flex: 1 1 9rem; font-size: var(--type-3); }
@@ -570,6 +568,13 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
   .price-name .price-tag { padding-inline: var(--space-2); }
   .page-hero.pricing-hero { padding-top: var(--space-7); }
   .pricing-hero .intro { max-width: 38ch; }
+}
+
+@media (max-width: 760px) and (scripting: enabled) {
+  .price-plate > .price-includes { display: none; }
+  .price-plate > .plan-features { display: block; margin-bottom: calc(-1 * var(--space-3)); }
+  .price-plate .plan-features summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) 0; color: var(--text-heading); font: var(--weight-medium) var(--type-3) / 1.4 var(--font-ui); overflow-wrap: anywhere; }
+  .price-plate .plan-features summary .faq-toggle { position: static; }
 }
 
 .chapter.pricing-faq, .chapter.support-section { padding-bottom: clamp(72px, 9vw, 136px); }
