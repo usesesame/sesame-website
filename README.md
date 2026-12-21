@@ -17,10 +17,18 @@ The build needs `VITE_SESAME_SITE_ORIGIN` and `VITE_SESAME_PRIVACY_EMAIL`,
 because the origin goes into canonical URLs and the sitemap and the privacy
 policy publishes the email. `.env.local` holds them for every later command,
 and a deployment sets them in its own environment. Two more are optional.
-`VITE_SESAME_API_URL` lets the site refresh product, plan, release and commit
+`VITE_SESAME_API_URL` lets the site refresh product, plan and release
 information from the API, and without it every page renders from the local
 copies. `VITE_SESAME_ACCOUNT_URL` adds links into the account portal, and
 without it the site leaves them out.
+
+## Update the changelog
+
+Add the newest desktop release first in [release-history.json](src/lib/release-history.json).
+Use the published version and date, a short title about the main change and
+one sentence or two per item in `changes`. Include any steps people need to
+take after updating. The homepage links to the three newest entries.
+The full changelog and Atom feed share the same source.
 
 ## Test
 
@@ -35,8 +43,8 @@ validates the result as a release. There is no browser test suite yet.
 
 ## Deploy
 
-A release goes out in four steps. Refresh the commit counts, because the home
-page falls back to `src/lib/project-activity.json` when the API is unavailable
+A release goes out in four steps. Refresh the commit counts in
+`src/lib/project-activity.json`. The release gate checks the timestamp
 and a release won't stage when that file is more than 14 days old. Then build
 and stage the release, check the proxy config, and switch to it.
 

@@ -67,7 +67,6 @@ export type ProductFacts = {
   statusHeadline: string
   platformSummary: string
   accountPurposes: string[]
-  supportDownloadAnswer: string
   privacyControllerSentence: string
   termsAcceptSuffix: string
 }
@@ -99,7 +98,6 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
       statusHeadline: 'Public beta',
       platformSummary,
       accountPurposes,
-      supportDownloadAnswer: 'Yes. Sesame is a free download for Windows and Linux.',
       privacyControllerSentence:
         'The public beta is open to download, and we will publish the operator identity and postal address before the beta ends.',
       termsAcceptSuffix: '',
@@ -115,7 +113,6 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
     statusHeadline: 'Private beta',
     platformSummary,
     accountPurposes,
-    supportDownloadAnswer: 'Not yet. Sesame is an invite-only beta.',
     privacyControllerSentence:
       'The beta is invite-only, and every invitation includes the operator identity and postal address until the service opens to the public.',
     termsAcceptSuffix: ' or use an invite-only beta build',
@@ -126,6 +123,7 @@ export type PricingFaqEntry = {
   question: string
   answer: string
   syncInterestLink?: boolean
+  initiallyOpen?: boolean
 }
 
 export function pricingFaqEntries(syncAvailable: boolean): PricingFaqEntry[] {
@@ -149,6 +147,7 @@ export function pricingFaqEntries(syncAvailable: boolean): PricingFaqEntry[] {
       syncInterestLink: !syncAvailable,
     },
     {
+      initiallyOpen: true,
       question: 'What happens if I stop paying, or Sesame shuts down?',
       answer:
         'Your vault stays on your computer and keeps working offline with your master password, recovery kit, PIN, or Windows Hello.',

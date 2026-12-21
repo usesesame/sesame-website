@@ -97,7 +97,7 @@ const feedEntries = releaseHistory
       `    <title>Sesame ${escapeXml(entry.version)}</title>`,
       `    <link href="${escapeXml(link)}" rel="alternate" />`,
       `    <updated>${escapeXml(updated)}</updated>`,
-      `    <summary>${escapeXml(entry.summary)}</summary>`,
+      `    <summary>${escapeXml(entry.changes.join(' '))}</summary>`,
       '  </entry>',
     ].join('\n')
   })

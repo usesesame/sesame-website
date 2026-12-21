@@ -79,3 +79,8 @@ export function formatReleaseDate(isoDate: string): string {
   const date = new Date(isoDate)
   return Number.isNaN(date.getTime()) ? isoDate : dateFormat.format(date)
 }
+
+export function releasesSince<T extends { version: string }>(history: T[], version: string): T[] {
+  const cutoff = history.findIndex(entry => entry.version === version)
+  return cutoff < 0 ? history : history.slice(0, cutoff)
+}

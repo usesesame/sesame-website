@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
-  import history from '../lib/release-history.json'
+  import Changelog from '../Changelog.svelte'
   import type { ProductRelease } from '../lib/product'
   import PlatformIcon from '../PlatformIcon.svelte'
   import { chromeExtensionNeeds, extensionState } from '../lib/extension.svelte'
   import { isDownloadable } from '../lib/product-parse'
   import { loadLatestRelease, productState } from '../lib/product-state.svelte'
-  import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
+  import { summarizeRelease } from '../lib/release-summary'
   import { cosignVersion, cosignWindowsUrl, releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../lib/release-verifier'
   import { siteOrigin } from '../lib/runtime-config'
   import { extensionVersion, pairedExtensionUrl, releaseFeedPath, selfHostingUrl, releasesUrl } from '../lib/source-links'
@@ -116,8 +116,6 @@
   const linuxPackage = $derived(linux && isDownloadable(linux) && linux.artifacts?.length ? orderLinuxArtifacts(linux.artifacts)[0].name : linux && isDownloadable(linux) && linux.url ? fileName(linux.url) : 'Sesame_<version>_amd64.deb')
   const verifierUrl = `${siteOrigin}${verifierScriptPath}`
 
-  const earlier = $derived(history.filter((entry) => entry.version !== latest?.version))
-
   onMount(() => {
     void loadLatestRelease()
   })
@@ -133,6 +131,7 @@
     <p class="intro">No desktop release is available to download yet. <a href={releaseFeedPath}>Follow the Atom feed</a>.</p>
     {#if newer}<p class="release-newer">Sesame <span class="mono">{newer}</span> is out on GitHub. This page updates on the next site deploy. <a href={`${releasesUrl}/tag/v${newer}`} rel="noreferrer">See {newer} on GitHub</a>.</p>{/if}
   {/if}
+  <a class="text-link" href="#changelog">See the desktop changelog</a>
 </section>
 
 <section class="section release-section">
@@ -146,7 +145,7 @@
       <h2>Downloads</h2>
 
       {#each groups as group (group.platform)}
-        <div class="release-group">
+        <div class="release-group" id={group.platform}>
           <div class="release-group-head">
             <PlatformIcon name={group.platform} size={34} />
             <h3>{group.title}{#if group.version && group.version !== latest?.version} <span class="mono">{group.version}</span>{/if}</h3>
@@ -253,20 +252,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
     <p class="release-note">For another version, change the version after <span class="mono">refs/tags/v</span>. The script works out the Windows signer the same way from the version it checks.</p>
   </div>
 
-  <div class="release-history">
-    <h2>Earlier releases</h2>
-    <ol>
-      {#each earlier as entry (entry.version)}
-        <li>
-          <time datetime={entry.publishedAt}>{formatReleaseDate(entry.publishedAt)}</time>
-          <div>
-            <strong>Sesame <span class="mono">{entry.version}</span></strong>
-            <p>{entry.summary}</p>
-          </div>
-          <a href={`${releasesUrl}/tag/v${entry.version}`} rel="noreferrer">Release notes</a>
-        </li>
-      {/each}
-    </ol>
+  <div class="release-history" id="changelog">
+    <Changelog />
   </div>
 </section>
 

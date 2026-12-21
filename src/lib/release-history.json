@@ -1,21 +1,169 @@
 [
-  { "version": "0.8.1", "publishedAt": "2026-12-17", "summary": "Choose Needs attention to see logins marked for review. Ctrl+F searches within your filters and Ctrl+K searches the whole vault. With extension 0.5.3, you can finish filling a login after you unlock Sesame." },
-  { "version": "0.8.0", "publishedAt": "2026-12-16", "summary": "The vault now opens in a grid or list. Pair each browser profile once to encrypt requests and replies between the extension and the desktop app." },
-  { "version": "0.7.1", "publishedAt": "2026-12-11", "summary": "Stopped asking for the master password on every everyday read, asked for it before deleting for good, and tied Sync to the verified device list. Sync on Windows needs 0.7.0 or later." },
-  { "version": "0.7.0", "publishedAt": "2026-12-06", "summary": "Moved approvals into a native system dialog, added Trash clean-up and update checks, and fixed the Checkup breach check. Sync must be set up again after every device updates." },
-  { "version": "0.6.0", "publishedAt": "2026-11-21", "summary": "Added custom fields, per-site fill rules, an Activity log, email aliases, and the command line tool. Vaults move to format 11, which 0.5.3 cannot open." },
-  { "version": "0.5.3", "publishedAt": "2026-11-16", "summary": "Added Undo on delete notices, automatic 30-second password hiding in the editor, and cleaner recovery kit and PIN resets." },
-  { "version": "0.5.2", "publishedAt": "2026-11-13", "summary": "Moved website icon decoding into Sesame, added vault locking when the window exits, and removed 21 unused AppImage libraries." },
-  { "version": "0.5.1", "publishedAt": "2026-10-26", "summary": "Applied Sync updates immediately, preserved device names across vault key changes, added smart suggestions for new logins, and fixed dialog and quick-access flicker." },
-  { "version": "0.4.3", "publishedAt": "2026-10-20", "summary": "Restored browser fill on installed Linux packages, added AppImage browser-host setup, and switched the AppImage to the system GLib." },
-  { "version": "0.4.1", "publishedAt": "2026-10-18", "summary": "Added self-hosted Sync and kept sensitive vault fields in native code behind a master password check." },
-  { "version": "0.3.0", "publishedAt": "2026-10-04", "summary": "Tightened PIN and master password rules, added recovery kit replacement requests, and added breached-password checks." },
-  { "version": "0.2.5", "publishedAt": "2026-09-15", "summary": "Hardened vault file saves, locked key memory on Linux, and added clear errors when a vault hits the size limit." },
-  { "version": "0.2.4", "publishedAt": "2026-09-06", "summary": "Fixed an update from 0.1.1 through 0.2.2 that failed with a receipt mismatch." },
-  { "version": "0.2.3", "publishedAt": "2026-09-05", "summary": "Restoring a backup from an older release upgrades it, and a restore keeps a safety copy of your current vault." },
-  { "version": "0.2.2", "publishedAt": "2026-08-31", "summary": "The release process now carries Linux builds from start to finish." },
-  { "version": "0.2.1", "publishedAt": "2026-08-31", "summary": "Showing a saved password asks for the master password in a proper dialog." },
-  { "version": "0.2.0", "publishedAt": "2026-08-30", "summary": "Sesame runs on Linux, and writing a copy of your vault asks for your master password again." },
-  { "version": "0.1.1", "publishedAt": "2026-08-19", "summary": "Sesame can check for and install its own updates on Windows." },
-  { "version": "0.1.0", "publishedAt": "2026-08-18", "summary": "The first early access build, for Windows." }
+  {
+    "version": "0.8.1",
+    "publishedAt": "2026-12-17",
+    "title": "Search within filters and fill after unlocking",
+    "changes": [
+      "Ctrl+F searches the filtered list. Ctrl+K searches the whole vault.",
+      "Choose Needs attention to see logins marked for review.",
+      "Extension 0.5.3 can finish filling a login after you unlock Sesame."
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "publishedAt": "2026-12-16",
+    "title": "Vault views and browser pairing",
+    "changes": [
+      "Browse your vault as a grid or a list.",
+      "Pair each profile once to encrypt messages between the extension and Sesame."
+    ]
+  },
+  {
+    "version": "0.7.1",
+    "publishedAt": "2026-12-11",
+    "title": "Fewer master password prompts",
+    "changes": [
+      "Reading items skips the password prompt. Permanent deletion still requires it.",
+      "Sync checks the verified device list and requires Sesame 0.7.0 or later on Windows."
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "publishedAt": "2026-12-06",
+    "title": "Desktop approvals and update checks",
+    "changes": [
+      "Approval requests now open in a system dialog.",
+      "You can empty Trash and check for updates. Checkup can detect breached passwords again.",
+      "After updating all your devices, set up Sync again."
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "publishedAt": "2026-11-21",
+    "title": "Custom fields and site preferences",
+    "changes": [
+      "Add fields, set fill rules for each site and use email aliases.",
+      "You can review the Activity log and use the command line tool.",
+      "Sesame upgrades your vault to format 11. Version 0.5.3 cannot open it."
+    ]
+  },
+  {
+    "version": "0.5.3",
+    "publishedAt": "2026-11-16",
+    "title": "Undo a deletion",
+    "changes": [
+      "Choose Undo in the deletion notice to restore the item.",
+      "The editor hides passwords after 30 seconds. We simplified recovery kit and PIN resets."
+    ]
+  },
+  {
+    "version": "0.5.2",
+    "publishedAt": "2026-11-13",
+    "title": "Automatic locking on exit",
+    "changes": [
+      "Closing the window locks your vault.",
+      "Sesame decodes website icons itself. The AppImage ships with 21 fewer libraries."
+    ]
+  },
+  {
+    "version": "0.5.1",
+    "publishedAt": "2026-10-26",
+    "title": "Faster Sync and login suggestions",
+    "changes": [
+      "Sync applies changes immediately and remembers device names when vault keys change.",
+      "Sesame suggests details for new logins. Dialogs and quick access no longer flicker."
+    ]
+  },
+  {
+    "version": "0.4.3",
+    "publishedAt": "2026-10-20",
+    "title": "Linux browser fill fix",
+    "changes": [
+      "Installed Linux packages can fill logins again.",
+      "The AppImage can set up the browser host and uses your system's GLib."
+    ]
+  },
+  {
+    "version": "0.4.1",
+    "publishedAt": "2026-10-18",
+    "title": "Self-hosted Sync",
+    "changes": [
+      "You can run Sync on your own server.",
+      "Sensitive fields stay in native code behind a master password check."
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "publishedAt": "2026-10-04",
+    "title": "Recovery kits and password checks",
+    "changes": [
+      "You can request a replacement kit and check for breached passwords.",
+      "Sesame now requires stronger PINs and master passwords."
+    ]
+  },
+  {
+    "version": "0.2.5",
+    "publishedAt": "2026-09-15",
+    "title": "Vault size limits",
+    "changes": [
+      "Sesame explains when a vault is too large to save.",
+      "We changed how Sesame saves vault files and locks key memory on Linux."
+    ]
+  },
+  {
+    "version": "0.2.4",
+    "publishedAt": "2026-09-06",
+    "title": "Updates from early versions",
+    "changes": [
+      "We fixed a receipt mismatch that blocked updates from versions 0.1.1 through 0.2.2."
+    ]
+  },
+  {
+    "version": "0.2.3",
+    "publishedAt": "2026-09-05",
+    "title": "Backup restoration",
+    "changes": [
+      "Sesame keeps a copy of your current vault before restoring a backup and upgrades older backups."
+    ]
+  },
+  {
+    "version": "0.2.2",
+    "publishedAt": "2026-08-31",
+    "title": "Linux builds",
+    "changes": [
+      "Linux packages now follow the same release process from build to publication."
+    ]
+  },
+  {
+    "version": "0.2.1",
+    "publishedAt": "2026-08-31",
+    "title": "Password visibility",
+    "changes": [
+      "Sesame asks for your master password before showing a saved password."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "publishedAt": "2026-08-30",
+    "title": "First Linux release",
+    "changes": [
+      "Sesame now runs on Linux and asks for your master password before saving a copy of your vault."
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "publishedAt": "2026-08-19",
+    "title": "Windows updates",
+    "changes": [
+      "You can check for updates and install them inside Sesame."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "publishedAt": "2026-08-18",
+    "title": "Early access",
+    "changes": [
+      "The first Windows build is available."
+    ]
+  }
 ]

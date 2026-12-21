@@ -1,6 +1,7 @@
-import { IMPORT_FORMAT_COUNT, pricingFaqEntries, productFacts } from './product-facts'
+import { IMPORT_FORMAT_COUNT, pricingFaqEntries } from './product-facts'
 import { isDownloadable, parseProductRelease, parseProductStatus } from './product-parse'
 import { discordUrl, sourceOrg } from './source-links'
+import { supportGroups } from './support-guides'
 import rawRelease from './latest-release.json'
 import rawStatus from './product-status.json'
 
@@ -100,36 +101,17 @@ export function pricingFaqPage(origin: string) {
 }
 
 export function supportFaqPage(origin: string) {
-  const facts = productFacts(status)
-  const entries = [
-    { question: 'Can I download Sesame now?', answer: facts.supportDownloadAnswer },
-    {
-      question: 'Does Sesame run on my computer?',
-      answer: 'Sesame runs on 64-bit Windows 10 and 11, and on Linux through deb, rpm, and AppImage packages. The releases page lists every official installer with its checksum.',
-    },
-    {
-      question: 'What can I import?',
-      answer: `Sesame imports ${IMPORT_FORMAT_COUNT} formats from Bitwarden, 1Password, the major browsers, and other password managers.`,
-    },
-    {
-      question: 'Does Sync work yet?',
-      answer: facts.syncAvailable
-        ? 'Yes. Sesame Sync is available for accounts that have it enabled.'
-        : 'Yes, on your own server. Sync is built into the desktop app and stays off until you enable it. Hosted Sync is not open yet.',
-    },
-    { question: 'Where is my vault stored?', answer: 'Your vault is a file on your computer.' },
-    { question: 'Has Sesame been independently reviewed?', answer: 'Not yet. See the security page for our threat model and known limits.' },
-  ]
+  const questions = supportGroups.flatMap(group => group.guides).filter(guide => guide.title.endsWith('?'))
   return {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbList(origin, '/support', 'Support'),
       {
         '@type': 'FAQPage',
-        mainEntity: entries.map((entry) => ({
+        mainEntity: questions.map(guide => ({
           '@type': 'Question',
-          name: entry.question,
-          acceptedAnswer: { '@type': 'Answer', text: entry.answer },
+          name: guide.title,
+          acceptedAnswer: { '@type': 'Answer', text: [guide.summary, ...guide.steps, guide.note].filter(Boolean).join(' ') },
         })),
       },
     ],

@@ -1,21 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import Changelog from '../Changelog.svelte'
+  import ImportGuide from '../ImportGuide.svelte'
   import PlatformIcon from '../PlatformIcon.svelte'
-  import SampleVault from '../SampleVault.svelte'
-  import ProductPicture from '../ProductPicture.svelte'
+  import VaultLock from '../VaultLock.svelte'
+  import ProductTour from '../ProductTour.svelte'
   import SourceExcerpt from '../SourceExcerpt.svelte'
-  import { buildIn } from '../lib/build-in'
   import { chromeExtensionNeeds } from '../lib/extension.svelte'
-  import { glideTo, stopGlideOnInput } from '../lib/glide'
+  import { landingFlow } from '../lib/landing-flow'
+  import { followSelection } from '../lib/motion'
+  import { approachFrame, scrollFrame } from '../lib/lock-frames'
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
   import { loadLatestRelease, loadStatus, productState } from '../lib/product-state.svelte'
-  import { countedLabel, loadProjectActivity, projectActivity } from '../lib/project-activity.svelte'
-  import history from '../lib/release-history.json'
-  import { formatReleaseDate, summarizeRelease } from '../lib/release-summary'
+  import { summarizeRelease } from '../lib/release-summary'
   import { accountUrl } from '../lib/runtime-config'
-  import { excerptCommit, excerptCommitUrl } from '../lib/source-excerpts'
-  import { releasesUrl, sourceOrg } from '../lib/source-links'
 
   const facts = $derived(productFacts(productState.status))
   const release = $derived(productState.release)
@@ -24,45 +23,6 @@
     summarizeRelease({ release: productState.linuxRelease, live: productState.releaseLive.linux }, 'Linux'),
   ].filter((summary) => summary !== null))
   const releaseNotesUrl = $derived(summaries.find((summary) => summary.releaseNotesUrl)?.releaseNotesUrl)
-
-  const plates = [
-    {
-      shot: 'vault-window',
-      size: 'wide',
-      title: 'Find the right account',
-      detail: 'Keep work and personal logins separate, even when they share a website. Switch between a grid and a list, or press / to search.',
-      width: 1260,
-      height: 790,
-      alt: 'The desktop vault with separate work and personal logins for Figma, GitHub and Google',
-    },
-    {
-      shot: 'shot-security',
-      size: 'half',
-      title: 'See what needs attention',
-      detail: 'Review weak passwords, duplicate logins and missing two-factor codes without uploading your vault.',
-      width: 536,
-      height: 597,
-      alt: 'Security groups findings by type and lists sites that offer two-factor authentication',
-    },
-    {
-      shot: 'shot-activity',
-      size: 'half',
-      title: 'Check recent activity',
-      detail: 'See when you copied a password, filled a login or denied a request. Repeated actions appear together with a count.',
-      width: 536,
-      height: 597,
-      alt: 'Activity groups six refused terminal requests and shows when a one-time code was copied',
-    },
-    {
-      shot: 'shot-backups',
-      size: 'wide',
-      title: 'Test your backup',
-      detail: 'Save an encrypted copy to another drive. Run a recovery drill to check that it opens without replacing your vault.',
-      width: 1000,
-      height: 660,
-      alt: 'Backups shows recovery health and options to save a snapshot or run a recovery drill',
-    },
-  ]
 
   let shown = $state(0)
   const principleTabs: HTMLButtonElement[] = $state([])
@@ -81,98 +41,121 @@
 
   const windowsVersions = $derived(release?.supportedWindows?.length ? release.supportedWindows.join(' and ').replace('Windows 10 and Windows 11', 'Windows 10 and 11') : 'Windows 10 and 11')
 
-  const importGroups = [
-    { key: 'managers', title: 'Password managers', names: ['Bitwarden CSV and JSON', '1Password', 'LastPass', 'Dashlane', 'KeePass', 'Keeper', 'NordPass', 'Proton Pass'] },
-    { key: 'browsers', title: 'Browsers', names: ['Google Chrome', 'Microsoft Edge', 'Brave', 'Firefox', 'Google Password Manager', 'Apple Passwords'] },
-    { key: 'authenticators', title: '2FA apps', names: ['Aegis', '2FAS', 'otpauth link lists'] },
-  ]
   const betaAccessUrl = accountUrl('/support?category=general#new-request')
 
-  const recentCommits = $derived(projectActivity.current.repositories.reduce((total, entry) => total + entry.recentCommits, 0))
-  const recentReleases = history.slice(0, 3)
+  let poster: HTMLHeadingElement
+  let invitation: HTMLDivElement
+  let frame = $state(0)
+  let shift = $state(0)
+  const fadeDistance = 160
 
-  function glideToSection(event: MouseEvent, id: string) {
-    const target = document.getElementById(id)
-    if (!target) return
-    event.preventDefault()
-    window.history.replaceState(null, '', `#${id}`)
-    glideTo(Math.max(0, target.getBoundingClientRect().top + window.scrollY - 68))
-    if (event.detail === 0) {
-      target.tabIndex = -1
-      target.focus({ preventScroll: true })
+  function followScroll(hero: HTMLElement) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let unlockDistance = 0
+    let start = 0
+    let pinned = false
+    let end = 0
+    let request = 0
+    let current = 0
+    let target = 0
+    let previous = 0
+    const step = (now: number) => {
+      current = approachFrame(current, target, Math.max(0, now - previous))
+      frame = Math.round(current)
+      previous = now
+      request = current === target ? 0 : requestAnimationFrame(step)
+    }
+    const update = () => {
+      const y = reduced.matches ? 0 : window.scrollY
+      target = scrollFrame(y, unlockDistance)
+      shift = pinned ? Math.min(fadeDistance, Math.max(0, y - start)) : 0
+      if (Math.abs(current - target) <= 2 || reduced.matches || y > end) {
+        cancelAnimationFrame(request)
+        request = 0
+        frame = current = target
+      } else if (!request) {
+        previous = performance.now()
+        request = requestAnimationFrame(step)
+      }
+    }
+    const measure = () => {
+      const header = hero.offsetTop
+      const padding = parseFloat(getComputedStyle(hero).paddingTop)
+      const bottom = parseFloat(getComputedStyle(invitation).paddingBottom)
+      const content = poster.offsetHeight + invitation.offsetHeight - bottom
+      pinned = header + content <= window.innerHeight
+      hero.style.setProperty('--pin-top', pinned ? header + 'px' : 'auto')
+      start = padding
+      unlockDistance = padding + (pinned ? invitation.offsetHeight : poster.offsetHeight * .35)
+      end = unlockDistance + poster.offsetHeight
+      update()
+    }
+    const resize = new ResizeObserver(measure)
+    const stopFlow = landingFlow(() => pinned ? unlockDistance : 0)
+    resize.observe(hero)
+    resize.observe(poster)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', measure)
+    reduced.addEventListener('change', update)
+    return {
+      destroy() {
+        cancelAnimationFrame(request)
+        stopFlow()
+        resize.disconnect()
+        window.removeEventListener('scroll', update)
+        window.removeEventListener('resize', measure)
+        reduced.removeEventListener('change', update)
+      },
+    }
+  }
+
+  function revealAction(event: FocusEvent) {
+    if (shift && event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+      window.scrollTo(0, 0)
     }
   }
 
   onMount(() => {
     void loadStatus()
     void loadLatestRelease()
-    void loadProjectActivity()
-    return stopGlideOnInput()
   })
 </script>
 
-<section id="intro" class="hero">
-  <div class="hero-copy">
-    <h1>A password manager that works <span>without an account.</span></h1>
+<section id="intro" class="hero" use:followScroll>
+  <h1 bind:this={poster}><span>Open</span> <VaultLock {frame} /> <span>Sesame.</span></h1>
+  <div
+    class="invitation"
+    bind:this={invitation}
+    onfocusin={revealAction}
+    class:covered={shift === fadeDistance}
+    style:opacity={shift ? (1 - shift / fadeDistance) ** 2 : null}
+    style:transform={shift ? 'translateY(' + shift + 'px)' : null}
+  >
+    <p class="intro">Sesame is a free, open source password manager. Your vault opens offline, without an account.</p>
     <div class="hero-actions">
-      <a class="button" href="#sample-search">Try the sample vault</a>
       {#if facts.publicDownload}
-        <a class="text-link hero-text-link" href="/releases">Download for Windows and Linux</a>
+        <a class="button button-xl" href="/releases">Download for Windows and Linux</a>
       {:else if betaAccessUrl}
-        <a class="text-link hero-text-link" href={betaAccessUrl} rel="nofollow">Request beta access</a>
+        <a class="button button-xl" href={betaAccessUrl} rel="nofollow">Request beta access</a>
       {:else}
-        <a class="text-link hero-text-link" href="/releases">See release status</a>
+        <a class="button button-xl" href="/releases">See release status</a>
       {/if}
     </div>
-    <p class="hero-caveat">Early beta without an independent security audit yet.</p>
+    <p class="hero-caveat">Sesame is in early beta and has not had an independent security audit.</p>
   </div>
-
-  <div class="hero-stage">
-    <SampleVault />
-  </div>
-  <a class="text-link" href="#product" onclick={(event) => glideToSection(event, 'product')}>See how it works</a>
 </section>
+
+<ProductTour />
 
 <section class="statement" aria-label="What happens if Sesame shuts down">
-  <p use:buildIn>If Sesame disappeared tomorrow, your vault would still open.</p>
-</section>
-
-<section id="product" class="chapter">
-  <header class="chapter-head" use:buildIn>
-    <h2 class="section-heading">Inside the desktop app</h2>
-  </header>
-  <div class="plates">
-    {#each plates as plate (plate.shot)}
-      <article class="plate" data-size={plate.size} use:buildIn>
-        <div class="plate-copy">
-          <h3>{plate.title}</h3>
-          <p>{plate.detail}</p>
-        </div>
-        <div class="plate-figure">
-          <ProductPicture name={plate.shot} narrow={plate.size === 'wide'} alt={plate.alt} width={plate.width} height={plate.height} />
-        </div>
-      </article>
-    {/each}
-  </div>
+  <p>If Sesame disappeared tomorrow, <span>your vault would still open.</span></p>
 </section>
 
 <section id="switch" class="chapter import-layout">
-  <div class="import-intro" use:buildIn>
-    <h2 class="section-heading">Move your passwords to Sesame</h2>
-    <p class="lede">Choose the file you exported from your old password manager. Sesame reads it on your computer so you can review the items before saving them.</p>
-    <dl class="source-list">
-      {#each importGroups as group (group.key)}
-        <div><dt>{group.title}</dt><dd>{group.names.join(', ')}</dd></div>
-      {/each}
-    </dl>
-    <p class="logo-note">Sesame is not affiliated with these products. Their names belong to their owners.</p>
-  </div>
-  <div class="import-shot" use:buildIn>
-    <ProductPicture name="import-card" alt="The import window with Bitwarden JSON selected and a reminder to delete the unencrypted export" width={440} height={447} />
-  </div>
+  <ImportGuide />
 </section>
 
-<section id="security" class="band" use:buildIn>
+<section id="security" class="band">
   <div class="band-inner">
     <h2 class="section-heading">Where your data lives</h2>
     <p class="lede">The app works completely offline. An account is optional.</p>
@@ -199,12 +182,11 @@
 </section>
 
 <section id="principles" class="chapter">
-  <header class="chapter-head" use:buildIn>
+  <header class="chapter-head">
     <h2 class="section-heading">The code behind each security claim</h2>
-    <p class="lede">Read the exact lines from commit <a class="mono" href={excerptCommitUrl} rel="noreferrer">{excerptCommit.slice(0, 7)}</a> on GitHub.</p>
   </header>
-  <div class="proof" use:buildIn>
-    <div class="proof-list" role="tablist" aria-label="Security claims" aria-orientation="vertical">
+  <div class="proof">
+    <div class="proof-list" use:followSelection={shown} role="tablist" aria-label="Security claims" aria-orientation="vertical">
       {#each principles as principle, index (principle.key)}
         <button
           bind:this={principleTabs[index]}
@@ -232,33 +214,22 @@
       {/key}
     </div>
   </div>
-  <p class="proof-note">No independent audit yet. Read the full threat model on the <a href="/security">security page</a>.</p>
+  <p class="proof-note">Read the full threat model on the <a href="/security">security page</a>.</p>
 </section>
 
 <section id="releases" class="chapter ledger-layout">
-  <div class="spec-intro" use:buildIn>
-    <h2 class="section-heading">Recent releases</h2>
-    <p id="status" class="lede"><a href={sourceOrg} rel="noreferrer"><span class="mono">{recentCommits.toLocaleString('en-GB')}</span> commits</a> over {projectActivity.current.windowDays} days, as of {countedLabel(projectActivity.current, projectActivity.live)}.</p>
-    <a class="text-link" href="/releases">See every release</a>
+  <div class="spec-intro">
+    <h2 class="section-heading" id="status">What's new in Sesame</h2>
+    <a class="text-link" href="/releases#changelog">See the full changelog</a>
   </div>
-  <ol class="ledger" use:buildIn>
-    {#each recentReleases as entry (entry.version)}
-      <li>
-        <div class="ledger-meta">
-          <a class="mono" href={`${releasesUrl}/tag/v${entry.version}`} rel="noreferrer" aria-label={`Release notes for Sesame ${entry.version}`}>{entry.version}</a>
-          <time datetime={entry.publishedAt}>{formatReleaseDate(entry.publishedAt)}</time>
-        </div>
-        <p>{entry.summary}</p>
-      </li>
-    {/each}
-  </ol>
+  <Changelog limit={3} />
 </section>
 
 <section id="download" class="closing">
-  <div class="closing-copy" use:buildIn>
+  <div class="closing-copy">
     <h2 class="section-heading">Download Sesame</h2>
-    <p class="lede">Free and open source for Windows and Linux.{#if facts.syncAvailable} Hosted Sync is open.{/if}</p>
-    <p class="closing-aside">The Android app is in closed testing.</p>
+    <p class="lede">Free and open source for Windows and Linux.{facts.syncAvailable ? ' Hosted Sync is open.' : ''}</p>
+    <p class="closing-aside">The Android app is coming to an android near you!</p>
     <div class="hero-actions">
       {#if facts.publicDownload}
         <a class="button button-xl" href="/releases">Download for Windows and Linux</a>
@@ -270,15 +241,15 @@
       {#if releaseNotesUrl}<a class="text-link hero-text-link" href={releaseNotesUrl} rel="noreferrer">Read the release notes</a>{/if}
     </div>
   </div>
-  <ul class="platform-list" use:buildIn>
+  <ul class="platform-list">
     <li>
-      <a href="/releases">
+      <a href="/releases#windows">
         <PlatformIcon name="windows" />
         <span><strong>Windows</strong><small>{windowsVersions}, 64-bit installer</small></span>
       </a>
     </li>
     <li>
-      <a href="/releases">
+      <a href="/releases#linux">
         <PlatformIcon name="linux" />
         <span><strong>Linux</strong><small>deb, rpm, and AppImage packages</small></span>
       </a>
