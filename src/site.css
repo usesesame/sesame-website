@@ -592,7 +592,7 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
 .answers-only .guide-context { margin-top: 0; padding-block: 18px; border-block: 1px solid var(--border); }
 .answers-only .guide-context p { max-width: var(--measure); font-size: var(--type-reading); }
 .guide-list { border-bottom: 1px solid var(--border); }
-.guide { border-top: 1px solid var(--border); scroll-margin-top: 90px; }
+.guide { border-top: 1px solid var(--border); }
 .guide summary { position: relative; display: grid; gap: 4px; padding: 18px 52px 18px 0; list-style: none; cursor: pointer; }
 .guide summary::-webkit-details-marker { display: none; }
 .guide-title { color: var(--text-heading); font: var(--weight-regular) var(--type-5) / 1.2 var(--font-display); font-variation-settings: var(--font-display-settings); letter-spacing: -.01em; }

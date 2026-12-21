@@ -13,11 +13,12 @@ export const supportGroups: SupportGroup[] = [
         title: 'What if I forgot my master password?',
         summary: 'Your recovery kit opens the vault and lets you set a new password.',
         steps: [
-          'On the unlock screen, choose Use recovery kit instead.',
-          'Type the recovery kit you saved when you created the vault.',
-          'Set a new master password.',
+          'Choose "Use recovery kit instead" on the unlock screen. If you see a PIN prompt, choose "Use master password or recovery kit".',
+          'Enter your current recovery kit and choose "Unlock vault".',
+          'Open Settings, then Security. Choose "Change" next to Master password.',
+          'Choose "Forgot it? Use your recovery kit instead". Enter your kit again, set a new master password and save the new recovery kit.',
         ],
-        note: 'If you lose both the master password and the recovery kit, nobody can open the vault, including us.',
+        note: 'If you also lost your kit, try your PIN or Windows Hello on the computer where you set it up. We cannot reset your master password for you.',
       },
       {
         key: 'lost-recovery-kit',
@@ -216,7 +217,7 @@ export function searchSupport(query: string, references: Record<string, Referenc
   const searching = query.trim().length > 0
   const alternatives = query.toLowerCase().split(/\s+or\s+/).map(phrase => {
     const words = phrase.split(/[^a-z0-9]+/).filter(Boolean)
-    const terms = words.filter(word => !['a', 'an', 'been', 'can', 'do', 'does', 'had', 'has', 'i', 'is', 'my', 'now', 'on', 'sesame', 'the', 'there', 'what', 'where', 'yet'].includes(word))
+    const terms = words.filter(word => !['a', 'an', 'been', 'can', 'do', 'does', 'had', 'has', 'i', 'is', 'my', 'now', 'on', 'sesame', 'the', 'there', 'what', 'where', 'which', 'yet'].includes(word))
     return terms.length ? terms : words
   })
   function matches(...parts: (string | undefined)[]) {

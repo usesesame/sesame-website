@@ -146,7 +146,7 @@
               {@render toggle()}
             </summary>
             <p><a href="/support#forgot-master-password">Use your recovery kit</a> to set a new password. If you still know the password but lost the kit, you can <a href="/support#lost-recovery-kit">request a replacement</a>. It is ready after 72 hours, and every unlock warns you until then, so you can cancel a request you did not make.</p>
-            <p>If you lose both the password and the kit, nobody can open the vault, including us.</p>
+            <p>If you lose both, your PIN or Windows Hello may still unlock the vault on the computer where you set it up. You still need the kit to reset your master password.</p>
           </details>
         </section>
       </div>
@@ -160,7 +160,7 @@
         <div><dt>PIN access</dt><dd>A PIN is a shortcut for this computer. It does not add a second lock. Software running as you can try PINs against a copy of the vault file, and each extra digit makes the search ten times larger.</dd></div>
         <div><dt>Older backups</dt><dd>When you change your master password, Sesame tries to remove local backups and tells you which remain. Older exports and system backups stay unchanged.</dd></div>
         <div><dt>A replaced vault file</dt><dd>Anyone who can write to the vault folder can put back an older copy of the vault. Sesame keeps a record on this computer of the newest vault it has opened and asks you to confirm before it uses an older one, but a program running as you can delete that record.</dd></div>
-        <div><dt>A stolen recovery kit</dt><dd>Whoever learns your master password or recovery kit can open any copy of your vault, so keep the kit offline.</dd></div>
+        <div><dt>A stolen recovery kit</dt><dd>Keep your recovery kit offline. Anyone with the kit and a matching copy of your vault can open it. Earlier backups still open with the password or recovery kit you used when you saved them.</dd></div>
         <div><dt>Visible fields</dt><dd>One-time codes, login notes, and secure notes that you have not locked still show without a password check, because the window has to display them. A locked secure note keeps its text out of the window until the check passes, and a vault with a locked note does not open in an older Sesame.</dd></div>
       </dl>
     </section>

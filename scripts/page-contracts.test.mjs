@@ -422,16 +422,45 @@ test('browser setup covers the published package and a locked or closed desktop'
   assert.match(fill.steps.join(' '), /Open Sesame and fill login.*Unlock and fill login.*Unlock within a minute\..*check the site.*approve/i)
 })
 
+test('recovery distinguishes unlocking this computer from resetting the master password', async () => {
+  const guide = guides.find(guide => guide.key === 'forgot-master-password')
+  const steps = guide.steps.join(' ')
+  assert.match(steps, /Use recovery kit instead.*Use master password or recovery kit.*current recovery kit.*Unlock vault/)
+  assert.match(steps, /Settings.*Security.*Change.*Master password.*Forgot it\? Use your recovery kit instead.*new master password.*new recovery kit/)
+  const security = await read('pages', 'SecurityPage.svelte')
+  const scenario = security.split('You forget your master password')[1].split('</details>')[0]
+  for (const note of [guide.note, scenario]) {
+    assert.match(note, /PIN or Windows Hello.*computer where you set/)
+    assert.doesNotMatch(note, /nobody can open/i)
+  }
+  assert.match(security, /Earlier backups.*password or recovery kit.*when you saved them/)
+  assert.doesNotMatch(security, /open any copy/)
+})
+
+test('support guides use the shared anchor clearance below the two row header', async () => {
+  const css = await read('site.css')
+  assert.match(css, /@media \(max-width: 66rem\)\s*\{\s*\[id\]\s*\{\s*scroll-margin-top: 136px/)
+  assert.doesNotMatch(css, /\.guide\s*\{[^}]*scroll-margin-top/)
+})
+
 test('the changelog lists the current desktop release first and describes every version', async () => {
   const versions = JSON.parse(await read('lib', 'release-history.json'))
   const latest = JSON.parse(await read('lib', 'latest-release.json'))
   assert.equal(versions[0].version, latest.version)
-  assert.equal(versions.at(-1).version, '0.1.0')
-  assert.equal(new Set(versions.map(entry => entry.version)).size, versions.length)
+  const published = [
+    '0.8.1', '0.8.0', '0.7.1', '0.7.0', '0.6.0', '0.5.3', '0.5.2', '0.5.1', '0.4.3', '0.4.1',
+    '0.3.0', '0.2.5', '0.2.4', '0.2.3', '0.2.2', '0.2.1', '0.2.0', '0.1.1', '0.1.0',
+  ]
+  assert.deepEqual(versions.slice(-published.length).map(entry => entry.version), published)
+  const { compareReleaseVersions } = await import('../src/lib/release-summary.ts')
   for (const [index, entry] of versions.entries()) {
     assert.match(entry.version, /^\d+\.\d+\.\d+$/)
     assert.match(entry.publishedAt, /^\d{4}-\d{2}-\d{2}$/)
-    if (index) assert.ok(versions[index - 1].publishedAt >= entry.publishedAt)
+    if (index) {
+      const previous = versions[index - 1]
+      assert.ok(previous.publishedAt >= entry.publishedAt)
+      assert.equal(compareReleaseVersions(previous.version, entry.version), 1, entry.version)
+    }
     assert.ok(entry.title?.trim(), entry.version)
     assert.ok(entry.changes.length && entry.changes.every(line => line.trim().endsWith('.')), entry.version)
   }

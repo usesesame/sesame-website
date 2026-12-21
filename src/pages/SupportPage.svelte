@@ -50,7 +50,7 @@
           : 'The Windows and Linux beta is by invitation.',
         label: 'Downloads and checksums',
         href: '/releases',
-        keywords: 'run computer free download compatible requirements checksum deb rpm AppImage',
+        keywords: 'run computer platforms free download compatible requirements checksum deb rpm AppImage',
       },
       {
         text: 'The Android app is coming to an android near you!',
@@ -61,7 +61,7 @@
     ],
     browser: [{
       text: chromeExtensionNeeds,
-      keywords: 'browser Chrome Web Store Edge',
+      keywords: 'browser Google Chrome Web Store Microsoft Edge',
       label: 'Get the extension',
       href: '/releases#browser',
     }],
