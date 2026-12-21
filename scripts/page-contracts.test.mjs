@@ -7,15 +7,46 @@ import { supportGroups } from '../src/lib/support-guides.ts'
 const guides = supportGroups.flatMap(group => group.guides)
 const read = (...parts) => readFile(new URL(`../src/${parts.join('/')}`, import.meta.url), 'utf8')
 
-test('a keydown that a control already handled does not cancel a glide', async () => {
-  const glide = await read('lib', 'glide.ts')
-  assert.match(glide, /if \(!event\.defaultPrevented\) stopGlide\(\)/)
-  assert.doesNotMatch(glide, /addEventListener\('keydown', stopGlide\)/)
+test('manual scrolling interrupts a glide without scheduling a second movement', async t => {
+  const { landingFlow } = await import('../src/lib/landing-flow.ts')
+  const browser = new EventTarget()
+  browser.setTimeout = t.mock.fn()
+  const cancel = t.mock.fn()
+  const globals = { window: browser, matchMedia: () => new EventTarget(), cancelAnimationFrame: cancel, scrollY: 0 }
+  const saved = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
+  Object.assign(globalThis, globals)
+  t.after(() => {
+    for (const [key, descriptor] of saved) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  })
+  const destroy = landingFlow(() => 300)
+  const handled = new Event('keydown', { cancelable: true })
+  handled.preventDefault()
+  browser.dispatchEvent(handled)
+  assert.equal(cancel.mock.callCount(), 0)
+  browser.dispatchEvent(Object.assign(new Event('wheel'), { deltaY: 120, deltaX: 0 }))
+  globalThis.scrollY = 120
+  browser.dispatchEvent(new Event('scroll'))
+  browser.dispatchEvent(Object.assign(new Event('touchstart'), { touches: [{}] }))
+  globalThis.scrollY = 240
+  browser.dispatchEvent(new Event('scroll'))
+  browser.dispatchEvent(Object.assign(new Event('touchend'), { touches: [] }))
+  assert.equal(cancel.mock.callCount(), 2)
+  assert.equal(browser.setTimeout.mock.callCount(), 0)
+  destroy()
+  const count = cancel.mock.callCount()
+  browser.dispatchEvent(new Event('wheel'))
+  assert.equal(cancel.mock.callCount(), count)
 })
 
-test('a keyboard section jump moves focus to the section', async () => {
-  const home = await read('pages', 'HomePage.svelte')
-  assert.match(home, /event\.detail === 0[\s\S]{0,120}target\.focus\(\{ preventScroll: true \}\)/)
+test('the desktop tour has named controls and only the active step can receive focus while pinned', async () => {
+  const tour = await read('ProductTour.svelte')
+  assert.match(tour, /<button[\s\S]*aria-current=/)
+  assert.match(tour, /inert=\{pinned && index !== active\}/)
+  assert.match(tour, /prefers-reduced-motion/)
+  assert.doesNotMatch(tour, /preventDefault|onwheel|ontouchmove|scroll-snap-stop/)
 })
 
 for (const [page, section] of [
@@ -135,6 +166,32 @@ test('plans sent by the server keep the wording written for the site', async () 
   assert.doesNotMatch(facts, /security review/)
   assert.match(facts, /planDescriptions\.get\(plan\.id\)/)
   assert.match(facts, /planFeatures\.get\(plan\.id\)/)
+})
+
+test('pricing omits the publishing note and buttons change colour without lifting', async () => {
+  const page = await read('pages', 'PricingPage.svelte')
+  const css = await read('site.css')
+  assert.doesNotMatch(page, /pricing-note|publish the tax, refund/i)
+  assert.doesNotMatch(css, /\.pricing-note/)
+  assert.doesNotMatch(css, /\.button:(?:hover|active)\s*\{[^}]*(?:translate:|transform:|box-shadow: var\(--shadow-raised\))/)
+})
+
+test('pricing draws the original underline once and leaves the full stroke visible with reduced motion', async () => {
+  const page = await read('pages', 'PricingPage.svelte')
+  const css = await read('site.css')
+  assert.match(page, /free<svg class="free-underline"[^>]+aria-hidden="true".*pathLength="1"/)
+  assert.doesNotMatch(page, /PlanDrawing/)
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.free-underline path \{[^}]*animation: free-underline-draw [^}]*\}/)
+  assert.match(css, /@keyframes free-underline-draw .*stroke-dashoffset: 1;.*stroke-dashoffset: 0;/)
+})
+
+test('pricing names each plan and puts the action before its feature list', async () => {
+  const page = await read('pages', 'PricingPage.svelte')
+  assert.match(page, /<h2 class="price-name">\{plan\.name\}/)
+  assert.match(page, /class="price-figure"[\s\S]+class="price-action"[\s\S]+class="price-includes"/)
+  assert.match(page, /initiallyOpen=\{entry\.initiallyOpen\}/)
+  assert.match(await read('lib', 'product-facts.ts'), /initiallyOpen: true,\s*question: 'What happens if I stop paying/)
+  assert.match(page, /compact\.current[\s\S]+<FaqItem[\s\S]+\{:else\}\s*\{@render features\(\)\}/)
 })
 
 test('the pricing page shows cents in the yearly price and the saving', async () => {
@@ -264,33 +321,26 @@ test('the site advertises and links the first-party releases Atom feed', async (
 
 test('product screenshot frames use shadow separation with no hairline borders, and security lists do not add double bottom dividers', async () => {
   const css = await read('site.css')
-  assert.match(css, /\.hero-window \{[^}]*border: 0;/)
   assert.match(css, /\.plate-figure picture \{[^}]*border: 0;/)
-  assert.match(css, /\.import-shot picture \{[^}]*border: 0;/)
   assert.doesNotMatch(css, /\.short-version \{[^}]*border-block:/)
   assert.doesNotMatch(css, /\.hardening-facts \{[^}]*border-bottom:/)
   assert.doesNotMatch(css, /\.document-copy ul\.plain-rows \{[^}]*border-bottom:/)
 })
 
-test('the sample keeps duplicate accounts distinct and searches all words in any order', async () => {
-  const { sampleLogins, matchingLogins } = await import('../src/lib/sample-vault.ts')
-  const accounts = matchingLogins(sampleLogins, 'Google', 'All items')
-  assert.deepEqual(accounts.map(login => login.username), ['alex@home.test', 'alex@studio.test'])
-  assert.deepEqual(matchingLogins(sampleLogins, '  STUDIO.test   google.com ', 'All items'), [accounts[1]])
-  assert.deepEqual(matchingLogins(sampleLogins, 'Google studio', 'Personal'), [])
-  assert.deepEqual(matchingLogins(sampleLogins, 'home.test', 'Work'), [])
-  assert.deepEqual(matchingLogins(sampleLogins, 'work google', 'All items'), [accounts[1]])
-  assert.deepEqual(matchingLogins(sampleLogins, '<script>', 'All items'), [])
+test('the tour moves in reversible steps and ignores jitter near the changeover', async () => {
+  const { tourStep } = await import('../src/lib/tour-step.ts')
+  const walk = (offsets, previous = 0) => offsets.map(offset => previous = tourStep(offset, 400, 4, previous))
+  assert.deepEqual(walk([-5, 0, 170, 230, 400, 800, 1200, 3000]), [0, 0, 0, 1, 1, 2, 3, 3])
+  assert.deepEqual(walk([400, 206, 194, 172, 201, 230, 1200, 0]), [1, 1, 1, 0, 0, 1, 3, 0])
+  assert.equal(tourStep(20, 0, 4, 3), 0)
 })
 
-test('the sample applies favourites to the current results without reordering or changing the originals', async () => {
-  const { sampleLogins, matchingLogins } = await import('../src/lib/sample-vault.ts')
-  const starred = matchingLogins(sampleLogins, '', 'Favourites')
-  assert.deepEqual(starred.map(login => login.name), ['Figma', 'Google', 'GitHub'])
-  const changed = sampleLogins.map(login => login === starred[1] ? { ...login, favourite: false } : login)
-  assert.deepEqual(matchingLogins(changed, 'Google', 'Favourites'), [])
-  assert.deepEqual(matchingLogins(sampleLogins, 'Google', 'Favourites'), [starred[1]])
-  assert.deepEqual(matchingLogins(changed, ' ', 'All items'), changed)
+test('the homepage replaces the interactive sample with the desktop tour', async () => {
+  const home = await read('pages', 'HomePage.svelte')
+  assert.doesNotMatch(home, /sample[- ]?(?:vault|search)|visitSample/i)
+  assert.match(home, /<ProductTour/)
+  assert.match(home, /href="\/releases">Download for Windows and Linux/)
+  assert.doesNotMatch(await read('site.css'), /sample-vault|hero-window/)
 })
 
 test('the website offers a keyhole at browser and home screen sizes', async () => {
@@ -309,7 +359,10 @@ test('the website offers a keyhole at browser and home screen sizes', async () =
   assert.equal(touch.readUInt32BE(20), 180)
 })
 
-test('desktop metadata uses the app screenshot even when the social card shows the website sample', async () => {
+test('desktop metadata and social previews use the app screenshot', async () => {
+  const site = await read('Site.svelte')
+  assert.doesNotMatch(site, /sample vault|social-card.png/)
+  assert.match(site, /og:image".*vault-window.png/)
   const metadata = await read('lib', 'structured-data.ts')
   assert.match(metadata, /screenshot: `\$\{origin\}\/screenshots\/vault-window\.png`/)
   const screenshot = await readFile(new URL('../public/screenshots/vault-window.png', import.meta.url))
@@ -328,9 +381,9 @@ test('desktop upgrades explain pairing, including mismatched codes and revocatio
 })
 
 test('the product tour has a light and dark capture of each desktop view', async () => {
-  const home = await read('pages', 'HomePage.svelte')
-  for (const name of ['vault-window', 'shot-security', 'shot-activity', 'shot-backups', 'import-card']) {
-    assert.ok(home.includes(name), name)
+  const tour = await read('ProductTour.svelte')
+  for (const name of ['vault-window', 'shot-security', 'shot-activity', 'shot-backups']) {
+    assert.ok(tour.includes(name), name)
     for (const theme of ['', '-dark']) {
       const file = new URL(`../public/screenshots/${name}${theme}.png`, import.meta.url)
       const png = await readFile(file)
@@ -367,4 +420,304 @@ test('browser setup covers the published package and a locked or closed desktop'
   const fill = guides.find(guide => guide.key === 'nothing-fills')
   assert.match(fill.note, /Alt\+Shift\+L.*leaving the page cancels.*Back.*fill again/i)
   assert.match(fill.steps.join(' '), /Open Sesame and fill login.*Unlock and fill login.*Unlock within a minute\..*check the site.*approve/i)
+})
+
+test('the changelog lists the current desktop release first and describes every version', async () => {
+  const versions = JSON.parse(await read('lib', 'release-history.json'))
+  const latest = JSON.parse(await read('lib', 'latest-release.json'))
+  assert.equal(versions[0].version, latest.version)
+  assert.equal(versions.at(-1).version, '0.1.0')
+  assert.equal(new Set(versions.map(entry => entry.version)).size, versions.length)
+  for (const [index, entry] of versions.entries()) {
+    assert.match(entry.version, /^\d+\.\d+\.\d+$/)
+    assert.match(entry.publishedAt, /^\d{4}-\d{2}-\d{2}$/)
+    if (index) assert.ok(versions[index - 1].publishedAt >= entry.publishedAt)
+    assert.ok(entry.title?.trim(), entry.version)
+    assert.ok(entry.changes.length && entry.changes.every(line => line.trim().endsWith('.')), entry.version)
+  }
+  for (const page of ['HomePage', 'ReleasesPage']) {
+    assert.match(await read('pages', page + '.svelte'), /<Changelog\b/)
+  }
+})
+
+test('the landing page keeps the source links without the commit caption', async () => {
+  const home = await read('pages', 'HomePage.svelte')
+  assert.match(home, /The Android app is coming to an android near you!/)
+  assert.match(await read('pages', 'SupportPage.svelte'), /The Android app is coming to an android near you!/)
+  assert.doesNotMatch(home, /Delete the file once|Sesame imports only logins|Exports can contain readable passwords/)
+  const instructions = guides.find(guide => guide.key === 'import-missing').steps.join(' ')
+  assert.match(instructions, /Bitwarden.*JSON instead of CSV.*Delete the export file/)
+  assert.match(home, /<SourceExcerpt /)
+  assert.doesNotMatch(home, /Read the exact lines|import-card|closed testing/)
+  assert.match(home, /href="\/releases#changelog"/)
+})
+
+test('the import guide matches desktop formats and serves every logo locally without file controls', async () => {
+  const { importGroups } = await import('../src/lib/import-sources.ts')
+  const sources = importGroups.flatMap(group => group.sources)
+  assert.deepEqual(importGroups.map(group => group.sources.length), [8, 6, 3])
+  assert.equal(new Set(sources.map(source => source.name)).size, sources.length)
+  for (const source of sources) {
+    const expected = { Bitwarden: 'JSON or CSV', Aegis: 'JSON', '2FAS': 'JSON', 'otpauth links': 'Text' }[source.name] ?? 'CSV'
+    assert.equal(source.format, expected, source.name)
+    if (source.format === 'Text') continue
+    assert.match(source.logo, /^[a-z0-9]+\.(?:png|svg|ico|jpg)$/)
+    assert.ok((await readFile(new URL('../public/imports/' + source.logo, import.meta.url))).length)
+  }
+  const preview = await read('ImportGuide.svelte')
+  assert.doesNotMatch(preview, /<input|<form|FileReader|fetch\(/)
+  assert.doesNotMatch(preview, /scrollIntoView|https?:\/\//)
+  assert.match(preview, /<dl>/)
+  assert.match(preview, /aria-pressed=/)
+  assert.match(preview, /View as list/)
+  assert.match(preview, /role="toolbar"/)
+  assert.match(preview, /onkeydown=\{browse\}/)
+  assert.doesNotMatch(preview, /<img[^>]+(?:onerror|onload|use:)/)
+  const emblem = await readFile(new URL('../public/imports/sesame.webp', import.meta.url))
+  assert.equal(emblem.toString('ascii', 8, 12), 'WEBP')
+  assert.match(preview, /onfocus=/)
+  assert.match(preview, /aria-label=.*source.format/)
+  assert.match(preview, /\{source\.name\}/)
+  assert.match(preview, /\{source\.format\}/)
+})
+
+test('the hero loads the local lock and keeps decorative motion out of the page', async () => {
+  const home = await read('pages', 'HomePage.svelte')
+  const hero = home.slice(home.indexOf('<section id="intro"'), home.indexOf('<ProductTour'))
+  assert.match(await read('VaultLock.svelte'), /src="\/sesame-lock.webp"/)
+  const lock = await readFile(new URL('../public/sesame-lock.webp', import.meta.url))
+  assert.equal(lock.toString('ascii', 8, 12), 'WEBP')
+  assert.doesNotMatch(hero, /<svg|valley\.webp/)
+  assert.doesNotMatch(hero, /free-underline/)
+  assert.doesNotMatch(await read('site.css'), /\[data-build|@keyframes rise|@keyframes line-in/)
+})
+
+test('the recovery warning and steps share one expanding region', async () => {
+  const support = await read('pages', 'SupportPage.svelte')
+  assert.match(support, /<div class="guide-answer">[\s\S]*?class="guide-steps"[\s\S]*?class="guide-note"[\s\S]*?<\/div>\s*<\/details>/)
+  const css = await read('site.css')
+  assert.match(css, /\.guide-answer \{[^}]*padding-bottom:/)
+  assert.doesNotMatch(css, /\.guide > :last-child|\.guide\[open\] > :not\(summary\)/)
+})
+
+test('scrolling opens the lock without requiring a pointer gesture', async () => {
+  const home = await read('pages', 'HomePage.svelte')
+  assert.match(home, /<VaultLock\b/)
+  assert.doesNotMatch(home, /See how it works|setSample|Unlock the sample vault/)
+  const control = await read('VaultLock.svelte')
+  assert.doesNotMatch(control, /onpointer|<button|Drag /)
+  assert.match(home, /prefers-reduced-motion: reduce/)
+  assert.match(home, /addEventListener\('scroll'/)
+  for (const asset of ['sesame-turn.webp', 'sesame-open.webp']) {
+    assert.ok(control.includes(asset))
+    const frames = await readFile(new URL('../public/' + asset, import.meta.url))
+    assert.equal(frames.toString('ascii', 8, 12), 'WEBP')
+  }
+})
+
+test('the scroll position drives the lock in either direction without overshooting', async () => {
+  const { scrollFrame, lockFrame } = await import('../src/lib/lock-frames.ts')
+  assert.deepEqual([-50, 0, 100, 230, 460, 580, 230, 100, 0].map(y => scrollFrame(y, 460)),
+    [0, 0, 10, 23, 46, 46, 23, 10, 0])
+  assert.equal(scrollFrame(90, 0), 0)
+  assert.deepEqual(lockFrame(0), { cylinder: null, shackle: null })
+  assert.equal(lockFrame(16).shackle, null)
+  assert.ok(lockFrame(17).shackle)
+  assert.equal(lockFrame(23).cylinder, lockFrame(46).cylinder)
+  assert.deepEqual(lockFrame(46), { cylinder: '100% 100%', shackle: '100% 100%' })
+  const poses = Array.from({ length: 47 }, (_, i) => lockFrame(i))
+  assert.equal(new Set(poses.map(pose => JSON.stringify(pose))).size, 47)
+})
+
+test('the lock follows a large wheel step, reverses and settles without overshooting', async () => {
+  const { approachFrame } = await import('../src/lib/lock-frames.ts')
+  const step = approachFrame(0, 18, 16)
+  assert.ok(step > 0 && step < 18)
+  assert.ok(approachFrame(step, 0, 16) < step)
+  assert.equal(approachFrame(0, 1, 16), 1)
+  assert.equal(approachFrame(46, 0, 1000), 0)
+  let frame = 0
+  for (let i = 0; i < 10; i++) frame = approachFrame(frame, 46, 16)
+  assert.equal(frame, 46)
+})
+
+test('the landing page animates selection without delaying controls or requiring motion', async () => {
+  const home = await read('pages', 'HomePage.svelte')
+  assert.match(home, /use:followSelection/)
+  const css = await read('site.css')
+  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'), css.lastIndexOf('@media (prefers-reduced-motion: reduce)'))
+  assert.match(motion, /animation-timeline: view/)
+  assert.doesNotMatch(motion, /infinite|\.import-guide img/)
+})
+
+test('desktop previews have a link fallback and a keyboard-dismissable full image', async () => {
+  const preview = await read('ProductPreview.svelte')
+  assert.match(preview, /href=\{.*screenshots/)
+  assert.match(preview, /aria-haspopup="dialog"/)
+  assert.match(preview, /showModal\(\)/)
+  assert.match(preview, /prefersReducedMotion\.current/)
+  assert.match(preview, /oncancel=/)
+})
+
+test('reduced motion skips the extra frames', async () => {
+  const lock = await read('VaultLock.svelte')
+  assert.ok(lock.indexOf('if (prefersReducedMotion.current') >= 0)
+  assert.ok(lock.indexOf('if (prefersReducedMotion.current') < lock.indexOf('new Image()'))
+})
+
+test('landing chapters center short content and keep tall content readable in both directions', async () => {
+  const { chapterStops } = await import('../src/lib/landing-flow.ts')
+  assert.deepEqual(chapterStops(1200, 400, 0), [])
+  assert.deepEqual(chapterStops(1200, 400, 800), [1000])
+  const stops = chapterStops(1200, 2200, 800)
+  assert.equal(stops[0], 1200)
+  assert.equal(stops.at(-1), 2600)
+  assert.ok(stops.every((y, i) => !i || (y > stops[i - 1] && y - stops[i - 1] < 800)))
+  assert.deepEqual(chapterStops(1200, 825, 800), [1200])
+  assert.deepEqual(chapterStops(1200, 890, 800), [1200, 1290])
+})
+
+test('keyboard paging selects the next landing step in either direction', async () => {
+  const { nextStop } = await import('../src/lib/landing-flow.ts')
+  const stops = [0, 700, 1100, 1500, 2200]
+  assert.equal(nextStop(stops, 540, 1), 700)
+  assert.equal(nextStop(stops, 701, 1), 1100)
+  assert.equal(nextStop(stops, 901, -1), 700)
+  assert.equal(nextStop(stops, 899, -1), 700)
+  assert.equal(nextStop(stops, 1100, 1), 1500)
+  assert.equal(nextStop(stops, 1100, -1), 700)
+  assert.equal(nextStop(stops, 0, -1), undefined)
+  assert.equal(nextStop(stops, 2200, 1), undefined)
+})
+
+test('security keeps published anchors and gives readers the audit caveat before technical evidence', async () => {
+  const page = await read('pages', 'SecurityPage.svelte')
+  for (const id of ['short', 'parts', 'code', 'what-if', 'limits', 'details', 'unfinished', 'report']) {
+    assert.equal(page.split('id="' + id + '"').length, 2, id)
+  }
+  assert.match(page.slice(0, page.indexOf('</h1>') + 700), /independent (security )?audit/)
+  assert.ok(page.indexOf('id="what-if"') < page.indexOf('id="code"'))
+  assert.match(page.slice(page.indexOf('id="report"')), /href=\{securityPolicyUrl\}/)
+})
+
+test('security keeps each claim and its source together in a native disclosure', async () => {
+  const page = await read('pages', 'SecurityPage.svelte')
+  const loop = page.match(/\{#each principles as principle[\s\S]+?<\/details>/)?.[0] ?? ''
+  assert.match(loop, /<details[\s\S]+<summary>[\s\S]+principle.title[\s\S]+<\/summary>/)
+  assert.match(loop, /principle.excerpts as excerpt[\s\S]+<SourceExcerpt/)
+  assert.doesNotMatch(page, /excerptCommitUrl|exact lines from commit/)
+})
+
+test('support search includes short answers without a second FAQ', async () => {
+  const support = await read('pages', 'SupportPage.svelte')
+  assert.doesNotMatch(support, /Common questions|support-faq|<FaqItem/)
+  const { searchSupport } = await import('../src/lib/support-guides.ts')
+  const references = {
+    install: [{ text: 'The Android app is coming to an android near you!', href: '/roadmap', label: 'Mobile plans' }],
+  }
+  const android = searchSupport('  ANDROID mobile  ', references)
+  assert.equal(android.length, 1)
+  assert.deepEqual(android[0].references, references.install)
+  assert.equal(android[0].guides.length, 0)
+  const either = searchSupport('Is there a mobile app or browser extension?', references)
+  assert.deepEqual(either.find(group => group.key === 'install').references, references.install)
+  assert.ok(either.find(group => group.key === 'browser').guides.length > 0)
+  assert.equal(searchSupport('  ', references).flatMap(group => group.guides).length, guides.length)
+  assert.deepEqual(searchSupport('unmatchedword', references), [])
+  assert.equal(searchSupport('master password stopped working', references)[0].guides[0].key, 'pin-or-hello')
+})
+
+test('support FAQ metadata comes from visible guide questions', async () => {
+  const graph = (await read('lib', 'structured-data.ts')).split('export function supportFaqPage')[1]
+  assert.match(graph, /supportGroups/)
+  assert.doesNotMatch(graph, /Can I download Sesame now|What can I import/)
+  assert.ok(guides.filter(guide => guide.title.endsWith('?')).length >= 3)
+})
+
+test('accordions start promptly and still respect reduced motion', async () => {
+  const css = await read('site.css')
+  for (const property of ['transform', 'grid-template-rows', 'block-size']) {
+    assert.ok(css.includes(property + ' var(--t-fast) var(--ease-out)'), property)
+  }
+  assert.match(css, /prefers-reduced-motion: reduce[^}]*\.faq-answer, \.guide::details-content \{ transition-property: none;/)
+})
+
+test('support shows links by default and answers only for matching searches', async () => {
+  const { searchSupport } = await import('../src/lib/support-guides.ts')
+  const reference = { label: 'Vault security', href: '/security', text: 'Your vault is on your computer.', keywords: 'independent audit' }
+  const references = { unlock: [reference] }
+  for (const query of ['', '  ']) {
+    assert.deepEqual(searchSupport(query, references)[0].references, [{ label: reference.label, href: reference.href }])
+  }
+  assert.equal(searchSupport('Has Sesame had an independent audit?', references)[0].references[0].text, reference.text)
+  assert.equal(searchSupport('computer', references)[0].references[0].href, reference.href)
+  const support = await read('pages', 'SupportPage.svelte')
+  assert.doesNotMatch(support, /has not had an independent|specific issue/)
+  assert.match(support, /<div class="guide-answer">\s*<p class="guide-summary">/)
+})
+
+test('the changelog cutoff excludes the chosen version and preserves all releases on reset', async () => {
+  const { releasesSince } = await import('../src/lib/release-summary.ts')
+  const history = JSON.parse(await read('lib', 'release-history.json'))
+  const original = structuredClone(history)
+  assert.deepEqual(releasesSince(history, history[0].version), [])
+  assert.deepEqual(releasesSince(history, history[2].version), original.slice(0, 2))
+  assert.deepEqual(releasesSince(history, history.at(-1).version), original.slice(0, -1))
+  assert.deepEqual(releasesSince(history, 'unknown'), original)
+  assert.deepEqual(releasesSince(history, ''), original)
+  assert.deepEqual(releasesSince([], ''), [])
+})
+
+test('homepage headlines link to the matching entry in the full changelog', async () => {
+  const log = await read('Changelog.svelte')
+  assert.ok(log.includes('/releases#version-${entry.version}'))
+  assert.ok(log.includes('id={`version-${entry.version}`}'))
+  assert.match(log, /releasesSince\(history,/)
+})
+
+test('the hero introduces both words, the lock, copy, action and note once with motion enabled', async () => {
+  const css = await read('site.css')
+  const entrance = css.split('@media (prefers-reduced-motion: no-preference) {').find(block => block.includes('@keyframes lock-settle'))
+  assert.ok(entrance)
+  for (const selector of ['.hero h1 > span:first-child', '.hero h1 > span:last-child', '.hero h1 > .mechanism', '.hero .intro', '.hero .hero-actions', '.hero .hero-caveat']) {
+    const rule = entrance.split(selector + ' {')[1]?.split('}')[0]
+    assert.match(rule, /animation:/, selector)
+    assert.doesNotMatch(rule, /infinite|box-shadow|pointer-events/)
+  }
+  assert.match(entrance, /\.hero \.invitation:focus-within/)
+})
+
+test('the lock entrance advances through its own sheet then hands back the closed pose', async () => {
+  const { entranceFrame } = await import('../src/lib/lock-frames.ts')
+  assert.equal(entranceFrame(0), '0% 0%')
+  assert.equal(entranceFrame(100), '0% 25%')
+  assert.equal(entranceFrame(499), '100% 100%')
+  for (const elapsed of [-1, 500, 3000, NaN, Infinity]) assert.equal(entranceFrame(elapsed), null)
+  const frames = Array.from({length: 500}, (_, i) => entranceFrame(i))
+  assert.equal(new Set(frames).size, 30)
+  const sheet = await readFile(new URL('../public/sesame-arrival.webp', import.meta.url))
+  assert.equal(sheet.toString('ascii', 8, 12), 'WEBP')
+  assert.ok(sheet.length < 500_000)
+})
+
+test('the import orbit keeps evenly spaced sources on each track and distinguishes taps from drags', async () => {
+  const { orbitAngle, dragAngle } = await import('../src/lib/import-orbit.ts')
+  for (const count of [8, 9]) {
+    const angles = Array.from({ length: count }, (_, index) => orbitAngle(index, count))
+    assert.equal(new Set(angles).size, count)
+    assert.equal(angles[1] - angles[0], 360 / count)
+  }
+  assert.equal(dragAngle(5, 400), 0)
+  assert.equal(dragAngle(-4, 400), 0)
+  assert.equal(dragAngle(80, 0), 0)
+  assert.equal(dragAngle(200, 400), 90)
+  assert.equal(dragAngle(-200, 400), -90)
+})
+
+test('links to desktop packages respond to keyboard focus and hover without shifting labels', async () => {
+  const css = await read('site.css')
+  assert.match(css, /\.platform-list > li > a:is\(:hover, :focus-visible\)::before/)
+  assert.doesNotMatch(css, /platform-list[^{}]+strong [^{]*\{[^}]*translate:/)
+  assert.match(await read('pages','HomePage.svelte'), /href="\/releases#windows"[\s\S]*href="\/releases#linux"/)
+  assert.match(await read('pages','ReleasesPage.svelte'), /id=\{group.platform\}/)
 })

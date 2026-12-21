@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { MediaQuery } from 'svelte/reactivity'
   import FaqItem from '../FaqItem.svelte'
   import FeatureIcon from '../FeatureIcon.svelte'
-  import { buildIn } from '../lib/build-in'
   import type { ProductPlan } from '../lib/product'
   import { planFeatures, pricingFaqEntries, productFacts } from '../lib/product-facts'
   import { loadPlans, loadStatus, productState } from '../lib/product-state.svelte'
@@ -11,8 +11,7 @@
   const facts = $derived(productFacts(productState.status))
   const syncInterestUrl = accountUrl('/support?category=billing&intent=sync#new-request')
   const faq = $derived(pricingFaqEntries(facts.syncAvailable))
-  const afterSesame = $derived(faq.find((entry) => entry.question.startsWith('What happens if I stop paying')))
-  const questions = $derived(faq.filter((entry) => entry !== afterSesame))
+  const compact = new MediaQuery('(max-width: 760px)')
 
   function euros(amount: number) {
     const cents = Math.round(amount * 100)
@@ -35,24 +34,27 @@
 
 <section class="page-hero pricing-hero">
   <h1>The app is <span class="word-free">free<svg class="free-underline" viewBox="0 0 180 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 14 C 24 4, 38 19, 60 11 C 82 3, 98 18, 122 10 C 144 3, 158 16, 176 9" pathLength="1" /></svg></span></h1>
-  <p class="intro">Every feature in Sesame is free and open source. You only pay if you want us to host Sync for you, or you can run the same server yourself.</p>
+  <p class="intro">You can host Sync yourself for free. You only pay if you want us to run the server.</p>
 </section>
 
-<section class="chapter price-plates">
+<section class="chapter price-plates" aria-label="The app and optional hosting">
   {#each productState.plans as plan (plan.id ?? plan.name)}
-    <article class="price-plate" use:buildIn>
-      <p class="price-name">{plan.name} <span class="price-tag" class:current={plan.id === 'free' || plan.available}>{plan.id === 'free' ? 'Free' : plan.available ? 'Open' : 'Not open yet'}</span></p>
+    <article class="price-plate">
+      <h2 class="price-name">{plan.name}
+        {#if plan.id !== 'free'}
+          <span class="price-tag" class:current={plan.available}>{plan.available ? 'Open' : 'Not open yet'}</span>
+        {/if}
+      </h2>
       <p class="price-figure">
         <strong>{euros(Number(plan.price))}</strong>
-        {#if period(plan)}<span>{period(plan)}</span>{/if}
-        {#if plan.id === 'sync' && plan.annualPrice}<span class="price-or">or {euros(Number(plan.annualPrice))} a year{#if annualSaving(plan) > 0}, which saves {euros(annualSaving(plan))}{/if}</span>{/if}
+        <span class="price-period">
+          {#if period(plan)}{period(plan)}{:else if plan.id === 'free'}No account required{/if}
+          {#if plan.id === 'sync' && plan.annualPrice}
+            <span class="price-or">or {euros(Number(plan.annualPrice))} a year{#if annualSaving(plan) > 0}, which saves {euros(annualSaving(plan))}{/if}</span>
+          {/if}
+        </span>
       </p>
       <p class="price-desc">{plan.description}</p>
-      {#if planFeatures.has(plan.id)}
-        <ul class="price-includes">{#each planFeatures.get(plan.id) ?? [] as feature (feature.label)}<li><FeatureIcon name={feature.icon} />{feature.label}</li>{/each}</ul>
-      {:else if plan.includes?.length}
-        <ul class="price-includes">{#each plan.includes as item (item)}<li>{item}</li>{/each}</ul>
-      {/if}
       <div class="price-action">
         {#if plan.id === 'free'}
           {#if facts.publicDownload}
@@ -70,27 +72,33 @@
           <p>You cannot pay for Sync yet.</p>
         {/if}
       </div>
+      {#snippet features()}
+        <ul class="price-includes">
+          {#each planFeatures.get(plan.id) ?? [] as feature (feature.label)}
+            <li><FeatureIcon name={feature.icon} />{feature.label}</li>
+          {:else}
+            {#each plan.includes as item (item)}<li>{item}</li>{/each}
+          {/each}
+        </ul>
+      {/snippet}
+      {#if planFeatures.has(plan.id) || plan.includes.length}
+        {#if compact.current}
+          <FaqItem question={"What's included in " + plan.name + "?"}>{@render features()}</FaqItem>
+        {:else}
+          {@render features()}
+        {/if}
+      {/if}
     </article>
   {/each}
 </section>
 
-{#if afterSesame}
-  <section class="band price-band" use:buildIn>
-    <div class="band-inner">
-      <h2 class="section-heading">{afterSesame.question}</h2>
-      <p class="band-statement">{afterSesame.answer}</p>
-    </div>
-  </section>
-{/if}
-
 <section class="chapter pricing-faq">
-  <div class="faq-block" use:buildIn>
-    <h2>Questions about pricing</h2>
-    {#each questions as entry (entry.question)}
-      <FaqItem question={entry.question}>
+  <h2 class="section-heading">Questions about pricing</h2>
+  <div class="faq-block">
+    {#each faq as entry (entry.question)}
+      <FaqItem question={entry.question} initiallyOpen={entry.initiallyOpen}>
         <p>{entry.answer} {#if entry.syncInterestLink && syncInterestUrl}You can <a href={syncInterestUrl} rel="nofollow">tell us you want it</a>.{/if}</p>
       </FaqItem>
     {/each}
-    <p class="pricing-note">We will publish the tax, refund, and support terms before payments open.</p>
   </div>
 </section>

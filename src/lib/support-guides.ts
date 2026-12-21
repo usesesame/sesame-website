@@ -10,7 +10,7 @@ export const supportGroups: SupportGroup[] = [
     guides: [
       {
         key: 'forgot-master-password',
-        title: 'I forgot my master password',
+        title: 'What if I forgot my master password?',
         summary: 'Your recovery kit opens the vault and lets you set a new password.',
         steps: [
           'On the unlock screen, choose Use recovery kit instead.',
@@ -21,8 +21,8 @@ export const supportGroups: SupportGroup[] = [
       },
       {
         key: 'lost-recovery-kit',
-        title: 'I lost my recovery kit but know my master password',
-        summary: 'You can ask for a new kit, and it is ready after 72 hours.',
+        title: 'How do I replace a lost recovery kit?',
+        summary: 'Your new kit is ready 72 hours after you request it.',
         steps: [
           'Unlock the vault with your master password.',
           'Open Settings, then Security, and ask for a new recovery kit.',
@@ -50,7 +50,7 @@ export const supportGroups: SupportGroup[] = [
     guides: [
       {
         key: 'smartscreen',
-        title: 'Windows warns me about the installer',
+        title: 'Why does Windows warn me about the installer?',
         summary: 'The installer is not Authenticode signed yet, so check its checksum before you run it.',
         steps: [
           'Open PowerShell in your downloads folder and run Get-FileHash with the name of the installer.',
@@ -72,7 +72,7 @@ export const supportGroups: SupportGroup[] = [
       {
         key: 'update',
         title: 'Update Sesame',
-        summary: 'Windows updates from inside the app, and Linux packages are downloaded by hand.',
+        summary: 'On Windows, update in the app. On Linux, download the latest package.',
         steps: [
           'On Windows, open Settings and choose About Sesame. Choose Install and restart when an update is ready, or Check now to look for one.',
           'On Linux, download the new package from the releases page and install it over the old one.',
@@ -89,7 +89,7 @@ export const supportGroups: SupportGroup[] = [
         key: 'install-extension',
         next: 'pair-browser',
         title: 'Install the extension in Chrome or Edge',
-        summary: `Use the Chrome Web Store if it lists ${extensionVersion}. Otherwise, use the Chromium ZIP from the Sesame releases page.`,
+        summary: `Use the Chrome Web Store if it lists ${extensionVersion}. Otherwise, use the Chromium ZIP.`,
         steps: [
           'On Linux, use a browser from your system packages or its vendor. Snap and Flatpak browsers cannot reach Sesame.',
           `For a manual install, download ${extensionPackage} from the GitHub release and unzip it into a folder you can keep.`,
@@ -101,7 +101,7 @@ export const supportGroups: SupportGroup[] = [
         key: 'pair-browser',
         next: 'login-button',
         title: 'Pair a browser profile with Sesame',
-        summary: 'Pair each Chrome or Edge profile separately on this computer.',
+        summary: 'Each Chrome or Edge profile needs its own pairing.',
         steps: [
           'Unlock Sesame on this computer. Open Settings, choose Browser and select Pair browser.',
           'Within two minutes, open the extension options and choose Pair with desktop.',
@@ -148,7 +148,7 @@ export const supportGroups: SupportGroup[] = [
   },
   {
     key: 'moving',
-    title: 'Moving, importing, and backups',
+    title: 'Imports, backups and Sync',
     guides: [
       {
         key: 'new-computer',
@@ -163,7 +163,7 @@ export const supportGroups: SupportGroup[] = [
       },
       {
         key: 'import-missing',
-        title: 'My import left something out',
+        title: 'Why is my import missing items?',
         summary: 'Sesame shows what it will add before it saves anything.',
         steps: [
           'Read the list in Check this import. It counts what is added and what Sesame cannot import yet.',
@@ -174,7 +174,7 @@ export const supportGroups: SupportGroup[] = [
       },
       {
         key: 'backup-drill',
-        title: 'Check that a backup really works',
+        title: 'How can I check that a backup works?',
         summary: 'A recovery drill opens a backup without changing your vault.',
         steps: [
           'Open Backups and choose Test a backup.',
@@ -190,7 +190,7 @@ export const supportGroups: SupportGroup[] = [
     guides: [
       {
         key: 'linux-lock',
-        title: 'The vault does not lock by itself',
+        title: 'Why does the vault stay unlocked on Linux?',
         summary: 'Some Linux desktops do not report idle time.',
         steps: [
           'Choose Lock vault in the sidebar before you leave the computer.',
@@ -209,3 +209,25 @@ export const supportGroups: SupportGroup[] = [
     ],
   },
 ]
+
+type Reference = { text?: string; href: string; label: string; keywords?: string }
+
+export function searchSupport(query: string, references: Record<string, Reference[]>) {
+  const searching = query.trim().length > 0
+  const alternatives = query.toLowerCase().split(/\s+or\s+/).map(phrase => {
+    const words = phrase.split(/[^a-z0-9]+/).filter(Boolean)
+    const terms = words.filter(word => !['a', 'an', 'been', 'can', 'do', 'does', 'had', 'has', 'i', 'is', 'my', 'now', 'on', 'sesame', 'the', 'there', 'what', 'where', 'yet'].includes(word))
+    return terms.length ? terms : words
+  })
+  function matches(...parts: (string | undefined)[]) {
+    const text = parts.join(' ').toLowerCase()
+    return alternatives.some(terms => terms.every(word => text.includes(word)))
+  }
+  return supportGroups.map(group => ({
+    ...group,
+    references: searching
+      ? (references[group.key] ?? []).filter(item => matches(item.text, item.label, item.keywords))
+      : (references[group.key] ?? []).map(({ href, label }): Reference => ({ href, label })),
+    guides: group.guides.filter(guide => matches(guide.title, guide.summary, ...guide.steps, guide.note)),
+  })).filter(group => group.guides.length || group.references.length)
+}
