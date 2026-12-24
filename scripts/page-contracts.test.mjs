@@ -898,7 +898,7 @@ test('the privacy page explains Mail, every period and every company, and drops 
   assert.match(companies, /shortened link, our server opens the link/)
   assert.match(part('authorities', 'rights'), /only when the law requires it\. A request must name its legal basis, and we refuse it if it doesn't/)
   assert.match(part('authorities', 'rights'), /When an authority asks, we give what your messages say only under a court ruling or a European order/)
-  assert.match(part('authorities', 'rights'), /threat to someone's life or safety, the law makes us tell the police without waiting for a request/)
+  assert.match(part('authorities', 'rights'), /suspect a crime that threatens someone's life or safety, the law makes us tell the police or another authority without waiting for a request/)
   assert.match(part('authorities', 'rights'), /we tell you once it's allowed/)
   assert.match(part('delete', 'contact'), /doesn't delete messages stored in Sesame Mail yet/)
   for (const wrong of [/no others/, /no automatic expiry/, /until you ask us to delete it/, /forwards mail/, /6 months|six months/, /bounces/, /Drafts are readable on the server too/, /If you turn on key backup/, /expired or can't be used, the message is stored readable/]) {
@@ -914,7 +914,8 @@ test('the terms say what restricts an account, who reviews it and how long an an
   assert.match(restrictions, /Nobody reviews that pause before it starts/)
   assert.match(restrictions, /We tell you when it starts, with the reason and how to disagree/)
   assert.match(restrictions, /We still tell you about the restriction in the same way, with the time it ends\. That is at most 48 hours later/)
-  assert.match(restrictions, /each extension is at most 30 days/)
+  assert.match(restrictions, /Each extension is at most 30 days\. We can extend it more than once, and there is no fixed total limit/)
+  assert.match(restrictions, /If your account is suspended, you see the notice when you sign in/)
   assert.doesNotMatch(restrictions, /unless the law doesn't allow it/)
   assert.match(terms, /\{#if supportFormUrl\}.*\{:else\}<a href=\{`mailto:\$\{privacyEmail\}`\}>/)
   assert.match(terms, /answers in writing within 14 days/)
