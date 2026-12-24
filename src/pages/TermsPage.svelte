@@ -39,8 +39,8 @@
         <li>the law requires it</li>
         <li>you ask us to</li>
       </ul>
-      <p>When only outgoing mail is paused, mail sent to you still arrives. A person decides on each of these restrictions. We email you when it starts, with the reason and how to disagree.</p>
-      <p>Sometimes we can't give the reason, because of a security check, someone's safety or a legal duty. We still email you about the restriction, with the time it ends. That is at most 48 hours later. If we have to extend it, we email you the new time, and each extension is at most 30 days.</p>
+      <p>When only outgoing mail is paused, mail sent to you still arrives. A person decides on each of these restrictions. We tell you when it starts, with the reason and how to disagree. You get an email if your account has an address we can use, and you see it when you sign in.</p>
+      <p>Sometimes we can't give the reason, because of a security check, someone's safety or a legal duty. We still tell you about the restriction in the same way, with the time it ends. That is at most 48 hours later. If we have to extend it, we tell you the new time, and each extension is at most 30 days.</p>
       <p>Our system can also pause outgoing mail by itself, when an address sends too much at once. Nobody reviews that pause before it starts. Contact support and a person will review it.</p>
     </div>
     <div id="complaints"><h2>If you disagree</h2>
