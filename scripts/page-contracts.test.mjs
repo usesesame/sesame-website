@@ -915,6 +915,7 @@ test('the terms say what restricts an account, who reviews it and how long an an
   assert.match(restrictions, /We tell you when it starts, with the reason and how to disagree/)
   assert.match(restrictions, /We still tell you about the restriction in the same way, with the time it ends\. That is at most 48 hours later/)
   assert.match(restrictions, /Each extension is at most 30 days\. We can extend it more than once, and there is no fixed total limit/)
+  assert.match(restrictions, /You get an email if your account has an address we can use, and we keep the notice in your account/)
   assert.match(restrictions, /If your account is suspended, you see the notice when you sign in/)
   assert.doesNotMatch(restrictions, /unless the law doesn't allow it/)
   assert.match(terms, /\{#if supportFormUrl\}.*\{:else\}<a href=\{`mailto:\$\{privacyEmail\}`\}>/)

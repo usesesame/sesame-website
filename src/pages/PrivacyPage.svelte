@@ -131,7 +131,7 @@
     <div id="authorities">
       <h2>Requests from authorities</h2>
       <p>We give your data to an authority only when the law requires it. A request must name its legal basis, and we refuse it if it doesn't. We give only the data it asks for, and nobody gets standing access to our systems. When an authority asks, we give what your messages say only under a court ruling or a European order.</p>
-      <p>If something we receive makes us suspect a crime that threatens someone's life or safety, the law makes us tell the police or another authority without waiting for a request.</p>
+      <p>If something we learn makes us suspect a crime that threatens someone's life or safety, the law makes us tell the police or another authority without waiting for a request.</p>
       <p>We can't decrypt a vault or mail that we store encrypted. The law can stop us from telling you about a request. When it does, we ask the authority when we may tell you, and we tell you once it's allowed.</p>
       <p>Authorities can find our address on the <a href="/authorities">page for authorities</a>.</p>
     </div>
