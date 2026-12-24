@@ -57,6 +57,8 @@ export const apiBaseURL = optionalOrigin('VITE_SESAME_API_URL', import.meta.env.
 
 export const accountOrigin = optionalOrigin('VITE_SESAME_ACCOUNT_URL', import.meta.env.VITE_SESAME_ACCOUNT_URL)
 
+export const mailOrigin = optionalOrigin('VITE_SESAME_MAIL_URL', import.meta.env.VITE_SESAME_MAIL_URL)
+
 export const privacyEmail = configuredEmail('VITE_SESAME_PRIVACY_EMAIL', import.meta.env.VITE_SESAME_PRIVACY_EMAIL)
 
 // Null when no portal is configured; an unguarded relative path would 404 on a static site.

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import { createServer } from 'vite'
 
 import { supportGroups } from '../src/lib/support-guides.ts'
 
@@ -310,6 +313,49 @@ test('links to the private account portal carry rel=nofollow so crawlers do not 
   assert.match(support, /href=\{requestUrl\} rel="nofollow"/)
   const pricing = await read('pages', 'PricingPage.svelte')
   assert.match(pricing, /href=\{syncInterestUrl\} rel="nofollow"/)
+})
+
+test('the footer names Account and Mail in the same order as the account menus', async () => {
+  const site = await read('Site.svelte')
+  assert.match(site, /\{#if accountHomeUrl\}<a href=\{accountHomeUrl\} rel="nofollow">Account<\/a>\{\/if\}\s*\{#if mailOrigin\}<a href=\{mailOrigin\} rel="nofollow">Mail<\/a>\{\/if\}/)
+})
+
+test('the site stylesheet never repaints a button yellow', async () => {
+  const css = await read('site.css')
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) => /\.button\b/.test(selector))
+  assert.ok(rules.length > 5)
+  for (const [, selector, body] of rules) assert.doesNotMatch(body, /--gold/, selector.trim())
+  assert.match(css, /\n\.button \{[^}]*background: var\(--accent\);/)
+})
+
+test('a malformed Mail address stops the build and an empty one leaves the link out', async () => {
+  const load = async (mail) => {
+    const env = {
+      VITE_SESAME_SITE_ORIGIN: 'https://website.test.invalid',
+      VITE_SESAME_PRIVACY_EMAIL: 'privacy@website.test.invalid',
+      VITE_SESAME_MAIL_URL: mail,
+    }
+    const server = await createServer({
+      root: fileURLToPath(new URL('..', import.meta.url)),
+      configFile: false,
+      envFile: false,
+      appType: 'custom',
+      logLevel: 'silent',
+      optimizeDeps: { noDiscovery: true },
+      server: { middlewareMode: true, ws: false, watch: null },
+      define: Object.fromEntries(Object.entries(env).map(([name, value]) => [`import.meta.env.${name}`, JSON.stringify(value)])),
+    })
+    try {
+      return (await server.ssrLoadModule('/src/lib/runtime-config.ts')).mailOrigin
+    } finally {
+      await server.close()
+    }
+  }
+  assert.equal(await load('https://mail.test.invalid'), 'https://mail.test.invalid')
+  assert.equal(await load(''), '')
+  for (const value of ['mail.test.invalid', 'http://mail.test.invalid', 'https://mail.test.invalid/inbox', 'javascript:alert(1)']) {
+    await assert.rejects(load(value), /VITE_SESAME_MAIL_URL must be an/, value)
+  }
 })
 
 test('the site advertises and links the first-party releases Atom feed', async () => {
