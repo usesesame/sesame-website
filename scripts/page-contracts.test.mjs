@@ -887,7 +887,7 @@ test('the privacy page explains Mail, every period and every company, and drops 
   assert.match(data, /a browser and system label/)
   assert.match(data, /copies of the security emails, warnings, and notices about a paused or suspended account/)
   const retention = part('retention', 'companies')
-  for (const period of [/deleted 90 days after they close/, /stay for 180 days\. So do the copies of security emails, warnings and notices/, /gives our reasons stays longer while your account is suspended/, /Trash is emptied after 30 days/, /mail server's log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /stays until we release it, even if you delete your account/]) {
+  for (const period of [/deleted 90 days after they close/, /stay for 180 days\. So do the copies of security emails, warnings and notices/, /a notice about a suspension or paused mail stays longer while your account is suspended/, /Trash is emptied after 30 days/, /mail server's log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /stays until we release it, even if you delete your account/]) {
     assert.match(retention, period)
   }
   const companies = part('companies', 'transfers')
@@ -913,6 +913,7 @@ test('the terms say what restricts an account, who reviews it and how long an an
   assert.match(restrictions, /A person decides on each of these restrictions/)
   assert.match(restrictions, /Nobody reviews that pause before it starts/)
   assert.match(restrictions, /We tell you when it starts, with the reason and how to disagree/)
+  assert.match(restrictions, /While your account is suspended, it isn't delivered\. If the suspension ends within 48 hours, that mail may still arrive later/)
   assert.match(restrictions, /We still tell you about the restriction in the same way, with the time it ends\. That is at most 48 hours later/)
   assert.match(restrictions, /Each extension is at most 30 days\. We can extend it more than once, and there is no fixed total limit/)
   assert.match(restrictions, /You get an email if your account has an address we can use, and we keep the notice in your account/)

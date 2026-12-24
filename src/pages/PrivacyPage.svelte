@@ -45,7 +45,7 @@
         <li>Your username or email address, a recovery email if you add one, whether an address is verified, a salted password hash if you set a password, and the Terms and Privacy Policy versions you accepted.</li>
         <li>Your licence records and the identifiers of your connected desktops.</li>
         <li>Session, CSRF, and passkey tokens, session times, a browser and system label such as "Firefox on Linux", and short-lived rate-limit data derived from network information.</li>
-        <li>A record of account security events, such as sign-ins and changes, and copies of the security emails, warnings, and notices about a paused or suspended account we sent you.</li>
+        <li>A record of account security events, such as sign-ins and changes, and copies of the security emails, warnings, and notices about paused mail or a suspended account that we sent you or kept in your account.</li>
         <li>The text you send through the support form, which takes no attachments and rejects likely secrets before sending.</li>
         <li>Abuse reports, with the address you reported, what you wrote, and your name and email if you gave them.</li>
       </ul>
@@ -98,7 +98,7 @@
       <ul>
         <li><strong>Account records</strong> stay until you delete the account or the beta closes.</li>
         <li><strong>Website sessions</strong> last up to 30 days unless you sign out or revoke them sooner. A CSRF token lasts up to one hour, and a passkey token up to ten minutes.</li>
-        <li><strong>Account security events</strong>, such as sign-ins, stay for 180 days. So do the copies of security emails, warnings and notices, and a notice that gives our reasons stays longer while your account is suspended.</li>
+        <li><strong>Account security events</strong>, such as sign-ins, stay for 180 days. So do the copies of security emails, warnings and notices, and a notice about a suspension or paused mail stays longer while your account is suspended.</li>
         <li><strong>Support requests</strong> are deleted 90 days after they close. A request waiting for your reply closes after 14 days, and any other closes after 60 days without activity.</li>
         <li><strong>Abuse reports</strong> follow the same periods. A report we passed to the authorities stays until we release it, even if you delete your account.</li>
         <li><strong>Mail</strong> stays until you delete it. Trash is emptied after 30 days.</li>
