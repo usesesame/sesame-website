@@ -91,7 +91,12 @@
   dialog { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; margin: 0; border: 0; background: transparent; overflow: hidden; cursor: zoom-out; }
   dialog[open] { display: grid; place-items: center; }
   dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(6px); }
-  .button { position: absolute; right: var(--space-4); top: var(--space-3); z-index: 1; }
+  .button {
+    --site-soft: color-mix(in srgb, var(--site-ink) 9%, var(--vault-panel));
+    --site-soft-hover: color-mix(in srgb, var(--site-ink) 14%, var(--vault-panel));
+    --site-soft-active: color-mix(in srgb, var(--site-ink) 19%, var(--vault-panel));
+    position: absolute; right: var(--space-4); top: var(--space-3); z-index: 1;
+  }
   .enlarged { display: block; padding: 0; border: none; border-radius: var(--radius-lg); background: transparent; cursor: zoom-out; }
   .enlarged img { display: block; width: auto; height: auto; max-width: calc(100vw - 32px); max-height: calc(100dvh - 144px); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); transform-origin: top left; }
   @media (prefers-reduced-motion: no-preference) {

@@ -328,6 +328,18 @@ test('the site stylesheet never repaints a button yellow', async () => {
   assert.match(css, /\n\.button \{[^}]*background: var\(--accent\);/)
 })
 
+test('secondary buttons take their fill from the page ink, and stay solid over the dimmed screenshot viewer', async () => {
+  const css = await read('site.css')
+  const preview = await read('ProductPreview.svelte')
+  for (const name of ['--site-soft', '--site-soft-hover', '--site-soft-active']) {
+    assert.match(css, new RegExp(`${name}: color-mix\\(in srgb, var\\(--site-ink\\) \\d+%, transparent\\);`))
+    assert.match(preview, new RegExp(`${name}: color-mix\\(in srgb, var\\(--site-ink\\) \\d+%, var\\(--vault-panel\\)\\);`))
+  }
+  assert.match(css, /\n\.button\.button-soft \{[^}]*background: var\(--site-soft\);/)
+  assert.match(css, /\n\.mobile-menu summary \{[^}]*background: var\(--site-soft\);/)
+  assert.doesNotMatch(css, /var\(--button-secondary-(?:hover-)?bg\)/)
+})
+
 test('a malformed Mail address stops the build and an empty one leaves the link out', async () => {
   const load = async (mail) => {
     const env = {
