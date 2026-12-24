@@ -23,6 +23,12 @@ copies. `VITE_SESAME_ACCOUNT_URL` adds links into the account portal and
 `VITE_SESAME_MAIL_URL` adds a link to Sesame Mail. The site leaves out the links
 for any address that isn't set.
 
+A build for a public HTTPS address also needs `VITE_SESAME_OPERATOR_NAME`,
+`VITE_SESAME_OPERATOR_CODE`, `VITE_SESAME_OPERATOR_ADDRESS` and
+`VITE_SESAME_LEGAL_EMAIL`. It stops while any of them is empty, because the
+privacy policy, the terms and the page for authorities show who runs the site.
+Local and test builds show a placeholder in brackets instead.
+
 ## Update the changelog
 
 Add the newest desktop release first in [release-history.json](src/lib/release-history.json).

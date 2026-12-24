@@ -8,6 +8,7 @@ export type RouteKey =
   | 'privacy'
   | 'terms'
   | 'cookies'
+  | 'authorities'
   | 'not-found'
 
 export type Route = {
@@ -65,7 +66,7 @@ export const routes: Route[] = [
     path: '/privacy',
     key: 'privacy',
     title: 'Privacy Policy | Sesame',
-    description: 'How the Sesame website, account service, browser extension, and Android app handle data while your vault stays on your devices.',
+    description: 'How the Sesame website, account service, Mail, browser extension, and Android app handle your data, and how long we keep it.',
     index: true,
   },
   {
@@ -80,6 +81,13 @@ export const routes: Route[] = [
     key: 'cookies',
     title: 'Cookie Policy | Sesame',
     description: 'The first-party session and preference storage used by the Sesame website.',
+    index: true,
+  },
+  {
+    path: '/authorities',
+    key: 'authorities',
+    title: 'Information for Authorities | Sesame',
+    description: 'Where the police, courts and other authorities send requests about Sesame, and what a request must say, in Lithuanian and English.',
     index: true,
   },
 ]
