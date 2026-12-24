@@ -885,7 +885,7 @@ test('the privacy page explains Mail, every period and every company, and drops 
   assert.match(mail, /A list of the keys Mail remembers for people you exchange encrypted mail with, encrypted in your browser/)
   const data = part('data', 'mail')
   assert.match(data, /a browser and system label/)
-  assert.match(data, /copies of the security emails, warnings, and notices about a paused or suspended account/)
+  assert.match(data, /copies of the security emails, warnings, and notices about paused mail or a suspended account that we sent you or kept in your account/)
   const retention = part('retention', 'companies')
   for (const period of [/deleted 90 days after they close/, /stay for 180 days\. So do the copies of security emails, warnings and notices/, /a notice about a suspension or paused mail stays longer while your account is suspended/, /Trash is emptied after 30 days/, /mail server's log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /stays until we release it, even if you delete your account/]) {
     assert.match(retention, period)
