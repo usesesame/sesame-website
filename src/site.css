@@ -400,10 +400,6 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
 .hero .hero-actions { margin-top: var(--space-5); }
 .hero-actions .hero-text-link { margin-top: 0; }
 .hero-caveat { margin: var(--space-4) auto 0; color: var(--text-muted); font-size: var(--type-2); line-height: 1.5; text-wrap: balance; }
-.hero .button, .price-action .button:not(.button-soft) { background: var(--gold); color: var(--gold-mark-text); font-weight: var(--weight-bold); }
-.hero .button:hover, .price-action .button:not(.button-soft):hover { background: color-mix(in srgb, var(--gold) 82%, var(--gold-soft-bg)); }
-.hero .button:active, .price-action .button:not(.button-soft):active { background: color-mix(in srgb, var(--gold) 90%, var(--gold-mark-text)); }
-
 
 .statement { width: min(var(--site-width), calc(100% - 40px)); margin: 0 auto; padding-top: var(--chapter-gap); }
 .statement p { max-width: 21em; margin: 0 auto; color: var(--text-heading); font-family: var(--font-display); font-variation-settings: var(--font-display-settings); font-size: clamp(1.625rem, 3.5vw, 3.125rem); line-height: 1.12; letter-spacing: -.02em; text-align: center; text-wrap: balance; }

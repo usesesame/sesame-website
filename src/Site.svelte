@@ -5,7 +5,7 @@
   import { routeForPath, type RouteKey } from './lib/routes'
   import { productFacts } from './lib/product-facts'
   import { productState } from './lib/product-state.svelte'
-  import { accountUrl, siteHost, siteOrigin } from './lib/runtime-config'
+  import { accountUrl, mailOrigin, siteHost, siteOrigin } from './lib/runtime-config'
   import { discordUrl, licenceUrl, releaseFeedPath, repositories, sourceOrg } from './lib/source-links'
   import CookiesPage from './pages/CookiesPage.svelte'
   import HomePage from './pages/HomePage.svelte'
@@ -179,6 +179,7 @@
       <a href="/support" aria-current={route.key === 'support' ? 'page' : undefined}>Support</a>
       <a href={discordUrl} target="_blank" rel="noopener noreferrer">Discord</a>
       {#if accountHomeUrl}<a href={accountHomeUrl} rel="nofollow">Account</a>{/if}
+      {#if mailOrigin}<a href={mailOrigin} rel="nofollow">Mail</a>{/if}
       <a href={releaseFeedPath}>Release feed</a>
       <a href="/releases#changelog">Changelog</a>
       <a href="https://status.usesesame.app" rel="noreferrer">Service status</a>

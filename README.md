@@ -16,11 +16,12 @@ npm run build
 The build needs `VITE_SESAME_SITE_ORIGIN` and `VITE_SESAME_PRIVACY_EMAIL`,
 because the origin goes into canonical URLs and the sitemap and the privacy
 policy publishes the email. `.env.local` holds them for every later command,
-and a deployment sets them in its own environment. Two more are optional.
+and a deployment sets them in its own environment. Three more are optional.
 `VITE_SESAME_API_URL` lets the site refresh product, plan and release
 information from the API, and without it every page renders from the local
-copies. `VITE_SESAME_ACCOUNT_URL` adds links into the account portal, and
-without it the site leaves them out.
+copies. `VITE_SESAME_ACCOUNT_URL` adds links into the account portal and
+`VITE_SESAME_MAIL_URL` adds a link to Sesame Mail. The site leaves out the links
+for any address that isn't set.
 
 ## Update the changelog
 
@@ -37,7 +38,7 @@ npm run ci
 ```
 
 That runs everything a pull request needs except the `static-only` job in
-GitHub CI, which builds with no API or account portal, refuses a
+GitHub CI, which builds with none of the optional addresses, refuses a
 Content-Security-Policy that names a host the site doesn't use, and stages and
 validates the result as a release. There is no browser test suite yet.
 
