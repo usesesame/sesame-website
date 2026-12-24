@@ -130,7 +130,8 @@
 
     <div id="authorities">
       <h2>Requests from authorities</h2>
-      <p>We answer lawful orders from the police, courts and other authorities. We check that a request names its legal basis, and we give only the data it asks for. We can't decrypt a vault or mail that we store encrypted. The law can stop us from telling you about an order.</p>
+      <p>We give your data to an authority only when the law requires it. A request must name its legal basis, and we refuse it if it doesn't. We give only the data it asks for, and nobody gets standing access to our systems. We give what your messages say only under a court ruling or a European order.</p>
+      <p>We can't decrypt a vault or mail that we store encrypted. The law can stop us from telling you about a request. When it does, we ask the authority when we may tell you, and we tell you once it's allowed.</p>
       <p>Authorities can find our address on the <a href="/authorities">page for authorities</a>.</p>
     </div>
 

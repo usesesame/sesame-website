@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -818,15 +818,23 @@ test('a public site cannot be built while any operator detail is empty or a plac
       assert.throws(() => operatorFor(publicOrigin, { ...fictionalOperator, [key]: value }), new RegExp(`Set ${operatorVariables[index]}\\.`), `${key} = ${value}`)
     }
   }
-  for (const legalEmail of ['legal@localhost', 'legal@invalid', 'legal@example', 'legal@office.TEST', 'legal@sesame-fixture']) {
+  for (const legalEmail of ['legal@localhost', 'legal@invalid', 'legal@example', 'legal@office.TEST', 'legal@sesame-fixture', 'mailto:legal@sesame-fixture.net', 'legal@-sesame.net', 'legal@sesame..net', 'legal@sesame-fixture.net?cc=other']) {
     assert.throws(() => operatorFor(publicOrigin, { ...fictionalOperator, legalEmail }), /Set VITE_SESAME_LEGAL_EMAIL\./, legalEmail)
   }
-  for (const origin of ['http://localhost:4173', 'http://127.0.0.1:4173', 'https://website.test.invalid']) {
+  for (const origin of ['http://localhost:4173', 'http://127.0.0.1:4173', 'https://localhost:4173', 'https://127.0.0.1:4173', 'https://127.1.2.3', 'https://[::1]:4173', 'https://website.test.invalid']) {
     assert.deepEqual(operatorFor(origin, {}), operatorPlaceholders)
   }
 })
 
-test('the build script stops for a public address before it writes a page without an operator', () => {
+async function builtPages() {
+  const dist = new URL('../dist/', import.meta.url)
+  const names = await readdir(dist, { recursive: true }).catch(() => [])
+  const pages = names.filter((name) => name.endsWith('.html')).sort()
+  return Promise.all(pages.map(async (name) => [name, (await stat(new URL(name, dist))).mtimeMs]))
+}
+
+test('the build script stops for a public address before it writes a page without an operator', async () => {
+  const before = await builtPages()
   const result = spawnSync(process.execPath, [fileURLToPath(new URL('./build-static-routes.mjs', import.meta.url))], {
     encoding: 'utf8',
     env: {
@@ -838,6 +846,7 @@ test('the build script stops for a public address before it writes a page withou
   })
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /A public website must name its operator/)
+  assert.deepEqual(await builtPages(), before)
 })
 
 test('the page for authorities says the same in Lithuanian and English and is linked from the footer and both policies', async () => {
@@ -887,7 +896,9 @@ test('the privacy page explains Mail, every period and every company, and drops 
   }
   assert.match(companies, /IP addresses of the servers and computers the message passed through/)
   assert.match(companies, /shortened link, our server opens the link/)
-  assert.match(part('authorities', 'rights'), /We answer lawful orders/)
+  assert.match(part('authorities', 'rights'), /only when the law requires it\. A request must name its legal basis, and we refuse it if it doesn't/)
+  assert.match(part('authorities', 'rights'), /only under a court ruling or a European order/)
+  assert.match(part('authorities', 'rights'), /we tell you once it's allowed/)
   assert.match(part('delete', 'contact'), /doesn't delete messages stored in Sesame Mail yet/)
   for (const wrong of [/no others/, /no automatic expiry/, /until you ask us to delete it/, /forwards mail/, /6 months|six months/, /bounces/, /Drafts are readable on the server too/, /If you turn on key backup/, /expired or can't be used, the message is stored readable/]) {
     assert.doesNotMatch(privacy, wrong)
@@ -900,6 +911,9 @@ test('the terms say what restricts an account, who reviews it and how long an an
   assert.equal(restrictions.match(/<li>/g)?.length, 6)
   assert.match(restrictions, /A person decides on each of these restrictions/)
   assert.match(restrictions, /Nobody reviews that pause before it starts/)
+  assert.match(restrictions, /We still email you about the restriction, with the time it ends/)
+  assert.doesNotMatch(restrictions, /unless the law doesn't allow it/)
+  assert.match(terms, /\{#if supportFormUrl\}.*\{:else\}<a href=\{`mailto:\$\{privacyEmail\}`\}>/)
   assert.match(terms, /answers in writing within 14 days/)
   assert.doesNotMatch(terms, /will be supplied|bounces|complaints or/)
 })

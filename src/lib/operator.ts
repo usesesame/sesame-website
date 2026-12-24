@@ -22,6 +22,8 @@ export const operatorPlaceholders: Operator = {
 }
 
 const reservedSuffixes = ['localhost', 'invalid', 'test', 'example']
+const loopbackAddress = /^(127(\.\d{1,3}){3}|\[::1\])$/
+const bareEmail = /^[a-z0-9._+-]+@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i
 
 function isReserved(hostname: string): boolean {
   const name = hostname.toLowerCase()
@@ -30,13 +32,13 @@ function isReserved(hostname: string): boolean {
 
 export function isPublicOrigin(origin: string): boolean {
   const { protocol, hostname } = new URL(origin)
-  return protocol === 'https:' && !isReserved(hostname)
+  return protocol === 'https:' && !isReserved(hostname) && !loopbackAddress.test(hostname)
 }
 
 function isFilled(key: keyof Operator, value: string): boolean {
   if (!value || /[\r\n[\]]/.test(value)) return false
   if (key !== 'legalEmail') return true
-  return /^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(value) && !isReserved(value.slice(value.indexOf('@') + 1))
+  return bareEmail.test(value) && !isReserved(value.slice(value.indexOf('@') + 1))
 }
 
 export function operatorFor(siteOrigin: string, values: OperatorValues): Operator {

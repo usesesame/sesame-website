@@ -2,8 +2,9 @@
   import { LEGAL_UPDATED, LEGAL_VERSION } from '../lib/legal'
   import { productFacts } from '../lib/product-facts'
   import { productState } from '../lib/product-state.svelte'
-  import { operator } from '../lib/runtime-config'
+  import { accountUrl, operator, privacyEmail } from '../lib/runtime-config'
 
+  const supportFormUrl = accountUrl('/support')
   const facts = $derived(productFacts(productState.status))
 </script>
 
@@ -38,11 +39,12 @@
         <li>the law requires it</li>
         <li>you ask us to</li>
       </ul>
-      <p>When only outgoing mail is paused, mail sent to you still arrives. A person decides on each of these restrictions. We tell you what we did and why, unless the law doesn't allow it.</p>
+      <p>When only outgoing mail is paused, mail sent to you still arrives. A person decides on each of these restrictions. We email you when it starts, with the reason and how to disagree.</p>
+      <p>Sometimes we can't give the reason, because of a security check, someone's safety or a legal duty. We still email you about the restriction, with the time it ends. That is at most 48 hours later. If we have to extend it, we email you the new time, and each extension is at most 30 days.</p>
       <p>Our system can also pause outgoing mail by itself, when an address sends too much at once. Nobody reviews that pause before it starts. Contact support and a person will review it.</p>
     </div>
     <div id="complaints"><h2>If you disagree</h2>
-      <p>Write to <a href="/support">support</a> and say what you want us to look at again. You don't need to be signed in. A person reviews it and answers in writing within 14 days.</p>
+      <p>Write to {#if supportFormUrl}<a href={supportFormUrl}>support</a>{:else}<a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>{/if} and say what you want us to look at again. You don't need to be signed in. A person reviews it and answers in writing within 14 days.</p>
       <p>You can also complain to the Communications Regulatory Authority of Lithuania (RRT), to the Digital Services Coordinator in your EU country, or go to court.</p>
     </div>
     <div id="licence"><h2>Licence and intellectual property</h2><p>The Sesame software is free software under the GNU Affero General Public License v3.0 or later. Your rights to use, study, modify, and share it come from that licence, and nothing in these terms reduces them. These terms govern this website and the hosted account service, not your use of the source.</p><p>One thing sits outside the licence. The Sesame name, logo, and publisher identity are not granted by the AGPL: a modified build or a modified hosted service must use its own product name and identity, which is what keeps "Sesame" meaning this project. Truthful compatibility statements remain fine.</p></div>
