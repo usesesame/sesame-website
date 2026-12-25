@@ -176,6 +176,15 @@ test('the weekly public release check reads only public pages and needs no write
   }
 })
 
+test('an old activity file cannot fail a pull request, and no other workflow changes its date', () => {
+  const job = jobBlock(read('.github', 'workflows', 'ci.yml'), 'static-only')
+  const dated = job.indexOf('generatedAt: new Date().toISOString()')
+  assert.ok(dated > 0 && dated < job.indexOf('prepare-site-release.mjs'), 'the staging check depends on the age of the activity file')
+  for (const name of readdirSync(join(root, '.github', 'workflows'))) {
+    if (name !== 'ci.yml') assert.doesNotMatch(read('.github', 'workflows', name), /generatedAt/, name)
+  }
+})
+
 test('the release build still refuses activity older than the freshness limit', () => {
   const prepare = read('scripts', 'prepare-site-release.mjs')
   assert.match(prepare, /activityAgeProblem\(/, 'the release preparation no longer checks the activity age')

@@ -45,6 +45,15 @@ jobs:
           grep -q "connect-src 'self';" dist/_headers
           ! grep -q '__SESAME_' dist/_headers
 
+      - name: Date the activity file today, because its age only matters for a real release
+        run: |
+          node -e "
+            const fs = require('node:fs')
+            const file = 'src/lib/project-activity.json'
+            const activity = JSON.parse(fs.readFileSync(file, 'utf8'))
+            fs.writeFileSync(file, JSON.stringify({ ...activity, generatedAt: new Date().toISOString() }))
+          "
+
       - name: Stage and validate the built release
         run: |
           revision=$(node scripts/prepare-site-release.mjs dist /tmp/website-releases | sed -n 's/.*site release \(b[0-9a-f]*\) .*/\1/p')
