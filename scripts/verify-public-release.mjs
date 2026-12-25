@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { latestRelease } from './latest-release.mjs'
 import { digestsAsShown } from './release-page-text.mjs'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -12,12 +13,7 @@ const readSnapshot = async (file) => JSON.parse(await readFile(resolve(websiteRo
 const windows = await readSnapshot('latest-release.json')
 const linux = await readSnapshot('latest-release-linux.json')
 
-const github = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
-  headers: { accept: 'application/vnd.github+json' },
-  signal: AbortSignal.timeout(30_000),
-})
-if (!github.ok) throw new Error(`GitHub returned ${github.status} for the latest release.`)
-const release = await github.json()
+const release = await latestRelease(repository)
 
 const errors = []
 const version = String(release.tag_name ?? '').replace(/^v/, '')
