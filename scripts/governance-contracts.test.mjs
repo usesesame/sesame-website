@@ -156,7 +156,7 @@ test('the upkeep workflow runs weekly or on demand and never from a pull request
   assert.match(body, /^concurrency:\n {2}group: upkeep-/m, 'the upkeep workflow has no concurrency group')
   assert.doesNotMatch(body, /secrets\.(?!GITHUB_TOKEN\b)/, 'the upkeep workflow reads a secret other than GITHUB_TOKEN')
   const jobs = [...body.slice(body.search(/^jobs:/m)).matchAll(/^ {2}([a-z0-9_-]+):$/gm)].map(([, name]) => name)
-  assert.deepEqual(jobs, ['refresh-activity', 'verify-public'])
+  assert.deepEqual(jobs, ['verify-public'])
   for (const name of jobs) {
     const job = jobBlock(body, name)
     assert.match(job, /^ {4}timeout-minutes: \d+$/m, `${name} has no timeout`)
@@ -165,30 +165,15 @@ test('the upkeep workflow runs weekly or on demand and never from a pull request
   }
 })
 
-test('only the activity refresh job can write, and it writes a branch, not main', () => {
-  const body = read('.github', 'workflows', 'upkeep.yml')
-  const refresh = jobBlock(body, 'refresh-activity')
-  assert.match(refresh, /^ {4}permissions:\n {6}contents: write$/m, 'the refresh job does not declare write access on the job')
-  assert.equal(body.match(/contents: write/g).length, 1, 'only the refresh job may hold write access')
-  assert.doesNotMatch(body, /pull-requests: write|actions: write|id-token/, 'the upkeep workflow holds more than the branch push needs')
-  assert.match(refresh, /run: npm run activity:refresh\s*$/m, 'the refresh job does not run the refresh script')
-  assert.match(refresh, /^ {10}git push "https:\/\/x-access-token:\$\{GH_TOKEN\}@github\.com\/\$\{GITHUB_REPOSITORY\}\.git" "\$REFRESH_BRANCH"$/m)
-  assert.doesNotMatch(refresh, /git push[^\n]*(--force|-f\b|\bmain\b)/, 'the refresh job must not overwrite a branch or push main')
-  assert.match(refresh, /git ls-remote --exit-code --heads origin "\$REFRESH_BRANCH"/, 'the refresh job overwrites an open refresh')
-  assert.doesNotMatch(refresh, /npm ci|npm install/, 'the refresh job installs packages while it holds write access')
-  assert.deepEqual(
-    [...refresh.matchAll(/git add (.+)$/gm)].map(([, paths]) => paths),
-    ['src/lib/project-activity.json'],
-    'the refresh job commits more than the activity file',
-  )
-})
-
 test('the weekly public release check reads only public pages and needs no write access', () => {
-  const verify = jobBlock(read('.github', 'workflows', 'upkeep.yml'), 'verify-public')
+  const body = read('.github', 'workflows', 'upkeep.yml')
+  const verify = jobBlock(body, 'verify-public')
+  assert.doesNotMatch(body, /: write\b|id-token/, 'the upkeep workflow holds write access')
   assert.match(verify, /run: npm run release:verify-public\s*$/m, 'the live site is never compared with the published releases')
   assert.doesNotMatch(verify, /permissions:|secrets\.|GH_TOKEN/, 'the public check takes rights or secrets it does not need')
-  const script = read('scripts', 'verify-public-release.mjs')
-  assert.doesNotMatch(script, /process\.env|authorization/i, 'the public check reads an environment secret')
+  for (const name of ['verify-public-release.mjs', 'latest-release.mjs']) {
+    assert.doesNotMatch(read('scripts', name), /process\.env|authorization/i, `${name} reads an environment secret`)
+  }
 })
 
 test('the release build still refuses activity older than the freshness limit', () => {
