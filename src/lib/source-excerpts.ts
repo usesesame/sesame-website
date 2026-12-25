@@ -2,9 +2,6 @@ import saved from './source-excerpts.json'
 
 export type SourceExcerpt = { key: string; path: string; start: number; lines: string[]; marked: number[]; url: string }
 
-export const excerptCommit = saved.commit
-export const excerptCommitUrl = `https://github.com/${saved.repository}/commit/${saved.commit}`
-
 export function sourceExcerpt(key: string): SourceExcerpt {
   const found = saved.excerpts.find((excerpt) => excerpt.key === key)
   if (!found) throw new Error(`No source excerpt is saved as ${key}`)

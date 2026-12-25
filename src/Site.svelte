@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Component } from 'svelte'
   import BrandIcon from './BrandIcon.svelte'
-  import { watchScroll } from './lib/motion'
+  import { followNavigation, watchScroll } from './lib/motion'
   import { routeForPath, type RouteKey } from './lib/routes'
   import { productFacts } from './lib/product-facts'
   import { productState } from './lib/product-state.svelte'
-  import { accountUrl, siteHost, siteOrigin } from './lib/runtime-config'
+  import { accountUrl, mailOrigin, siteHost, siteOrigin } from './lib/runtime-config'
   import { discordUrl, licenceUrl, releaseFeedPath, repositories, sourceOrg } from './lib/source-links'
   import CookiesPage from './pages/CookiesPage.svelte'
   import HomePage from './pages/HomePage.svelte'
@@ -51,11 +51,22 @@
     { href: '/support', key: 'support', label: 'Support' },
   ]
   let menuOpen = $state(false)
-  let menuSummary: HTMLElement | undefined = $state()
+  let menu: HTMLDetailsElement
+  let menuSummary: HTMLElement
+
+  $effect(() => {
+    const mobile = window.matchMedia('(max-width: 620px)')
+    const closeOnResize = () => {
+      if (!mobile.matches) menu.open = false
+    }
+    mobile.addEventListener('change', closeOnResize)
+    return () => mobile.removeEventListener('change', closeOnResize)
+  })
+
   function closeMenuOnEscape(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !menuOpen) return
-    menuOpen = false
-    menuSummary?.focus()
+    if (event.key !== 'Escape' || !menu.open) return
+    menu.open = false
+    menuSummary.focus()
   }
 
   let headerScrolled: boolean | null = $state(null)
@@ -81,15 +92,15 @@
   <meta property="og:title" content={route.title} />
   <meta property="og:description" content={route.description} />
   <meta property="og:url" content={canonicalUrl} />
-  <meta property="og:image" content={`${siteOrigin}/social-card.png`} />
-  <meta property="og:image:alt" content="A password manager that works without an account, above the sample vault with six fictional logins" />
+  <meta property="og:image" content={`${siteOrigin}/screenshots/vault-window.png`} />
+  <meta property="og:image:alt" content="The Sesame desktop vault showing work and personal logins" />
   <meta property="og:locale" content="en_GB" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image:width" content="2520" />
+  <meta property="og:image:height" content="1580" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={route.title} />
   <meta name="twitter:description" content={route.description} />
-  <meta name="twitter:image" content={`${siteOrigin}/social-card.png`} />
+  <meta name="twitter:image" content={`${siteOrigin}/screenshots/vault-window.png`} />
 </svelte:head>
 
 <svelte:window onkeydown={closeMenuOnEscape} />
@@ -108,7 +119,7 @@
 <header class="site-header" data-scrolled={headerScrolled === null ? undefined : headerScrolled}>
   <div class="site-header-inner">
     <a class="brand" href="/" aria-label="Sesame home"><img class="brand-mark" src="/favicon.svg" alt="" width="512" height="512" /><strong>Sesame</strong></a>
-    <nav aria-label="Main navigation">
+    <nav aria-label="Main navigation" use:followNavigation>
       {#each mainLinks as link (link.href)}
         <a href={link.href} aria-current={route.key === link.key ? 'page' : undefined}>{link.label}</a>
       {/each}
@@ -116,7 +127,7 @@
     <div class="header-account-actions">
       <div class="header-social">{@render socialLinks()}</div>
       {#if signInUrl}<a class="button button-sm button-soft" href={signInUrl} rel="nofollow">Sign in</a>{/if}
-      <details class="mobile-menu" bind:open={menuOpen}>
+      <details class="mobile-menu" bind:this={menu} bind:open={menuOpen}>
         <summary bind:this={menuSummary}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">{#if menuOpen}<path d="M6 6l12 12M18 6 6 18" />{:else}<path d="M4 7h16M4 12h16M4 17h16" />{/if}</svg>
           <span>Menu</span>
@@ -168,8 +179,9 @@
       <a href="/support" aria-current={route.key === 'support' ? 'page' : undefined}>Support</a>
       <a href={discordUrl} target="_blank" rel="noopener noreferrer">Discord</a>
       {#if accountHomeUrl}<a href={accountHomeUrl} rel="nofollow">Account</a>{/if}
+      {#if mailOrigin}<a href={mailOrigin} rel="nofollow">Mail</a>{/if}
       <a href={releaseFeedPath}>Release feed</a>
-      <a href="/#status">Project status</a>
+      <a href="/releases#changelog">Changelog</a>
       <a href="https://status.usesesame.app" rel="noreferrer">Service status</a>
     </nav>
     <nav class="footer-col" aria-label="Source">

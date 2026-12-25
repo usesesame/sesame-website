@@ -61,11 +61,8 @@ test('live activity from the API is parsed strictly', async () => {
   for (const value of refused) assert.equal(parseProjectActivity(value), null, JSON.stringify(value))
 })
 
-test('the home page asks the API for live activity and keeps the checked-in counts as a fallback', async () => {
+test('the home page shows the changelog without requesting commit counts', async () => {
   const home = await readFile(new URL('../src/pages/HomePage.svelte', import.meta.url), 'utf8')
-  const state = await readFile(new URL('../src/lib/project-activity.svelte.ts', import.meta.url), 'utf8')
-  assert.match(home, /void loadProjectActivity\(\)/)
-  assert.match(state, /readPublic\('\/v1\/project\/activity'\)/)
-  assert.match(state, /import snapshot from '\.\/project-activity\.json'/)
-  assert.match(state, /repositories\.every\(\(repository\) => names\.has\(repository\.name\)\)/, 'a partial live response must not replace the fallback counts')
+  assert.match(home, /<Changelog limit=\{3\}/)
+  assert.doesNotMatch(home, /project-activity|recentCommits|loadProjectActivity/)
 })

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
 
-  const { question, children }: { question: string; children?: Snippet } = $props()
+  const { question, children, initiallyOpen = false }: { question: string; children?: Snippet; initiallyOpen?: boolean } = $props()
+  let open = $state(untrack(() => initiallyOpen))
   const uid = $props.id()
   const answerId = `faq-answer-${uid}`
-  let open = $state(false)
 </script>
 
 <div class="faq-item" class:open>
@@ -14,7 +14,7 @@
       <span class="faq-toggle" aria-hidden="true"><span class="faq-bar"></span><span class="faq-bar"></span></span>
     </button>
   </h3>
-  <div id={answerId} class="faq-answer" hidden={!open}>
-    {@render children?.()}
+  <div id={answerId} class="faq-answer" inert={!open} aria-hidden={!open}>
+    <div>{@render children?.()}</div>
   </div>
 </div>
