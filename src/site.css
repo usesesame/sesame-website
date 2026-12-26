@@ -693,12 +693,13 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
   @keyframes page-arrive {
     from { opacity: 0; translate: 0 14px; }
   }
-  .page-hero > *, .page-hero ~ section, .security-hero > *, .security-layout { animation: page-arrive var(--t-in) var(--glide) .08s backwards; }
+  @keyframes page-follows { from { opacity: 0; } }
+  .page-hero > *, .security-hero > * { animation: page-arrive var(--t-in) var(--glide) .08s backwards; }
+  .page-hero ~ section, .security-layout { animation: page-follows var(--t-in) var(--glide) backwards; }
   :is(.page-hero, .security-hero) > :nth-child(2) { animation-delay: .12s; }
   .page-hero > :nth-child(n + 3) { animation-delay: .15s; }
   .page-hero + section, .security-layout { animation-delay: .18s; }
   .page-hero + section ~ section { animation-delay: .22s; }
-  :root:has(:target) :is(.page-hero ~ section, .security-layout) { animation: none; }
   .menu-icon line { transition: transform var(--t-slide) var(--glide), opacity var(--t-fast) ease; }
   .mobile-menu-panel { transition: opacity var(--t-mid) ease, translate var(--t-slide) var(--glide); }
   .mobile-menu-scrim { transition: opacity var(--t-mid) ease; }
@@ -720,7 +721,7 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
   .opt-in, .opt-in span { transition: background-color var(--t-mid) ease, translate var(--t-slide) var(--glide); }
   .opt-in:active span { scale: .92; }
   @keyframes release-lands { from { transform: translateY(-100%); } }
-  .latest.waiting .ledger > li { transform: translateY(-100%); }
+  .latest.waiting:not(:focus-within) .ledger > li { transform: translateY(-100%); }
   .latest.arrived .ledger > li { animation: release-lands .9s var(--glide) .1s backwards; }
   .windows path { transition: translate var(--t-slide) var(--glide); transform-box: fill-box; }
   :is(a:hover, a:focus-visible, .waiting) > .windows path:nth-child(1) { translate: -1.4px -1.4px; }
@@ -732,7 +733,7 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
   }
 
   @supports (animation-timeline: view()) and (animation-range: entry 0% cover 50%) {
-    @keyframes word-leaves { to { opacity: .08; translate: 0 -.34em; } }
+    @keyframes word-leaves { to { opacity: .56; translate: 0 -.34em; } }
     @keyframes promise-stays { from { color: var(--site-ink); } to { color: var(--accent-link); } }
     .statement p { view-timeline: --statement; }
     .leaving > span { animation: word-leaves ease-in both; animation-timeline: --statement; animation-range: cover 47% cover 60%; }

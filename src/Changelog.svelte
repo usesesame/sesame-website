@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
+  import type { TransitionConfig } from 'svelte/transition'
   import history from './lib/release-history.json'
   import { formatReleaseDate, releasesSince } from './lib/release-summary'
   import { releasesUrl } from './lib/source-links'
@@ -9,8 +10,6 @@
   let since = $state('')
   let interactive = $state(false)
   const newer = $derived(limit === undefined ? releasesSince(history, since) : history.slice(0, limit))
-  let leaving = $state(0)
-  const entries = $derived(history.slice(0, Math.max(newer.length, leaving)))
   let list: HTMLOListElement | undefined = $state()
   let resizing: Animation | undefined
 
@@ -18,13 +17,12 @@
 
   async function choose(version: string) {
     const before = list?.getBoundingClientRect().height ?? 0
-    leaving = prefersReducedMotion.current ? 0 : entries.length
     since = version
     resizing?.cancel()
     await tick()
     if (!list || prefersReducedMotion.current) return
     const { top, height } = list.getBoundingClientRect()
-    const after = newer.length < entries.length ? list.children[newer.length].getBoundingClientRect().top - top : height
+    const after = (list.children[newer.length]?.getBoundingClientRect().top ?? top + height) - top
     const closing = after < before
     const inView = Math.max(window.innerHeight - top, Math.min(before, after))
     resizing = list.animate(
@@ -32,12 +30,10 @@
       { duration: closing ? 280 : 340, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' },
     )
     const current = resizing
-    current.onfinish = async () => {
-      leaving = 0
-      await tick()
-      current.cancel()
-    }
+    current.onfinish = () => current.cancel()
   }
+
+  const stayBehind: (row: Element) => TransitionConfig = () => ({ duration: prefersReducedMotion.current ? 0 : 240 })
 </script>
 
 {#if limit === undefined}
@@ -58,10 +54,10 @@
 {/if}
 
 {#snippet ledger()}
-  {#if entries.length}
+  {#if newer.length}
     <ol class="ledger" class:headlines={limit !== undefined} bind:this={list}>
-      {#each entries as entry (entry.version)}
-        <li id={`version-${entry.version}`}>
+      {#each newer as entry (entry.version)}
+        <li id={`version-${entry.version}`} out:stayBehind|global>
           {#if limit !== undefined}
             <a class="headline" href={`/releases#version-${entry.version}`}>
               <span class="ledger-meta">

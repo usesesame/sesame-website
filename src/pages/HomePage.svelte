@@ -234,7 +234,7 @@
     <h2 class="section-heading" id="status">What's new in Sesame</h2>
     <a class="text-link" href="/releases#changelog">See the full changelog</a>
   </div>
-  <div class="latest" use:arrive>
+  <div class="latest" use:arrive={.1}>
     <Changelog limit={3} />
   </div>
 </section>

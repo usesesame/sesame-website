@@ -178,3 +178,16 @@ test('the opt-in switch starts off, takes its name from the heading and never hi
   const dimmed = css.match(/\.data-split\.apart \.data-side:last-child ul \{ opacity: ([\d.]+); \}/)
   assert.ok(+dimmed[1] >= .8)
 })
+
+test('the words that leave the promise stay readable at the end', async () => {
+  const css = await read('site.css')
+  const [, end] = css.match(/@keyframes word-leaves \{ to \{ opacity: ([\d.]+);/)
+  assert.ok(+end >= .55, end)
+})
+
+test('the changelog shows exactly the releases it counts', async () => {
+  const changelog = await read('Changelog.svelte')
+  assert.deepEqual([...changelog.matchAll(/\{#each (\S+) as entry \(entry\.version\)\}\s*<li/g)].map(match => match[1]), ['newer'])
+  assert.match(changelog, /\$\{newer\.length\} newer releases/)
+  assert.match(changelog, /<li [^>]*out:stayBehind\|global>/)
+})

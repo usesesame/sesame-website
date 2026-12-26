@@ -268,7 +268,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
   {#if pending}
     <div class="download-dialog-panel">
       <h2 id="download-dialog-title">Back up your vault first</h2>
-      <p>An older build may refuse a vault this release has resealed, so keep a backup before you install. {#if pending.platform === 'windows'}The beta installer is not Authenticode signed, so Windows shows an unknown-publisher warning. {/if}Check the SHA-256 after you download.</p>
+      <p>An older build may refuse a vault this release has resealed, so keep a backup before you install. {pending.platform === 'windows' ? 'The beta installer is not Authenticode signed, so Windows shows an unknown-publisher warning. ' : ''}Check the SHA-256 after you download.</p>
       <div class="download-dialog-actions">
         <button class="button button-soft" type="button" bind:this={cancelButton} onclick={closeDialog}>Cancel</button>
         <a class="button" href={pending.file.url} onclick={startDownload}>
