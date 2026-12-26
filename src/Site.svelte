@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Component } from 'svelte'
   import BrandIcon from './BrandIcon.svelte'
-  import { followNavigation } from './lib/motion'
+  import { followNavigation, uncover } from './lib/motion'
   import { routeForPath, type RouteKey } from './lib/routes'
   import { productFacts } from './lib/product-facts'
   import { productState } from './lib/product-state.svelte'
@@ -146,7 +146,7 @@
   <Page />
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer" use:uncover>
   <div class="footer-inner">
     <div class="footer-brand">
       <a class="brand" href="/" aria-label="Sesame home"><img class="brand-mark" src="/favicon.svg" alt="" width="512" height="512" /><strong>Sesame</strong></a>

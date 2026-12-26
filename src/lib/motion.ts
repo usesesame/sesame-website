@@ -50,3 +50,17 @@ export function followSelection(group: HTMLElement, index: number) {
     },
   }
 }
+
+export function uncover(footer: HTMLElement) {
+  const measure = () => footer.classList.toggle('uncovered', footer.offsetTop >= innerHeight)
+  const resize = new ResizeObserver(measure)
+  resize.observe(document.body)
+  window.addEventListener('resize', measure)
+  measure()
+  return {
+    destroy() {
+      resize.disconnect()
+      window.removeEventListener('resize', measure)
+    },
+  }
+}

@@ -1,14 +1,21 @@
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion'
+  import { MediaQuery } from 'svelte/reactivity'
   import ProductPicture from './ProductPicture.svelte'
+  import { placeLift, type Lifts } from './lib/lifts'
 
-  const { name, narrow, alt, width, height }: {
+  const { name, narrow, alt, width, height, lifts, raised = false }: {
     name: string
     narrow: boolean
     alt: string
     width: number
     height: number
+    lifts?: Lifts
+    raised?: boolean
   } = $props()
+
+  const phone = new MediaQuery('max-width: 720px')
+  const view = $derived(narrow && phone.current ? lifts?.narrow : lifts?.wide)
 
   let trigger: HTMLAnchorElement
   let dialog: HTMLDialogElement
@@ -62,6 +69,7 @@
 
 <a
   class="plate-figure"
+  class:raised
   bind:this={trigger}
   aria-haspopup="dialog"
   aria-label={'Enlarge screenshot. ' + alt}
@@ -69,6 +77,17 @@
   onclick={expand}
 >
   <ProductPicture {name} {narrow} {alt} {width} {height} />
+  {#if view}
+    <span class="veil" aria-hidden="true"></span>
+    {#each view.rows as row, index (index)}
+      {@const place = placeLift(row, view.size)}
+      <span class="lift" aria-hidden="true" style:left={place.left} style:top={place.top} style:width={place.width} style:height={place.height} style:--order={index}>
+        <span class="lift-picture" style:width={place.scale} style:transform={place.shift}>
+          <ProductPicture {name} {narrow} alt="" {width} {height} />
+        </span>
+      </span>
+    {/each}
+  {/if}
 </a>
 
 <dialog class="preview" class:closing
@@ -85,7 +104,15 @@
 </dialog>
 
 <style>
-  .plate-figure { cursor: zoom-in; }
+  .plate-figure { position: relative; cursor: zoom-in; }
+  .veil, .lift { position: absolute; opacity: 0; pointer-events: none; }
+  .veil { inset: 0; border-radius: var(--radius-lg); background: var(--site-backdrop); }
+  .lift { overflow: clip; border-radius: .75rem; box-shadow: var(--shadow-pop); }
+  .lift-picture { position: absolute; top: 0; left: 0; }
+  .lift-picture :global(picture) { overflow: visible; border-radius: 0; box-shadow: none; }
+  .lift-picture :global(img) { width: 100%; max-height: none; }
+  .raised .veil { opacity: .44; }
+  .raised .lift { opacity: 1; scale: 1.06; }
   .plate-figure:focus-visible { outline-offset: -4px; }
   :global(html:has(dialog.preview[open])) { overflow: hidden; }
   dialog { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; margin: 0; border: 0; background: transparent; overflow: hidden; cursor: zoom-out; }
@@ -100,6 +127,10 @@
   .enlarged { display: block; padding: 0; border: none; border-radius: var(--radius-lg); background: transparent; cursor: zoom-out; }
   .enlarged img { display: block; width: auto; height: auto; max-width: calc(100vw - 32px); max-height: calc(100dvh - 144px); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); transform-origin: top left; }
   @media (prefers-reduced-motion: no-preference) {
+    .veil { transition: opacity var(--t-mid) ease; }
+    .lift { transition: opacity var(--t-fast) ease .12s, scale var(--t-mid) var(--ease-out); }
+    .raised .veil { transition: opacity var(--t-in) ease; }
+    .raised .lift { transition: opacity var(--t-fast) ease, scale var(--t-arrival) var(--glide) calc(60ms + var(--order, 0) * 90ms); }
     dialog::backdrop, .button { transition: opacity var(--t-mid) ease; }
     dialog.closing::backdrop, dialog.closing .button { opacity: 0; }
     @starting-style {

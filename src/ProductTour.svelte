@@ -2,9 +2,20 @@
   import { onMount } from 'svelte'
   import ProductPreview from './ProductPreview.svelte'
   import { glideTo, stopGlide } from './lib/glide'
+  import type { Lifts } from './lib/lifts'
   import { tourStep } from './lib/tour-step'
 
-  const views = [
+  const views: {
+    label: string
+    shot: string
+    narrow: boolean
+    title: string
+    detail: string
+    width: number
+    height: number
+    alt: string
+    lifts: Lifts
+  }[] = [
     {
       label: 'Vault',
       shot: 'vault-window',
@@ -14,6 +25,10 @@
       width: 1260,
       height: 790,
       alt: 'The desktop vault with separate work and personal logins for Figma, GitHub and Google',
+      lifts: {
+        wide: { size: [2520, 1580], rows: [[560, 400, 916, 144], [1500, 568, 916, 144]] },
+        narrow: { size: [744, 1242], rows: [[24, 324, 696, 108], [24, 660, 696, 108]] },
+      },
     },
     {
       label: 'Security',
@@ -24,6 +39,7 @@
       width: 536,
       height: 597,
       alt: 'Security groups findings by type and lists sites that offer two-factor authentication',
+      lifts: { wide: { size: [1072, 1194], rows: [[32, 210, 1008, 124], [32, 720, 1008, 158]] } },
     },
     {
       label: 'Activity',
@@ -34,6 +50,7 @@
       width: 536,
       height: 597,
       alt: 'Activity groups six refused terminal requests and shows when a one-time code was copied',
+      lifts: { wide: { size: [1072, 1194], rows: [[32, 342, 1008, 212], [32, 690, 1008, 132]] } },
     },
     {
       label: 'Backups',
@@ -44,6 +61,10 @@
       width: 1000,
       height: 660,
       alt: 'Backups shows recovery health and options to save a snapshot or run a recovery drill',
+      lifts: {
+        wide: { size: [2000, 1320], rows: [[32, 518, 1936, 148]] },
+        narrow: { size: [744, 1242], rows: [[24, 838, 696, 292]] },
+      },
     },
   ]
 
@@ -54,6 +75,7 @@
   let active = $state(0)
   let transitioning = $state(false)
   let position = $state(0)
+  let settled = $state(false)
   let jumping = false
   let stride = 0
   let top = 0
@@ -70,6 +92,8 @@
   function update() {
     if (!pinned || jumping) return
     const distance = offset()
+    const step = Math.min(views.length - 1, distance / stride)
+    settled = Math.abs(step - Math.max(0, Math.round(step))) < .32
     position = Math.min(views.length - 1, Math.max(0, distance / stride))
     select(tourStep(distance, stride, views.length, active))
   }
@@ -77,6 +101,7 @@
   function visit(index: number) {
     stopGlide()
     jumping = true
+    settled = false
     position = index
     select(index)
     glideTo(window.scrollY - offset() + index * stride, () => {
@@ -108,10 +133,20 @@
     resize.observe(stage)
     if (header) resize.observe(header)
     measure()
+    const near = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      near.disconnect()
+      for (const picture of tour.querySelectorAll('img')) {
+        picture.loading = 'eager'
+        picture.decode().catch(() => {})
+      }
+    }, { rootMargin: '50%' })
+    near.observe(tour)
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', measure)
     reduced.addEventListener('change', measure)
     return () => {
+      near.disconnect()
       resize.disconnect()
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', measure)
@@ -137,7 +172,8 @@
             <h2 class="section-heading">{view.title}</h2>
             <p>{view.detail}</p>
           </div>
-          <ProductPreview name={view.shot} narrow={view.narrow} alt={view.alt} width={view.width} height={view.height} />
+          <ProductPreview name={view.shot} narrow={view.narrow} alt={view.alt} width={view.width} height={view.height}
+            lifts={pinned ? view.lifts : undefined} raised={pinned && settled && index === active} />
         </article>
       {/each}
     </div>
@@ -207,15 +243,31 @@
   .pinned .tour-stage { position: sticky; top: var(--stage-top, auto); }
   .pinned .tour-controls { position: relative; visibility: visible; }
   .pinned .tour-view { grid-area: 1 / 1; }
-  .pinned .tour-view:not(.current) { opacity: 0; pointer-events: none; }
+  .pinned .tour-view:not(.current) { pointer-events: none; }
+  .pinned .tour-view:not(.current) :is(.tour-copy > *, :global(.plate-figure)) { opacity: 0; }
   .pinned .current { z-index: 1; }
   @media (prefers-reduced-motion: no-preference) {
     .tour-controls button { transition: color var(--t-fast) ease; }
     .tour-controls::before { transition: transform var(--t-slide) var(--glide); }
-    .transitioning .tour-view { transition: opacity .16s ease, transform .5s var(--glide); }
-    .transitioning .tour-view.current { transition: opacity .32s ease .1s, transform .56s var(--glide) .06s; }
-    .pinned .tour-view:not(.current) { transform: translateY(28px); }
-    .pinned .tour-view.past:not(.current) { transform: translateY(-28px); }
+    .tour { view-timeline: --tour; }
+    .transitioning .tour-copy > * { transition: opacity .1s ease, transform var(--t-arrival) var(--glide); }
+    .transitioning .current .tour-copy > * { transition: opacity .26s ease .1s, transform var(--t-arrival) var(--glide) 40ms; }
+    .transitioning .current .tour-copy > p { transition-delay: .15s, 90ms; }
+    .transitioning .tour-view > :global(.plate-figure) { transition: opacity .26s ease, transform var(--t-arrival) var(--glide); }
+    .transitioning .current > :global(.plate-figure) { transition: opacity .2s ease .05s, transform var(--t-arrival) var(--glide); }
+    .pinned .tour-view:not(.current) .tour-copy > * { transform: translateY(40px); }
+    .pinned .tour-view.past:not(.current) .tour-copy > * { transform: translateY(-28px); }
+    .pinned .tour-view:not(.current) > :global(.plate-figure) { transform: translateY(24%); }
+    .pinned .tour-view.past:not(.current) > :global(.plate-figure) { transform: translateY(-3%) scale(.9); }
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 80%) {
+      @keyframes window-approach { from { scale: .84; } }
+      .tour-view > :global(.plate-figure) {
+        transform-origin: 50% 30%;
+        animation: window-approach var(--ease-out) both;
+        animation-timeline: --tour;
+        animation-range: entry 8% entry 78%;
+      }
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .tour-controls::before, .tour-controls button { transition: none; }

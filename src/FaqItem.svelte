@@ -18,3 +18,12 @@
     <div>{@render children?.()}</div>
   </div>
 </div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-answer { transition: grid-template-rows var(--t-mid) var(--glide); }
+    .faq-bar { transition: transform var(--t-mid) var(--glide), background-color var(--t-fast) ease; }
+    .open .faq-answer { transition-duration: var(--t-slide); }
+    .open .faq-bar { transition-duration: var(--t-slide), var(--t-fast); }
+  }
+</style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { markWhenOpened } from '../lib/mark-lines'
   import { onMount } from 'svelte'
   import LoginPath from '../LoginPath.svelte'
   import SourceExcerpt from '../SourceExcerpt.svelte'
@@ -22,8 +23,14 @@
     ['report', 'Report a problem'],
   ]
   let current = $state<number>()
+  let jumping = $state(false)
   let contents: HTMLDetailsElement
   let article: HTMLElement
+
+  function jump() {
+    jumping = contents.open
+    contents.open = false
+  }
 
   onMount(() => {
     const sections = Array.from(article.children)
@@ -50,7 +57,7 @@
 
 {#snippet links()}
   {#each topics as [key, title], index (key)}
-    <a href={'#' + key} aria-current={current === index ? 'location' : undefined} onclick={() => contents.open = false}>{title}</a>
+    <a href={'#' + key} aria-current={current === index ? 'location' : undefined} onclick={jump}>{title}</a>
   {/each}
 {/snippet}
 
@@ -72,7 +79,7 @@
     <nav class="topic-rail" aria-label="On this page" use:followSelection={current ?? 0}>
       {@render links()}
     </nav>
-    <details class="topic-menu" bind:this={contents}>
+    <details class="topic-menu" class:jumping bind:this={contents} ontoggle={() => jumping = false}>
       <summary>On this page</summary>
       <nav aria-label="On this page">{@render links()}</nav>
     </details>
@@ -248,7 +255,7 @@
       <p class="answer">Sesame is open source under the <a href={licenceUrl} rel="noreferrer">GNU Affero General Public License v3.0 or later</a>. Open a claim to see the code that implements it.</p>
       <div class="guide-list">
         {#each principles as principle (principle.key)}
-          <details class="guide">
+          <details class="guide" ontoggle={markWhenOpened}>
             <summary>
               <span class="guide-title">{principle.title}</span>
               {@render toggle()}
@@ -342,6 +349,17 @@
   .security-content > section { scroll-margin-top: var(--clearance); }
   .security-content > section + section { margin-top: clamp(64px, 7.2vw, 112px); }
   h2 { font-size: var(--display-md); line-height: 1.08; letter-spacing: -.022em; margin: 0 0 var(--space-5); }
+  .security-content > section > h2 { position: relative; }
+  .security-content > section > h2::before {
+    content: "";
+    position: absolute;
+    inset: .12em auto .06em -1rem;
+    width: 2px;
+    background: var(--gold);
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+  .security-content > section:target > h2::before { transform: none; transform-origin: top; }
   .security-content p, dd { color: var(--text-2); font-size: var(--type-reading); line-height: var(--leading-reading); text-wrap: pretty; }
   .security-content p { max-width: var(--measure); margin: var(--space-3) 0 var(--space-5); }
   .security-content .answer { font-size: var(--type-lede); max-width: 62ch; }
@@ -366,6 +384,13 @@
     .topic-rail:global(.following)::before { transition: transform var(--t-slide) var(--glide), height var(--t-slide) var(--glide); }
     nav a { transition: color var(--t-fast) ease; }
     .topic-menu summary::after { transition: transform var(--t-mid) var(--ease-out), margin var(--t-mid) var(--ease-out); }
+    .security-content > section > h2::before { transition: transform var(--t-mid) var(--glide); }
+    .security-content > section:target > h2::before { transition: transform var(--t-in) var(--glide) var(--t-press); }
+    @supports (interpolate-size: allow-keywords) {
+      .topic-menu::details-content { interpolate-size: allow-keywords; overflow: clip; block-size: 0; transition: block-size var(--t-mid) var(--glide), content-visibility var(--t-mid) allow-discrete; }
+      .topic-menu[open]::details-content { block-size: auto; transition-duration: var(--t-slide); }
+      .topic-menu.jumping::details-content { transition: none; }
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .topic-rail:global(.following)::before { transition-property: none; }
@@ -397,5 +422,6 @@
     .audit { font-size: var(--type-2); }
     .security-content .answer { font-size: var(--type-reading); }
     h2 { margin-bottom: var(--space-4); }
+    .security-content > section > h2::before { left: -.625rem; }
   }
 </style>

@@ -1,13 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import Changelog from '../Changelog.svelte'
+  import DataLink from '../DataLink.svelte'
   import ImportGuide from '../ImportGuide.svelte'
   import PlatformIcon from '../PlatformIcon.svelte'
   import VaultLock from '../VaultLock.svelte'
   import ProductTour from '../ProductTour.svelte'
   import SourceExcerpt from '../SourceExcerpt.svelte'
+  import { arrive } from '../lib/arrive'
   import { chromeExtensionNeeds } from '../lib/extension.svelte'
   import { landingFlow } from '../lib/landing-flow'
+  import { markLines } from '../lib/mark-lines'
   import { followSelection } from '../lib/motion'
   import { approachFrame, scrollFrame } from '../lib/lock-frames'
   import { principles } from '../lib/principles'
@@ -25,6 +28,8 @@
   const releaseNotesUrl = $derived(summaries.find((summary) => summary.releaseNotesUrl)?.releaseNotesUrl)
 
   let shown = $state(0)
+  let interactive = $state(false)
+  let joined = $state(false)
   const principleTabs: HTMLButtonElement[] = $state([])
 
   function showPrinciple(index: number, focus = false) {
@@ -116,6 +121,7 @@
   }
 
   onMount(() => {
+    interactive = true
     void loadStatus()
     void loadLatestRelease()
   })
@@ -148,7 +154,7 @@
 <ProductTour />
 
 <section class="statement" aria-label="What happens if Sesame shuts down">
-  <p>If Sesame disappeared tomorrow, <span>your vault would still open.</span></p>
+  <p><span class="leaving"><span>If</span> <span>Sesame</span> <span>disappeared</span> <span>tomorrow,</span></span> <span class="staying">your vault would still open.</span></p>
 </section>
 
 <section id="switch" class="chapter import-layout">
@@ -160,7 +166,8 @@
     <h2 class="section-heading">Where your data lives</h2>
     <p class="lede">The app works completely offline. An account is optional.</p>
 
-    <div class="data-split">
+    <DataLink {joined} />
+    <div class="data-split" class:apart={interactive && !joined}>
       <section class="data-side" aria-labelledby="data-device-heading">
         <h3 id="data-device-heading">On your computer</h3>
         <ul>
@@ -170,7 +177,12 @@
         </ul>
       </section>
       <section class="data-side" aria-labelledby="data-website-heading">
-        <h3 id="data-website-heading">On our servers, only if you opt in</h3>
+        <div class="data-choice">
+          <h3 id="data-website-heading">On our servers, only if you opt in</h3>
+          {#if interactive}
+            <button class="opt-in" type="button" role="switch" aria-checked={joined} aria-labelledby="data-website-heading" onclick={() => { joined = !joined }}><span></span></button>
+          {/if}
+        </div>
         <ul>
           <li><strong>Account</strong><span>The account service stores your username or sign-in email, a password hash and any recovery email you add. None of these can open your vault.</span></li>
           <li><strong>Support and devices</strong><span>Requests you send and desktops you choose to link.</span></li>
@@ -205,7 +217,7 @@
     </div>
     <div class="proof-panel" id="proof-panel" role="tabpanel" aria-labelledby={`proof-tab-${principles[shown].key}`}>
       {#key shown}
-        <div class="proof-shown">
+        <div class="proof-shown" use:markLines>
           <p>{principles[shown].detail}</p>
           <div class="excerpt-set">
             {#each principles[shown].excerpts as excerpt (excerpt.key)}<SourceExcerpt {excerpt} />{/each}
@@ -222,7 +234,9 @@
     <h2 class="section-heading" id="status">What's new in Sesame</h2>
     <a class="text-link" href="/releases#changelog">See the full changelog</a>
   </div>
-  <Changelog limit={3} />
+  <div class="latest" use:arrive>
+    <Changelog limit={3} />
+  </div>
 </section>
 
 <section id="download" class="closing">
@@ -241,7 +255,7 @@
       {#if releaseNotesUrl}<a class="text-link hero-text-link" href={releaseNotesUrl} rel="noreferrer">Read the release notes</a>{/if}
     </div>
   </div>
-  <ul class="platform-list">
+  <ul class="platform-list" use:arrive>
     <li>
       <a href="/releases#windows">
         <PlatformIcon name="windows" />
