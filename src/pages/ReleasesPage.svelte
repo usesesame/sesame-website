@@ -25,6 +25,7 @@
   let trigger: HTMLElement | null = null
   let cancelButton: HTMLButtonElement | undefined = $state()
   let pending = $state<{ platform: Group['platform']; file: FileRow } | null>(null)
+  let toCheck = $state('')
 
   async function askBeforeDownload(event: MouseEvent, platform: Group['platform'], file: FileRow) {
     event.preventDefault()
@@ -37,6 +38,11 @@
 
   function closeDialog() {
     dialog?.close()
+  }
+
+  function startDownload() {
+    if (pending?.file.sha256) toCheck = pending.file.key
+    closeDialog()
   }
 
   function closeFromBackdrop(event: MouseEvent) {
@@ -138,6 +144,7 @@
   {#if anyAvailable && latest}
     <aside class="upgrade-guide" aria-labelledby="before-update">
       <h2 id="before-update">Before you update</h2>
+      <p>If you use Sync, update Sesame on all your devices. If one has left Sync, the others may ask you to take a new vault key. You need your master password, and each device gives you a new recovery kit to save.</p>
       <p>If you run your own server, <a href={selfHostingUrl} rel="noreferrer">update it to 0.7.5 or later</a> first. Older servers cannot answer the new identity check.</p>
       <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile once</a> to fill and save passwords.</p>
     </aside>
@@ -159,7 +166,7 @@
                 </div>
                 <div class="release-file-hash">
                   <span>{file.name}</span>
-                  <code>{#each hashGroups(file.sha256) as part, index (index)}{#if index > 0}<wbr />{/if}<span>{part}</span>{/each}</code>
+                  <code class:to-check={toCheck === file.key}>{#each hashGroups(file.sha256) as part, index (index)}{#if index > 0}<wbr />{/if}<span>{part}</span>{/each}</code>
                 </div>
                 <a class="button button-sm button-soft" href={file.url} onclick={(event) => askBeforeDownload(event, group.platform, file)}>Download</a>
               </li>
@@ -261,11 +268,38 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
   {#if pending}
     <div class="download-dialog-panel">
       <h2 id="download-dialog-title">Back up your vault first</h2>
-      <p>An older build may refuse a vault this release has resealed, so keep a backup before you install. {#if pending.platform === 'windows'}The beta installer is not Authenticode signed, so Windows shows an unknown-publisher warning. {/if}Check the SHA-256 after you download.</p>
+      <p>An older build may refuse a vault this release has resealed, so keep a backup before you install. {pending.platform === 'windows' ? 'The beta installer is not Authenticode signed, so Windows shows an unknown-publisher warning. ' : ''}Check the SHA-256 after you download.</p>
       <div class="download-dialog-actions">
         <button class="button button-soft" type="button" bind:this={cancelButton} onclick={closeDialog}>Cancel</button>
-        <a class="button" href={pending.file.url} onclick={closeDialog}>Download</a>
+        <a class="button" href={pending.file.url} onclick={startDownload}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path class="falling" d="M12 2.5v10M8 8.5l4 4 4-4" />
+            <path d="M4.5 16v2.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V16" />
+          </svg>
+          Download
+        </a>
       </div>
     </div>
   {/if}
 </dialog>
+
+<style>
+  .release-file-hash code > span { position: relative; z-index: 0; }
+  .release-file-hash code > span::before { position: absolute; z-index: -1; inset: 0 -.12ch; border-radius: 2px; background: color-mix(in srgb, var(--gold) 26%, transparent); content: ''; opacity: 0; }
+  .release-file-hash .to-check > span::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes read-group { from { clip-path: inset(0 100% 0 0); } }
+    .falling { transition: transform var(--t-mid) var(--glide); }
+    .button:is(:hover, :focus-visible) .falling { transform: translateY(4px); }
+    .button:active .falling { transform: translateY(5.5px); transition-duration: var(--t-press); }
+    .release-file-hash code > span::before { clip-path: inset(0); transition: opacity var(--t-fast) ease; }
+    .release-file-hash .to-check > span::before { animation: read-group .08s .28s linear backwards; transition: none; }
+    .to-check > span:nth-of-type(2)::before { animation-delay: .36s; }
+    .to-check > span:nth-of-type(3)::before { animation-delay: .44s; }
+    .to-check > span:nth-of-type(4)::before { animation-delay: .52s; }
+    .to-check > span:nth-of-type(5)::before { animation-delay: .64s; }
+    .to-check > span:nth-of-type(6)::before { animation-delay: .72s; }
+    .to-check > span:nth-of-type(7)::before { animation-delay: .8s; }
+    .to-check > span:nth-of-type(8)::before { animation-delay: .88s; }
+  }
+</style>

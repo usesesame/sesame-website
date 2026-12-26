@@ -2,36 +2,36 @@
   "channel": "beta",
   "platform": "linux",
   "available": true,
-  "version": "0.8.1",
-  "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.1/Sesame_0.8.1_amd64.AppImage",
-  "sha256": "df6767e5d2a0827305fa61c1c3f53da58ac77c2cfd4c05556bfb9cbf18e767b7",
+  "version": "0.8.2",
+  "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.2/Sesame_0.8.2_amd64.AppImage",
+  "sha256": "8be26c430a5dd1f2e578042d752f320faaf2b94b5810eb6e3e3e9ef7846a105a",
   "signed": false,
   "message": "This build is verified with Sigstore and carries no updater signature.",
-  "publishedAt": "2026-12-17T11:27:12Z",
+  "publishedAt": "2026-12-25T22:29:54Z",
   "supportedWindows": [],
-  "releaseNotesUrl": "https://github.com/usesesame/sesame-desktop/releases/tag/v0.8.1",
+  "releaseNotesUrl": "https://github.com/usesesame/sesame-desktop/releases/tag/v0.8.2",
   "signingKeyId": "",
   "rollbackNotice": "",
   "artifacts": [
     {
-      "name": "Sesame_0.8.1_amd64.AppImage",
+      "name": "Sesame_0.8.2_amd64.AppImage",
       "format": "appimage",
-      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.1/Sesame_0.8.1_amd64.AppImage",
-      "sha256": "df6767e5d2a0827305fa61c1c3f53da58ac77c2cfd4c05556bfb9cbf18e767b7",
+      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.2/Sesame_0.8.2_amd64.AppImage",
+      "sha256": "8be26c430a5dd1f2e578042d752f320faaf2b94b5810eb6e3e3e9ef7846a105a",
       "signed": false
     },
     {
-      "name": "Sesame_0.8.1_amd64.deb",
+      "name": "Sesame_0.8.2_amd64.deb",
       "format": "deb",
-      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.1/Sesame_0.8.1_amd64.deb",
-      "sha256": "15075389b50a2384cbe00da144bf060bbce44845a90e992417b63d51d69ce1f4",
+      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.2/Sesame_0.8.2_amd64.deb",
+      "sha256": "84050c7395595950288c741af8164cbe4197badd370d9a7a540a2d7834afd29c",
       "signed": false
     },
     {
-      "name": "Sesame-0.8.1-1.x86_64.rpm",
+      "name": "Sesame-0.8.2-1.x86_64.rpm",
       "format": "rpm",
-      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.1/Sesame-0.8.1-1.x86_64.rpm",
-      "sha256": "bf32810485dacaed101ad46c35a5a12c2baf68667c8b51e80ab910ef8affdbf5",
+      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.8.2/Sesame-0.8.2-1.x86_64.rpm",
+      "sha256": "89bd34a96f1f00dbf648a9e8558ae6185032a8ea624344f7a7dae2321e30cd36",
       "signed": false
     }
   ]

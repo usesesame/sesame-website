@@ -74,7 +74,7 @@
   .mechanism .hero-lock { display: block; width: 100%; height: auto; pointer-events: none; }
   .turning .hero-lock { visibility: hidden; }
   .entrance { position: absolute; inset: 0; background: url('/sesame-arrival.webp') no-repeat 0 0 / 600% 500%; }
-  .hero-lock, .entrance { mask-image: linear-gradient(black 93%, transparent), linear-gradient(to right, transparent, black 22%, black 74%, transparent); mask-composite: intersect; }
+  .hero-lock, .entrance { mask-image: linear-gradient(transparent, black 12%, black 93%, transparent), linear-gradient(to right, transparent, black 22%, black 74%, transparent); mask-composite: intersect; }
   .mechanism.raised .hero-lock { clip-path: inset(43% 0 0); }
   .shackle, .cylinder { position: absolute; pointer-events: none; }
   .shackle { top: 0; left: 20%; width: 75%; height: 52%; background: url('/sesame-open.webp') no-repeat 0 0 / 400% 800%; mask-image: linear-gradient(transparent, black 1.5%, black 94%, transparent); }

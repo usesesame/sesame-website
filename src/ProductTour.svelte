@@ -2,9 +2,20 @@
   import { onMount } from 'svelte'
   import ProductPreview from './ProductPreview.svelte'
   import { glideTo, stopGlide } from './lib/glide'
+  import type { Lifts } from './lib/lifts'
   import { tourStep } from './lib/tour-step'
 
-  const views = [
+  const views: {
+    label: string
+    shot: string
+    narrow: boolean
+    title: string
+    detail: string
+    width: number
+    height: number
+    alt: string
+    lifts: Lifts
+  }[] = [
     {
       label: 'Vault',
       shot: 'vault-window',
@@ -14,6 +25,10 @@
       width: 1260,
       height: 790,
       alt: 'The desktop vault with separate work and personal logins for Figma, GitHub and Google',
+      lifts: {
+        wide: { size: [2520, 1580], rows: [[560, 400, 916, 144], [1500, 568, 916, 144]] },
+        narrow: { size: [744, 1242], rows: [[24, 324, 696, 108], [24, 660, 696, 108]] },
+      },
     },
     {
       label: 'Security',
@@ -24,6 +39,7 @@
       width: 536,
       height: 597,
       alt: 'Security groups findings by type and lists sites that offer two-factor authentication',
+      lifts: { wide: { size: [1072, 1194], rows: [[32, 210, 1008, 124], [32, 720, 1008, 158]] } },
     },
     {
       label: 'Activity',
@@ -34,6 +50,7 @@
       width: 536,
       height: 597,
       alt: 'Activity groups six refused terminal requests and shows when a one-time code was copied',
+      lifts: { wide: { size: [1072, 1194], rows: [[32, 342, 1008, 212], [32, 690, 1008, 132]] } },
     },
     {
       label: 'Backups',
@@ -44,6 +61,10 @@
       width: 1000,
       height: 660,
       alt: 'Backups shows recovery health and options to save a snapshot or run a recovery drill',
+      lifts: {
+        wide: { size: [2000, 1320], rows: [[32, 518, 1936, 148]] },
+        narrow: { size: [744, 1242], rows: [[24, 838, 696, 292]] },
+      },
     },
   ]
 
@@ -54,6 +75,7 @@
   let active = $state(0)
   let transitioning = $state(false)
   let position = $state(0)
+  let settled = $state(false)
   let jumping = false
   let stride = 0
   let top = 0
@@ -70,6 +92,8 @@
   function update() {
     if (!pinned || jumping) return
     const distance = offset()
+    const step = Math.min(views.length - 1, distance / stride)
+    settled = Math.abs(step - Math.max(0, Math.round(step))) < .32
     position = Math.min(views.length - 1, Math.max(0, distance / stride))
     select(tourStep(distance, stride, views.length, active))
   }
@@ -77,6 +101,7 @@
   function visit(index: number) {
     stopGlide()
     jumping = true
+    settled = false
     position = index
     select(index)
     glideTo(window.scrollY - offset() + index * stride, () => {
@@ -108,10 +133,20 @@
     resize.observe(stage)
     if (header) resize.observe(header)
     measure()
+    const near = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      near.disconnect()
+      for (const picture of tour.querySelectorAll('img')) {
+        picture.loading = 'eager'
+        picture.decode().catch(() => {})
+      }
+    }, { rootMargin: '50%' })
+    near.observe(tour)
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', measure)
     reduced.addEventListener('change', measure)
     return () => {
+      near.disconnect()
       resize.disconnect()
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', measure)
@@ -125,7 +160,7 @@
     <div class="tour-controls" bind:this={controls} role="group" aria-label="Desktop views" style:--step={position || null}>
       {#each views as view, index (view.shot)}
         <button type="button" aria-current={index === active ? 'step' : undefined} aria-controls={'view-' + view.shot} onclick={() => visit(index)}>
-          <span aria-hidden="true">0{index + 1}</span>{view.label}
+          {view.label}
         </button>
       {/each}
     </div>
@@ -137,7 +172,8 @@
             <h2 class="section-heading">{view.title}</h2>
             <p>{view.detail}</p>
           </div>
-          <ProductPreview name={view.shot} narrow={view.narrow} alt={view.alt} width={view.width} height={view.height} />
+          <ProductPreview name={view.shot} narrow={view.narrow} alt={view.alt} width={view.width} height={view.height}
+            lifts={pinned ? view.lifts : undefined} raised={pinned && settled && index === active} />
         </article>
       {/each}
     </div>
@@ -154,38 +190,36 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     position: absolute;
-    width: 100%;
+    inset-inline: 0;
+    isolation: isolate;
+    width: min(100%, 38rem);
+    margin-inline: auto;
+    padding: 4px;
+    border-radius: 1rem;
+    background: var(--field-bg);
     visibility: hidden;
-    overflow: hidden;
   }
   .tour-controls button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
+    min-height: var(--control-lg);
     background: transparent;
     border: 0;
-    color: var(--text-muted);
+    border-radius: .75rem;
+    color: var(--text-2);
     font: var(--weight-medium) var(--type-4) / 1.4 var(--font-ui);
-    padding: var(--space-4) 0;
+    padding: 0;
     cursor: pointer;
-    outline-offset: -4px;
+    outline-offset: -3px;
   }
-  .tour-controls span { font: var(--type-2) var(--font-code); }
-  .tour-controls button:hover, .tour-controls button[aria-current] { color: var(--site-ink); }
-  .tour-controls button[aria-current] span { color: var(--gold-text); }
-  .tour-controls::before, .tour-controls::after {
+  .tour-controls button:hover, .tour-controls button[aria-current] { color: var(--text); }
+  .tour-controls::before {
     content: "";
     position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: 1px;
-    background: var(--border);
-  }
-  .tour-controls::after {
-    width: 25%;
-    height: 2px;
-    background: var(--gold);
+    inset: 4px auto 4px 4px;
+    z-index: -1;
+    width: calc((100% - 8px) / 4);
+    border-radius: .75rem;
+    background: var(--key);
+    box-shadow: var(--chip);
     transform: translateX(calc(var(--step, 0) * 100%));
   }
   .tour-views { display: grid; align-items: center; gap: var(--space-7); }
@@ -209,29 +243,39 @@
   .pinned .tour-stage { position: sticky; top: var(--stage-top, auto); }
   .pinned .tour-controls { position: relative; visibility: visible; }
   .pinned .tour-view { grid-area: 1 / 1; }
-  .pinned .tour-view:not(.current) { opacity: 0; pointer-events: none; }
+  .pinned .tour-view:not(.current) { pointer-events: none; }
+  .pinned .tour-view:not(.current) :is(.tour-copy > *, :global(.plate-figure)) { opacity: 0; }
   .pinned .current { z-index: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    .tour-controls button, .tour-controls span { transition: color .36s ease; }
-    .tour-controls::after { transition: transform .46s cubic-bezier(.2, .65, .25, 1); }
-    .transitioning .tour-view {
-      transition: opacity .46s ease-in-out, transform .64s cubic-bezier(.33, 0, .17, 1);
+    .tour-controls button { transition: color var(--t-fast) ease; }
+    .tour-controls::before { transition: transform var(--t-slide) var(--glide); }
+    .tour { view-timeline: --tour; }
+    .transitioning .tour-copy > * { transition: opacity .1s ease, transform var(--t-arrival) var(--glide); }
+    .transitioning .current .tour-copy > * { transition: opacity .26s ease .1s, transform var(--t-arrival) var(--glide) 40ms; }
+    .transitioning .current .tour-copy > p { transition-delay: .15s, 90ms; }
+    .transitioning .tour-view > :global(.plate-figure) { transition: opacity .26s ease, transform var(--t-arrival) var(--glide); }
+    .transitioning .current > :global(.plate-figure) { transition: opacity .2s ease .05s, transform var(--t-arrival) var(--glide); }
+    .pinned .tour-view:not(.current) .tour-copy > * { transform: translateY(40px); }
+    .pinned .tour-view.past:not(.current) .tour-copy > * { transform: translateY(-28px); }
+    .pinned .tour-view:not(.current) > :global(.plate-figure) { transform: translateY(24%); }
+    .pinned .tour-view.past:not(.current) > :global(.plate-figure) { transform: translateY(-3%) scale(.9); }
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 80%) {
+      @keyframes window-approach { from { scale: .84; } }
+      .tour-view > :global(.plate-figure) {
+        transform-origin: 50% 30%;
+        animation: window-approach var(--ease-out) both;
+        animation-timeline: --tour;
+        animation-range: entry 8% entry 78%;
+      }
     }
-    .pinned .tour-view:not(.current) { transform: translateY(36px); }
-    .pinned .tour-view.past:not(.current) { transform: translateY(-36px); }
-    .pinned .tour-view.current { transition-delay: .035s, 0s; }
-    .transitioning .tour-copy { transition: opacity .28s ease-in-out; }
-    .pinned .tour-view:not(.current) .tour-copy { opacity: 0; }
-    .pinned .current .tour-copy { transition-delay: .11s; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tour-controls::after, .tour-controls button, .tour-controls span, .tour-copy { transition: none; }
+    .tour-controls::before, .tour-controls button { transition: none; }
   }
   @media (max-width: 760px) {
     .tour { width: calc(100% - 32px); }
     .tour-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--space-5); padding-top: var(--space-6); }
     .tour-controls button { font-size: clamp(.8125rem, 3.8vw, 1rem); }
-    .tour-controls span { display: none; }
     .tour-copy { text-align: center; }
     .tour-copy h2 { margin-inline: auto; font-size: clamp(1.75rem, 7vw, 2.5rem); }
     .tour-copy p { margin: var(--space-3) auto 0; max-width: 43ch; font-size: var(--type-reading); text-wrap: balance; }

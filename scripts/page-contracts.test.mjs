@@ -513,7 +513,7 @@ test('the changelog lists the current desktop release first and describes every 
   const latest = JSON.parse(await read('lib', 'latest-release.json'))
   assert.equal(versions[0].version, latest.version)
   const published = [
-    '0.8.1', '0.8.0', '0.7.1', '0.7.0', '0.6.0', '0.5.3', '0.5.2', '0.5.1', '0.4.3', '0.4.1',
+    '0.8.2', '0.8.1', '0.8.0', '0.7.1', '0.7.0', '0.6.0', '0.5.3', '0.5.2', '0.5.1', '0.4.3', '0.4.1',
     '0.3.0', '0.2.5', '0.2.4', '0.2.3', '0.2.2', '0.2.1', '0.2.0', '0.1.1', '0.1.0',
   ]
   assert.deepEqual(versions.slice(-published.length).map(entry => entry.version), published)
@@ -734,6 +734,11 @@ test('accordions start promptly and still respect reduced motion', async () => {
     assert.ok(css.includes(property + ' var(--t-fast) var(--ease-out)'), property)
   }
   assert.match(css, /prefers-reduced-motion: reduce[^}]*\.faq-answer, \.guide::details-content \{ transition-property: none;/)
+})
+
+test('changing pages does not fade with reduced motion', async () => {
+  const css = await read('site.css')
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*@view-transition \{ navigation: none; \}/)
 })
 
 test('support shows links by default and answers only for matching searches', async () => {

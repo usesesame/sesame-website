@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { arrive } from './lib/arrive'
   import { orbit, orbitAngle } from './lib/import-orbit'
   import { importGroups } from './lib/import-sources'
 
@@ -80,7 +81,7 @@
 
 <div class="import-guide" id="import-sources" use:watchLogos>
   {#if exploring}
-    <div class="orbit" use:orbit role="toolbar" aria-label="Supported imports">
+    <div class="orbit" use:orbit use:arrive role="toolbar" aria-label="Supported imports">
       {#each tracks as track, ring (ring)}
         <div class="track" class:inner={ring === 0}>
           {#each track as source, index (source.name)}
@@ -88,6 +89,7 @@
               tabindex={tabStop === source ? 0 : -1}
               aria-pressed={picked === source} aria-label={`${source.name}, ${source.format}`}
               style:--angle={orbitAngle(index, track.length) + 'deg'}
+              style:--order={index}
               onpointerenter={event => { if (event.pointerType === 'mouse' && !event.buttons) preview = source }}
               onpointerleave={() => { preview = undefined }}
               onfocus={event => {
@@ -134,6 +136,7 @@
 </div>
 
 <style>
+  @property --reach { syntax: '<number>'; inherits: true; initial-value: 1; }
   .import-intro { padding-top: clamp(44px, 7vw, 128px); }
   .lede { text-wrap: pretty; }
   .layout-switch { min-height: 44px; margin-top: var(--space-3); padding: 0; border: 0; background: none; font-family: var(--font-ui); cursor: pointer; }
@@ -170,7 +173,7 @@
   }
   .inner { --radius: 25.5cqw; }
   .source {
-    --turn: calc(var(--angle, 0deg) + var(--spin, 0deg));
+    --turn: calc(var(--angle, 0deg) + var(--spin, 0deg) - (var(--reach) - 1) * 150deg);
     position: absolute;
     top: 46%;
     left: 50%;
@@ -183,16 +186,16 @@
     border-radius: 50%;
     background: var(--site-backdrop);
     color: var(--site-ink);
-    transform: translate(-50%, -50%) var(--plane) rotateZ(var(--turn)) translateX(var(--radius)) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * (var(--tilt) + var(--pitch, 0deg)))) rotateZ(calc(-1 * (var(--bank) + var(--lean, 0deg))));
+    transform: translate(-50%, -50%) var(--plane) rotateZ(var(--turn)) translateX(calc(var(--radius) * var(--reach))) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * (var(--tilt) + var(--pitch, 0deg)))) rotateZ(calc(-1 * (var(--bank) + var(--lean, 0deg))));
     cursor: pointer;
     pointer-events: auto;
   }
-  .inner .source { --turn: calc(var(--angle, 0deg) - var(--spin, 0deg)); }
+  .inner .source { --turn: calc(var(--angle, 0deg) - var(--spin, 0deg) + (var(--reach) - 1) * 150deg); }
   .orbit:global(.dragging), .orbit:global(.dragging) .source { cursor: grabbing; }
   .source :is(img, svg) { width: clamp(27px, 6.8cqw, 54px); height: auto; aspect-ratio: 1; pointer-events: none; }
-  .initial { font: var(--weight-bold) var(--type-3) var(--font-ui); }
+  .initial { font: var(--weight-bold) var(--type-ui) var(--font-ui); }
   .source.active { outline: 1px solid var(--accent-link); }
-  .source:focus-visible { outline: var(--focus-outline); }
+  .source:focus-visible { outline: 2px solid var(--focus-ring); }
   .hub { position: absolute; top: 46%; left: 50%; width: 30%; transform: translate(-50%, -50%); pointer-events: none; text-align: center; }
   .emblem { display: block; width: 21cqw; height: auto; margin: auto; }
   .emblem.inspecting { opacity: 0; }
@@ -201,10 +204,11 @@
   .format span { font: clamp(12px, 2.3cqw, 18px) / 1.3 var(--font-code); color: var(--accent-link); }
   .orbit + .logo-note { margin: var(--space-4) auto 0; text-align: center; text-wrap: balance; }
   section + section { margin-top: var(--space-6); }
-  h3 { margin: 0 0 var(--space-2); font-size: var(--type-5); }
-  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); margin: 0; }
-  dl div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--border); }
-  dt { display: flex; align-items: center; gap: var(--space-3); color: var(--site-ink); font-size: var(--type-3); font-weight: var(--weight-medium); }
+  h3 { margin: 0 0 var(--space-2); font-size: var(--type-title); }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); margin: 0; border-radius: var(--card-radius); padding: var(--space-1) var(--row-inset); background: var(--surface); box-shadow: var(--shadow-card); }
+  dl div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--border-soft); }
+  dl div:nth-child(-n + 2) { border-top-color: transparent; }
+  dt { display: flex; align-items: center; gap: var(--space-3); color: var(--site-ink); font-size: var(--type-ui); font-weight: var(--weight-medium); }
   img, svg { flex: none; object-fit: contain; }
   dt :is(img, svg) { width: 22px; height: 22px; }
   img:not(.emblem) { border-radius: 23%; }
@@ -217,6 +221,16 @@
     .source :is(img, svg), .emblem { transition: transform .32s var(--ease-out), opacity var(--t-fast) ease; }
     .source.active :is(img, svg) { transform: scale(1.13); }
     .emblem.inspecting { transform: scale(.85); }
+    .orbit:global(.waiting) .source { opacity: 0; }
+    .orbit:global(.waiting) .track::before { opacity: 0; }
+    .orbit:global(.arrived) .source { animation: gather 1.3s calc(var(--order, 0) * 40ms) cubic-bezier(.3, .55, .15, 1) backwards; }
+    .orbit:global(.arrived) .inner .source { animation-delay: calc(120ms + var(--order, 0) * 40ms); }
+    .orbit:global(.arrived) .track::before { animation: ring-appear var(--t-arrival) .5s ease backwards; }
+    @keyframes gather {
+      from { --reach: 1.7; opacity: 0; }
+      22% { opacity: 1; }
+    }
+    @keyframes ring-appear { from { opacity: 0; } }
     .format { animation: format-enter var(--t-fast) ease-out both; }
     @keyframes format-enter { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   }
@@ -230,6 +244,7 @@
     .track { --radius: 41cqw; }
     .inner { --radius: 25cqw; }
     dl { grid-template-columns: minmax(0, 1fr); }
+    dl div:nth-child(2) { border-top-color: var(--border-soft); }
   }
   @container (max-width: 390px) {
     .source { width: 44px; }

@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import FaqItem from '../FaqItem.svelte'
   import FeatureIcon from '../FeatureIcon.svelte'
+  import { arrive } from '../lib/arrive'
   import type { ProductPlan } from '../lib/product'
   import { planFeatures, pricingFaqEntries, productFacts } from '../lib/product-facts'
   import { loadPlans, loadStatus, productState } from '../lib/product-state.svelte'
@@ -71,7 +72,7 @@
         {/if}
       </div>
       {#snippet features()}
-        <ul class="price-includes">
+        <ul class="price-includes" use:arrive={.15}>
           {#each planFeatures.get(plan.id) ?? [] as feature (feature.label)}
             <li><FeatureIcon name={feature.icon} />{feature.label}</li>
           {:else}
@@ -103,3 +104,28 @@
     {/each}
   </div>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes icon-draw {
+      from { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
+      to { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+    }
+    .price-includes { --begin: .5s; --step: 50ms; --stroke: .36s; --detail: 80ms; }
+    .price-includes li:nth-child(2) { --line: 1; }
+    .price-includes li:nth-child(3) { --line: 2; }
+    .price-includes li:nth-child(4) { --line: 3; }
+    .price-includes li:nth-child(5) { --line: 4; }
+    .price-includes li:nth-child(6) { --line: 5; }
+    .price-includes li:nth-child(n + 7) { --line: 6; }
+    .price-plate > .price-includes:not(:global(.waiting)) :global(svg > *), .plan-features[open] :global(svg > *) { animation: icon-draw var(--stroke) var(--ease-out) calc(var(--begin) + var(--line, 0) * var(--step)) backwards; }
+    .price-plate > .price-includes :global(svg > :nth-child(n + 2)), .plan-features[open] :global(svg > :nth-child(n + 2)) { animation-delay: calc(var(--begin) + var(--line, 0) * var(--step) + var(--detail)); }
+    .price-plate > .price-includes:global(.waiting) :global(svg) { opacity: 0; }
+    .price-plate > .price-includes:global(.arrived) { --begin: 0s; --step: 70ms; }
+    .plan-features .faq-bar { transition: transform var(--t-mid) var(--glide), background-color var(--t-fast) ease; }
+    .plan-features[open] .faq-bar { transition-duration: var(--t-slide), var(--t-fast); }
+    .plan-features::details-content { transition: block-size var(--t-mid) var(--glide), content-visibility var(--t-mid) allow-discrete; }
+    .plan-features[open]::details-content { transition-duration: var(--t-slide); }
+    .plan-features .price-includes { --begin: 0s; --step: 20ms; --stroke: .18s; --detail: 40ms; }
+  }
+</style>

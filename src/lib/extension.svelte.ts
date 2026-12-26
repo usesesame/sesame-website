@@ -2,7 +2,7 @@ import { chromeExtensionState, type ChromeExtensionState } from './extension-par
 import { productState } from './product-state.svelte'
 import { extensionVersion } from './source-links'
 
-export const chromeExtensionNeeds = `Use extension ${extensionVersion} with desktop 0.8.1 to fill after unlocking.`
+export const chromeExtensionNeeds = `Use extension ${extensionVersion} with desktop 0.8.1 or later to fill after unlocking.`
 
 export function extensionState(): ChromeExtensionState {
   return chromeExtensionState(productState.extensions)

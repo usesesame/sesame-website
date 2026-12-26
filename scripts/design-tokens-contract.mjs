@@ -1,20 +1,36 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const tokens = readFileSync(join(root, 'design', 'tokens.css'), 'utf8')
 
-const DESKTOP_TOKENS_COMMIT = 'e8309076790ad6b7bd54a6699faa5401ee840adf'
-const DESKTOP_TOKENS_SHA256 = 'f9f0937aa9dd860e02ed94e97ebee37e9928563e35e9925318f93a4101e78a3d'
+const DESKTOP_TOKENS_SHA256 = 'ce22fdf2e3845482c3dc672a29af66dabc4a1a363616ba22e62ae522a0e1f752'
 const tokensDigest = createHash('sha256').update(tokens, 'utf8').digest('hex')
 assert.equal(
   tokensDigest,
   DESKTOP_TOKENS_SHA256,
-  `design/tokens.css no longer matches the desktop copy at ${DESKTOP_TOKENS_COMMIT}: expected sha256 ${DESKTOP_TOKENS_SHA256}, found ${tokensDigest}`,
+  `design/tokens.css changed. It is a copy of the native desktop tokens with sha256 ${DESKTOP_TOKENS_SHA256}, and this file has ${tokensDigest}`,
 )
+
+const darkPath = join(root, 'src', 'dark-tokens.css')
+const darkRules = tokens.match(/:root\[data-theme="dark"\] \{\n([\s\S]*?)\n\}/)
+assert.ok(darkRules, 'design/tokens.css has no dark palette')
+const darkTokens = [
+  '/* GENERATED FILE. Do not edit. Written from design/tokens.css by npm run design:tokens:sync. */',
+  '',
+  '@media (prefers-color-scheme: dark) {',
+  '  :root:not([data-theme="light"]) {',
+  ...darkRules[1].split('\n').map((line) => (line ? `  ${line}` : line)),
+  '  }',
+  '}',
+  '',
+].join('\n')
+if (process.argv.includes('--write')) writeFileSync(darkPath, darkTokens)
+assert.equal(readFileSync(darkPath, 'utf8'), darkTokens, 'src/dark-tokens.css is out of date. Run npm run design:tokens:sync.')
+
 const files = readdirSync(join(root, 'src'), { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && /\.(?:css|svelte|ts)$/.test(entry.name))
   .map((entry) => ({ path: join(entry.parentPath, entry.name), text: readFileSync(join(entry.parentPath, entry.name), 'utf8') }))
@@ -31,6 +47,7 @@ const missing = [...required].filter((name) => !defined.has(name)).sort()
 
 assert.deepEqual(missing, [], `undefined website design tokens: ${missing.join(', ')}`)
 assert.match(main, /import ['"]\.\.\/design\/tokens\.css['"]/)
+assert.match(main, /tokens\.css['"]\nimport ['"]\.\/dark-tokens\.css['"]\nimport ['"]\.\/site\.css['"]/)
 assert.doesNotMatch(main, /\.\.\/\.\.\/design/)
 
 const site = readFileSync(join(root, 'src', 'Site.svelte'), 'utf8')
@@ -39,11 +56,11 @@ assert.doesNotMatch(site, />\s*sesame\s*</, 'Site.svelte renders the wordmark lo
 for (const retired of ['--border-input-focus', '--focus-glow', '--field-border-focus']) {
   assert.ok(
     !tokens.includes(`${retired}:`),
-    `${retired} is declared again. Focus is --field-ring alone; hover is --field-border-hover.`,
+    `${retired} is declared again. Focus is --well-focus alone; hover is --field-bg-hover.`,
   )
 }
-assert.match(tokens, /--field-ring:/)
-assert.match(tokens, /--field-border-hover:/)
+assert.match(tokens, /--well-focus:/)
+assert.match(tokens, /--field-bg-hover:/)
 
 const whiteOnTheme = []
 for (const file of files) {
@@ -76,7 +93,7 @@ const selected = []
 for (const line of lines) {
   if (!/\.(active|selected)\b[^{]*\{/.test(line)) continue
   if (!/background|box-shadow/.test(line)) continue
-  if (line.includes('--control-active-bg')) continue
+  if (line.includes('--chosen')) continue
   if (/:hover|:focus|:active\b/.test(line)) continue
   if (/^\s*\.(sidebar|lock-button)/.test(line)) continue
   if (/::after|::before/.test(line)) continue
@@ -84,11 +101,11 @@ for (const line of lines) {
   if (/switch|toggle-check|favourite|active-filter/.test(line)) continue
   selected.push(line.trim().slice(0, 96))
 }
-assert.deepEqual(selected, [], `these active states do not use --control-active-bg:\n  ${selected.join('\n  ')}`)
+assert.deepEqual(selected, [], `these active states do not use --chosen:\n  ${selected.join('\n  ')}`)
 
 const unsilenced = []
 for (const [index, line] of lines.entries()) {
-  if (!/box-shadow:[^;]*var\(--field-ring(-danger)?\)/.test(line)) continue
+  if (!/box-shadow:[^;]*var\(--well-focus\)/.test(line)) continue
   const wrapper = line.match(/^(\S+?)(:focus-within|:has\(input:focus)/)
   if (!wrapper) continue
   const base = wrapper[1]
