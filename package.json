@@ -14,6 +14,7 @@
         "lint": "eslint .",
         "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
         "design:tokens:check": "node scripts/design-tokens-contract.mjs",
+        "design:tokens:sync": "node scripts/design-tokens-contract.mjs --write",
         "seo:check": "node scripts/check-seo.mjs",
         "activity:refresh": "node scripts/fetch-project-activity.mjs",
         "excerpts:refresh": "node scripts/refresh-source-excerpts.mjs",

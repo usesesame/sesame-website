@@ -21,7 +21,7 @@
         </g>
         <path d="M16 35h23M16 44h17M16 53h21M16 62h11M16 95h15" stroke-width="3" stroke="var(--fine)" />
         <rect x="62" y="36" width="23" height="23" rx="6" fill="var(--gold)" stroke="none" />
-        <path d="M72 48a4 4 0 1 1 3 0l2 7h-7Z" fill="var(--gold-mark-text)" stroke="none" />
+        <path d="M72 48a4 4 0 1 1 3 0l2 7h-7Z" fill="var(--gold-ink)" stroke="none" />
         <path d="M94 42h32M94 52h43" stroke-width="4" />
         <rect x="62" y="70" width="82" height="20" rx="5" stroke="var(--fine)" />
         <path d="M71 80h47" stroke-width="4" stroke-dasharray=".1 7" />
@@ -41,19 +41,19 @@
     <circle cx="368" cy="108" r="4" fill="var(--site-backdrop)" />
     <g class="save">
       <path d="m378 77 46-26q4-3 10-1l90 29q5 2 5 8v96q0 5-6 8l-44 25Z" fill="var(--gold)" />
-      <path d="m479 111 49-28v102l-49 28Z" fill="var(--gold-mark-text)" opacity=".18" stroke="none" />
+      <path d="m479 111 49-28v102l-49 28Z" fill="var(--gold-ink)" opacity=".18" stroke="none" />
       <path d="m475 110 50-28" />
       <g transform="matrix(1 .32 0 1 375 76)">
         <rect width="107" height="108" rx="9" fill="var(--gold)" />
-        <rect x="9" y="9" width="89" height="90" rx="6" fill="var(--gold-soft-bg)" />
+        <rect x="9" y="9" width="89" height="90" rx="6" fill="var(--glint)" />
         <rect x="12" y="12" width="86" height="87" rx="5" fill="var(--gold)" />
         <path d="M89 31v48" stroke-width="4" />
-        <path d="M89 31v48" stroke="var(--gold-soft-bg)" stroke-width="1" />
+        <path d="M89 31v48" stroke="var(--glint)" stroke-width="1" />
         <rect x="5" y="20" width="11" height="19" rx="3" fill="var(--shell)" />
         <rect x="5" y="69" width="11" height="19" rx="3" fill="var(--shell)" />
-        <circle cx="52" cy="54" r="26" fill="var(--gold-soft-bg)" />
+        <circle cx="52" cy="54" r="26" fill="var(--glint)" />
         <circle cx="50" cy="55" r="25" fill="var(--gold)" />
-        <path d="M47 54a9 9 0 1 1 6 0l4 16H43Z" fill="var(--gold-mark-text)" stroke="none" />
+        <path d="M47 54a9 9 0 1 1 6 0l4 16H43Z" fill="var(--gold-ink)" stroke="none" />
       </g>
     </g>
     <g class="fill">
@@ -66,7 +66,7 @@
         <rect x="23" y="61" width="100" height="16" rx="4" fill="var(--site-backdrop)" />
         <path d="M32 45h53M32 69h47" stroke-width="3" stroke-dasharray=".1 6" />
         <rect x="46" y="86" width="54" height="18" rx="6" fill="var(--gold)" />
-        <path d="m66 94 5 5 9-9" stroke="var(--gold-mark-text)" stroke-width="2.6" />
+        <path d="m66 94 5 5 9-9" stroke="var(--gold-ink)" stroke-width="2.6" />
       </g>
     </g>
     <g class="sync">
@@ -95,40 +95,46 @@
     --shell: color-mix(in srgb, var(--accent-link) 10%, var(--site-backdrop));
     --shade: color-mix(in srgb, var(--accent-link) 32%, var(--site-backdrop));
     --fine: color-mix(in srgb, var(--accent-link) 65%, var(--site-backdrop));
+    --glint: color-mix(in srgb, var(--gold) 45%, #fff);
     display: grid;
     margin: 0;
     min-width: 0;
     gap: var(--space-4);
   }
   svg { grid-row: 1; width: 100%; color: var(--accent-link); }
-  g.save { stroke: var(--gold-mark-text); }
+  g.save { stroke: var(--gold-ink); }
   .choices {
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border-bottom: 1px solid var(--border);
+    isolation: isolate;
+    padding: 4px;
+    border-radius: 1rem;
+    background: var(--field-bg);
   }
-  .choices::after {
+  .choices::before {
     content: "";
     position: absolute;
-    bottom: -1px;
-    width: calc(100% / 3);
-    height: 2px;
-    background: var(--gold);
+    inset: 4px auto 4px 4px;
+    z-index: -1;
+    width: calc((100% - 8px) / 3);
+    border-radius: .75rem;
+    background: var(--key);
+    box-shadow: var(--chip);
   }
   label {
     position: relative;
     text-align: center;
-    font: var(--weight-medium) var(--type-3)/1.4 var(--font-ui);
-    color: var(--text-muted);
-    padding-block: var(--space-4);
+    font: var(--weight-medium) var(--type-ui)/1.4 var(--font-ui);
+    color: var(--text-2);
+    padding-block: .6875rem;
     cursor: pointer;
   }
   input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
-  label:has(:focus-visible) { outline: var(--focus-outline); outline-offset: -3px; }
-  label:has(:checked), label:hover { color: var(--site-ink); }
-  .choices:has([value="fill"]:checked)::after { transform: translateX(100%); }
-  .choices:has([value="sync"]:checked)::after { transform: translateX(200%); }
+  label:has(:focus-visible) { border-radius: .75rem; outline: 2px solid var(--focus-ring); outline-offset: -3px; }
+  label:has(:checked), label:hover { color: var(--text); }
+  .choices:has([value="fill"]:checked)::before { transform: translateX(100%); }
+  .choices:has([value="sync"]:checked)::before { transform: translateX(200%); }
   figcaption { display: grid; text-align: center; }
   p {
     grid-area: 1/1;
@@ -142,18 +148,18 @@
   .fill, .sync, figure:has([value="fill"]:checked, [value="sync"]:checked) .save { visibility: hidden; }
   figure:has([value="fill"]:checked) .fill, figure:has([value="sync"]:checked) .sync { visibility: visible; }
   @media (prefers-reduced-motion: no-preference) {
-    .choices::after { transition: transform .36s var(--ease-out); }
-    label { transition: color .22s ease; }
+    .choices::before { transition: transform var(--t-slide) var(--glide); }
+    label { transition: color var(--t-fast) ease; }
     @keyframes arrive { from { opacity: 0; translate: 0 5px; } }
     figure:has([value="save"]:checked) .save, figure:has([value="fill"]:checked) .fill, figure:has([value="sync"]:checked) .sync {
       animation: arrive .33s var(--ease-out);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .choices::after, label, .save, .fill, .sync { transition-property: none; }
+    .choices::before, label, .save, .fill, .sync { transition-property: none; }
   }
   @media (max-width: 560px) {
     label { font-size: clamp(.8125rem, 3.5vw, .9375rem); }
-    p { font-size: var(--type-3); }
+    p { font-size: var(--type-ui); }
   }
 </style>

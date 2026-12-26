@@ -100,7 +100,7 @@
   .enlarged { display: block; padding: 0; border: none; border-radius: var(--radius-lg); background: transparent; cursor: zoom-out; }
   .enlarged img { display: block; width: auto; height: auto; max-width: calc(100vw - 32px); max-height: calc(100dvh - 144px); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); transform-origin: top left; }
   @media (prefers-reduced-motion: no-preference) {
-    dialog::backdrop, .button { transition: opacity .22s ease; }
+    dialog::backdrop, .button { transition: opacity var(--t-mid) ease; }
     dialog.closing::backdrop, dialog.closing .button { opacity: 0; }
     @starting-style {
       dialog[open]::backdrop, dialog[open] .button { opacity: 0; }

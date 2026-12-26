@@ -125,7 +125,7 @@
     <div class="tour-controls" bind:this={controls} role="group" aria-label="Desktop views" style:--step={position || null}>
       {#each views as view, index (view.shot)}
         <button type="button" aria-current={index === active ? 'step' : undefined} aria-controls={'view-' + view.shot} onclick={() => visit(index)}>
-          <span aria-hidden="true">0{index + 1}</span>{view.label}
+          {view.label}
         </button>
       {/each}
     </div>
@@ -154,38 +154,36 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     position: absolute;
-    width: 100%;
+    inset-inline: 0;
+    isolation: isolate;
+    width: min(100%, 38rem);
+    margin-inline: auto;
+    padding: 4px;
+    border-radius: 1rem;
+    background: var(--field-bg);
     visibility: hidden;
-    overflow: hidden;
   }
   .tour-controls button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
+    min-height: var(--control-lg);
     background: transparent;
     border: 0;
-    color: var(--text-muted);
+    border-radius: .75rem;
+    color: var(--text-2);
     font: var(--weight-medium) var(--type-4) / 1.4 var(--font-ui);
-    padding: var(--space-4) 0;
+    padding: 0;
     cursor: pointer;
-    outline-offset: -4px;
+    outline-offset: -3px;
   }
-  .tour-controls span { font: var(--type-2) var(--font-code); }
-  .tour-controls button:hover, .tour-controls button[aria-current] { color: var(--site-ink); }
-  .tour-controls button[aria-current] span { color: var(--gold-text); }
-  .tour-controls::before, .tour-controls::after {
+  .tour-controls button:hover, .tour-controls button[aria-current] { color: var(--text); }
+  .tour-controls::before {
     content: "";
     position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: 1px;
-    background: var(--border);
-  }
-  .tour-controls::after {
-    width: 25%;
-    height: 2px;
-    background: var(--gold);
+    inset: 4px auto 4px 4px;
+    z-index: -1;
+    width: calc((100% - 8px) / 4);
+    border-radius: .75rem;
+    background: var(--key);
+    box-shadow: var(--chip);
     transform: translateX(calc(var(--step, 0) * 100%));
   }
   .tour-views { display: grid; align-items: center; gap: var(--space-7); }
@@ -212,26 +210,20 @@
   .pinned .tour-view:not(.current) { opacity: 0; pointer-events: none; }
   .pinned .current { z-index: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    .tour-controls button, .tour-controls span { transition: color .36s ease; }
-    .tour-controls::after { transition: transform .46s cubic-bezier(.2, .65, .25, 1); }
-    .transitioning .tour-view {
-      transition: opacity .46s ease-in-out, transform .64s cubic-bezier(.33, 0, .17, 1);
-    }
-    .pinned .tour-view:not(.current) { transform: translateY(36px); }
-    .pinned .tour-view.past:not(.current) { transform: translateY(-36px); }
-    .pinned .tour-view.current { transition-delay: .035s, 0s; }
-    .transitioning .tour-copy { transition: opacity .28s ease-in-out; }
-    .pinned .tour-view:not(.current) .tour-copy { opacity: 0; }
-    .pinned .current .tour-copy { transition-delay: .11s; }
+    .tour-controls button { transition: color var(--t-fast) ease; }
+    .tour-controls::before { transition: transform var(--t-slide) var(--glide); }
+    .transitioning .tour-view { transition: opacity .16s ease, transform .5s var(--glide); }
+    .transitioning .tour-view.current { transition: opacity .32s ease .1s, transform .56s var(--glide) .06s; }
+    .pinned .tour-view:not(.current) { transform: translateY(28px); }
+    .pinned .tour-view.past:not(.current) { transform: translateY(-28px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tour-controls::after, .tour-controls button, .tour-controls span, .tour-copy { transition: none; }
+    .tour-controls::before, .tour-controls button { transition: none; }
   }
   @media (max-width: 760px) {
     .tour { width: calc(100% - 32px); }
     .tour-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--space-5); padding-top: var(--space-6); }
     .tour-controls button { font-size: clamp(.8125rem, 3.8vw, 1rem); }
-    .tour-controls span { display: none; }
     .tour-copy { text-align: center; }
     .tour-copy h2 { margin-inline: auto; font-size: clamp(1.75rem, 7vw, 2.5rem); }
     .tour-copy p { margin: var(--space-3) auto 0; max-width: 43ch; font-size: var(--type-reading); text-wrap: balance; }

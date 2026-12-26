@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Component } from 'svelte'
   import BrandIcon from './BrandIcon.svelte'
-  import { followNavigation, watchScroll } from './lib/motion'
+  import { followNavigation } from './lib/motion'
   import { routeForPath, type RouteKey } from './lib/routes'
   import { productFacts } from './lib/product-facts'
   import { productState } from './lib/product-state.svelte'
@@ -68,16 +68,13 @@
     menu.open = false
     menuSummary.focus()
   }
-
-  let headerScrolled: boolean | null = $state(null)
-  $effect(() => watchScroll((scrolled) => { headerScrolled = scrolled }))
 </script>
 
 <svelte:head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f1ec" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101813" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#143326" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070f0b" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -116,7 +113,7 @@
   </a>
 {/snippet}
 
-<header class="site-header" data-scrolled={headerScrolled === null ? undefined : headerScrolled}>
+<header class="site-header">
   <div class="site-header-inner">
     <a class="brand" href="/" aria-label="Sesame home"><img class="brand-mark" src="/favicon.svg" alt="" width="512" height="512" /><strong>Sesame</strong></a>
     <nav aria-label="Main navigation" use:followNavigation>
@@ -129,7 +126,7 @@
       {#if signInUrl}<a class="button button-sm button-soft" href={signInUrl} rel="nofollow">Sign in</a>{/if}
       <details class="mobile-menu" bind:this={menu} bind:open={menuOpen}>
         <summary bind:this={menuSummary}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">{#if menuOpen}<path d="M6 6l12 12M18 6 6 18" />{:else}<path d="M4 7h16M4 12h16M4 17h16" />{/if}</svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="menu-icon"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>
           <span>Menu</span>
         </summary>
         <nav class="mobile-menu-panel" aria-label="Menu">
