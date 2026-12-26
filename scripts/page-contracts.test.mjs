@@ -736,6 +736,11 @@ test('accordions start promptly and still respect reduced motion', async () => {
   assert.match(css, /prefers-reduced-motion: reduce[^}]*\.faq-answer, \.guide::details-content \{ transition-property: none;/)
 })
 
+test('changing pages does not fade with reduced motion', async () => {
+  const css = await read('site.css')
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*@view-transition \{ navigation: none; \}/)
+})
+
 test('support shows links by default and answers only for matching searches', async () => {
   const { searchSupport } = await import('../src/lib/support-guides.ts')
   const reference = { label: 'Vault security', href: '/security', text: 'Your vault is on your computer.', keywords: 'independent audit' }

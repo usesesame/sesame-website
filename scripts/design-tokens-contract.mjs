@@ -13,7 +13,7 @@ const tokensDigest = createHash('sha256').update(tokens, 'utf8').digest('hex')
 assert.equal(
   tokensDigest,
   DESKTOP_TOKENS_SHA256,
-  `design/tokens.css no longer matches the desktop copy at ${DESKTOP_TOKENS_COMMIT}: expected sha256 ${DESKTOP_TOKENS_SHA256}, found ${tokensDigest}`,
+  `design/tokens.css no longer matches src-lattice/ui/design/tokens.css in the desktop repository at ${DESKTOP_TOKENS_COMMIT}: expected sha256 ${DESKTOP_TOKENS_SHA256}, found ${tokensDigest}`,
 )
 
 const darkPath = join(root, 'src', 'dark-tokens.css')

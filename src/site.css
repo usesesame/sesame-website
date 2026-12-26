@@ -490,6 +490,7 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
 .excerpt-line { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); padding-right: 18px; color: var(--text); }
 .excerpt-line.marked { background: var(--excerpt-mark); }
 .excerpt-number { padding-right: 16px; color: var(--text-muted); text-align: right; user-select: none; }
+.excerpt-line.marked .excerpt-number { color: var(--text-2); }
 .excerpt-text { white-space: pre; }
 .excerpt-set { display: grid; gap: 12px; }
 
@@ -585,6 +586,7 @@ main:focus, main section[tabindex="-1"]:focus { outline: none; }
 .guide-search label { color: var(--text); font-size: var(--type-ui); font-weight: var(--weight-bold); }
 .guide-search input { width: 100%; min-height: 52px; border: 1px solid transparent; border-radius: var(--radius-lg); padding: 0 18px; color: var(--text); background: var(--field-bg); font: 1rem / 1.2 var(--font-ui); outline: none; }
 .guide-search input:hover:not(:focus) { background: var(--field-bg-hover); }
+.guide-search input:focus { background: var(--field-focus); }
 .guide-search input::placeholder { color: var(--text-muted); }
 .guide-search p { min-height: 1.5em; margin: 0; color: var(--text-muted); font-size: var(--type-2); line-height: 1.5; }
 .chapter.guides { display: grid; gap: clamp(40px, 5vw, 72px); padding-top: clamp(32px, 4.4vw, 60px); }
