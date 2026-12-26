@@ -3,13 +3,12 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fillInlineScriptHashes } from './site-release-lib.mjs'
 import { loadEnv } from 'vite'
+import { operatorFor } from '../src/lib/operator.ts'
 import { routes } from '../src/lib/routes.ts'
 import { releaseFeedPath, releasesUrl } from '../src/lib/source-links.ts'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const outputRoot = resolve(websiteRoot, 'dist')
-const { renderPage } = await import(new URL('../.ssr/entry-server.js', import.meta.url))
-
 // `vite build` (see the website:build script) runs in the default "production"
 // mode and reads its env files from this same root, so this must match or the
 // two would silently disagree about `.env.local`.
@@ -47,6 +46,15 @@ if (!privacyEmail || /[\r\n]/.test(privacyEmail) || !/^[^\s@]+@[^\s@]+$/.test(pr
   throw new Error('VITE_SESAME_PRIVACY_EMAIL must be a valid contact email address.')
 }
 
+const configuredValue = (name) => process.env[name] ?? fileEnv[name]
+operatorFor(siteOrigin, {
+  name: configuredValue('VITE_SESAME_OPERATOR_NAME'),
+  code: configuredValue('VITE_SESAME_OPERATOR_CODE'),
+  address: configuredValue('VITE_SESAME_OPERATOR_ADDRESS'),
+  legalEmail: configuredValue('VITE_SESAME_LEGAL_EMAIL'),
+})
+
+const { renderPage } = await import(new URL('../.ssr/entry-server.js', import.meta.url))
 const template = await readFile(resolve(outputRoot, 'index.html'), 'utf8')
 
 function renderDocument(path) {

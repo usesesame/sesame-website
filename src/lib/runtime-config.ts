@@ -1,3 +1,5 @@
+import { operatorFor } from './operator'
+
 function developmentOrigin(): string | undefined {
   if (!import.meta.env.DEV || typeof window === 'undefined') return undefined
   return window.location.origin
@@ -60,6 +62,13 @@ export const accountOrigin = optionalOrigin('VITE_SESAME_ACCOUNT_URL', import.me
 export const mailOrigin = optionalOrigin('VITE_SESAME_MAIL_URL', import.meta.env.VITE_SESAME_MAIL_URL)
 
 export const privacyEmail = configuredEmail('VITE_SESAME_PRIVACY_EMAIL', import.meta.env.VITE_SESAME_PRIVACY_EMAIL)
+
+export const operator = operatorFor(siteOrigin, {
+  name: import.meta.env.VITE_SESAME_OPERATOR_NAME,
+  code: import.meta.env.VITE_SESAME_OPERATOR_CODE,
+  address: import.meta.env.VITE_SESAME_OPERATOR_ADDRESS,
+  legalEmail: import.meta.env.VITE_SESAME_LEGAL_EMAIL,
+})
 
 // Null when no portal is configured; an unguarded relative path would 404 on a static site.
 export function accountUrl(path: string): string | null {

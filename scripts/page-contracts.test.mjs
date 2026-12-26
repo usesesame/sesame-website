@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { spawnSync } from 'node:child_process'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { createServer } from 'vite'
 
+import { operatorFor, operatorPlaceholders } from '../src/lib/operator.ts'
 import { supportGroups } from '../src/lib/support-guides.ts'
 
 const guides = supportGroups.flatMap(group => group.guides)
@@ -81,7 +83,7 @@ test('the privacy page has a Delete your data section right after Your rights, f
   const section = privacy.slice(remove, contact)
   assert.match(section, /<h2>Delete your data<\/h2>/)
   assert.match(section, /choose Remove device/)
-  assert.match(section, /choose Delete account on the Overview page, enter your password and type DELETE/)
+  assert.match(section, /choose Delete account on the Overview page, type DELETE and confirm with your password, or with your passkey if you have no password/)
   assert.match(section, /the synced vault with every linked device/)
   assert.match(section, /<a href=\{`mailto:\$\{privacyEmail\}`\}>\{privacyEmail\}<\/a>/)
   assert.match(privacy, /<a href="#rights">Your rights<\/a>\n\s*<a href="#delete">Delete your data<\/a>/)
@@ -217,7 +219,7 @@ test('the pricing page offers a download only while downloads are open and says 
 
 test('the privacy page covers the Android app in its scope, its contents and its own section', async () => {
   const privacy = await read('pages', 'PrivacyPage.svelte')
-  assert.match(privacy, /Applies to \{siteHost\}, the Sesame website account, the Sesame browser extension, and the Sesame Android app/)
+  assert.match(privacy, /Applies to \{siteHost\}, the Sesame website account, Sesame Mail, the Sesame browser extension, and the Sesame Android app/)
   assert.match(privacy, /<a href="#extension">Browser extension<\/a>\n\s*<a href="#android">Android app<\/a>/)
   const extension = privacy.indexOf('<div id="extension">')
   const android = privacy.indexOf('<div id="android">')
@@ -819,4 +821,122 @@ test('links to desktop packages respond to keyboard focus and hover without shif
   assert.doesNotMatch(css, /platform-list[^{}]+strong [^{]*\{[^}]*translate:/)
   assert.match(await read('pages','HomePage.svelte'), /href="\/releases#windows"[\s\S]*href="\/releases#linux"/)
   assert.match(await read('pages','ReleasesPage.svelte'), /id=\{group.platform\}/)
+})
+
+const operatorVariables = ['VITE_SESAME_OPERATOR_NAME', 'VITE_SESAME_OPERATOR_CODE', 'VITE_SESAME_OPERATOR_ADDRESS', 'VITE_SESAME_LEGAL_EMAIL']
+const fictionalOperator = { name: 'MB Fictional', code: '000000000', address: 'Fictional street 1, Vilnius', legalEmail: 'legal@sesame-fixture.net' }
+
+test('a public site cannot be built while any operator detail is empty or a placeholder', () => {
+  const publicOrigin = 'https://sesame-fixture.net'
+  assert.deepEqual(operatorFor(publicOrigin, fictionalOperator), fictionalOperator)
+  assert.throws(() => operatorFor(publicOrigin, {}), new RegExp(operatorVariables.join(', ')))
+  for (const [index, key] of Object.keys(fictionalOperator).entries()) {
+    for (const value of [undefined, '', '   ', operatorPlaceholders[key], 'Line one\nline two']) {
+      assert.throws(() => operatorFor(publicOrigin, { ...fictionalOperator, [key]: value }), new RegExp(`Set ${operatorVariables[index]}\\.`), `${key} = ${value}`)
+    }
+  }
+  for (const legalEmail of ['legal@localhost', 'legal@invalid', 'legal@example', 'legal@office.TEST', 'legal@sesame-fixture', 'mailto:legal@sesame-fixture.net', 'legal@-sesame.net', 'legal@sesame..net', 'legal@sesame-fixture.net?cc=other']) {
+    assert.throws(() => operatorFor(publicOrigin, { ...fictionalOperator, legalEmail }), /Set VITE_SESAME_LEGAL_EMAIL\./, legalEmail)
+  }
+  for (const origin of ['http://localhost:4173', 'http://127.0.0.1:4173', 'https://localhost:4173', 'https://127.0.0.1:4173', 'https://127.1.2.3', 'https://[::1]:4173', 'https://website.test.invalid']) {
+    assert.deepEqual(operatorFor(origin, {}), operatorPlaceholders)
+  }
+})
+
+async function builtPages() {
+  const dist = new URL('../dist/', import.meta.url)
+  const names = await readdir(dist, { recursive: true }).catch(() => [])
+  const pages = names.filter((name) => name.endsWith('.html')).sort()
+  return Promise.all(pages.map(async (name) => [name, (await stat(new URL(name, dist))).mtimeMs]))
+}
+
+test('the build script stops for a public address before it writes a page without an operator', async () => {
+  const before = await builtPages()
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('./build-static-routes.mjs', import.meta.url))], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      VITE_SESAME_SITE_ORIGIN: 'https://sesame-fixture.net',
+      VITE_SESAME_PRIVACY_EMAIL: 'privacy@sesame-fixture.net',
+      ...Object.fromEntries(operatorVariables.map((name) => [name, ''])),
+    },
+  })
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /A public website must name its operator/)
+  assert.deepEqual(await builtPages(), before)
+})
+
+test('the page for authorities says the same in Lithuanian and English and is linked from the footer and both policies', async () => {
+  const page = await read('pages', 'AuthoritiesPage.svelte')
+  const start = page.indexOf('<div id="lietuviskai" lang="lt">')
+  const middle = page.indexOf('<div id="english">')
+  assert.ok(start > 0 && start < middle)
+  const lithuanian = page.slice(start, middle)
+  const english = page.slice(middle)
+  for (const part of [lithuanian, english]) {
+    assert.match(part, /\{operator\.legalEmail\}<\/a>/)
+    assert.match(part, /\{operator\.name\}.*\{operator\.code\}.*\{operator\.address\}/)
+    assert.equal(part.match(/<li>/g)?.length, 6)
+    assert.match(part, /href="\/support"/)
+    assert.match(part, /112/)
+  }
+  assert.match(lithuanian, /lietuvių arba anglų kalba/)
+  assert.match(lithuanian, /nenurodytas teisinis pagrindas/)
+  assert.match(english, /Write in Lithuanian or English/)
+  assert.match(english, /doesn't name its legal basis/)
+  for (const file of [['Site.svelte'], ['pages', 'PrivacyPage.svelte'], ['pages', 'TermsPage.svelte']]) {
+    assert.match(await read(...file), /href="\/authorities"/)
+  }
+})
+
+test('the privacy page explains Mail, every period and every company, and drops the claims that were wrong', async () => {
+  const privacy = await read('pages', 'PrivacyPage.svelte')
+  const part = (id, next) => privacy.slice(privacy.indexOf(`<div id="${id}">`), privacy.indexOf(`<div id="${next}">`))
+  const mail = part('mail', 'extension')
+  assert.match(mail, /Most mail you send isn't encrypted\..*copy Mail saves in your Sent folder/)
+  assert.match(mail, /When every recipient has a key/)
+  assert.match(mail, /When you make a key in Mail, we also store a copy of your private key/)
+  assert.match(mail, /Mail encrypts drafts in your browser while your key is unlocked\. A draft saved without an unlocked, working key is readable/)
+  assert.match(mail, /turning off "Open on other devices" in Mail settings deletes the copy/)
+  assert.match(mail, /Without a working key, new mail to you is turned away/)
+  assert.match(mail, /A list of the keys Mail remembers for people you exchange encrypted mail with, encrypted in your browser/)
+  const data = part('data', 'mail')
+  assert.match(data, /a browser and system label/)
+  assert.match(data, /copies of the security emails, warnings, and notices about paused mail or a suspended account that we sent you or kept in your account/)
+  const retention = part('retention', 'companies')
+  for (const period of [/deleted 90 days after they close/, /stay for 180 days\. So do the copies of security emails, warnings and notices/, /a notice about a suspension or paused mail stays longer while your account is suspended/, /Trash is emptied after 30 days/, /mail server's log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /stays until we release it, even if you delete your account/]) {
+    assert.match(retention, period)
+  }
+  const companies = part('companies', 'transfers')
+  for (const name of ['Hetzner Online GmbH', 'Backblaze, Inc.', 'Cloudflare, Inc.', 'Spamhaus', 'SpamCop', 'Barracuda', 'Mailspike', 'Validity', 'SpamEatingMonkey', 'VirusFree', 'blocklist.de', 'DNSWL', 'SURBL', 'URIBL', 'MSBL']) {
+    assert.ok(companies.includes(name), name)
+  }
+  assert.match(companies, /IP addresses of the servers and computers the message passed through/)
+  assert.match(companies, /shortened link, our server opens the link/)
+  assert.match(part('authorities', 'rights'), /only when the law requires it\. A request must name its legal basis, and we refuse it if it doesn't/)
+  assert.match(part('authorities', 'rights'), /When an authority asks, we give what your messages say only under a court ruling or a European order/)
+  assert.match(part('authorities', 'rights'), /suspect a crime that threatens someone's life or safety, the law makes us tell the police or another authority without waiting for a request/)
+  assert.match(part('authorities', 'rights'), /we tell you once it's allowed/)
+  assert.match(part('delete', 'contact'), /doesn't delete messages stored in Sesame Mail yet/)
+  for (const wrong of [/no others/, /no automatic expiry/, /until you ask us to delete it/, /forwards mail/, /6 months|six months/, /bounces/, /Drafts are readable on the server too/, /If you turn on key backup/, /expired or can't be used, the message is stored readable/]) {
+    assert.doesNotMatch(privacy, wrong)
+  }
+})
+
+test('the terms say what restricts an account, who reviews it and how long an answer takes', async () => {
+  const terms = await read('pages', 'TermsPage.svelte')
+  const restrictions = terms.slice(terms.indexOf('<div id="restrictions">'), terms.indexOf('<div id="complaints">'))
+  assert.equal(restrictions.match(/<li>/g)?.length, 6)
+  assert.match(restrictions, /A person decides on each of these restrictions/)
+  assert.match(restrictions, /Nobody reviews that pause before it starts/)
+  assert.match(restrictions, /We tell you when it starts, with the reason and how to disagree/)
+  assert.match(restrictions, /While your account is suspended, it isn't delivered\. If the suspension ends within 48 hours, that mail may still arrive later/)
+  assert.match(restrictions, /We still tell you about the restriction in the same way, with the time it ends\. That is at most 48 hours later/)
+  assert.match(restrictions, /Each extension is at most 30 days\. We can extend it more than once, and there is no fixed total limit/)
+  assert.match(restrictions, /You get an email if your account has an address we can use, and we keep the notice in your account/)
+  assert.match(restrictions, /If your account is suspended, you see the notice when you sign in/)
+  assert.doesNotMatch(restrictions, /unless the law doesn't allow it/)
+  assert.match(terms, /\{#if supportFormUrl\}.*\{:else\}<a href=\{`mailto:\$\{privacyEmail\}`\}>/)
+  assert.match(terms, /answers in writing within 14 days/)
+  assert.doesNotMatch(terms, /will be supplied|bounces|complaints or/)
 })

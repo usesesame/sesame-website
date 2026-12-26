@@ -7,6 +7,7 @@
   import { productState } from './lib/product-state.svelte'
   import { accountUrl, mailOrigin, siteHost, siteOrigin } from './lib/runtime-config'
   import { discordUrl, licenceUrl, releaseFeedPath, repositories, sourceOrg } from './lib/source-links'
+  import AuthoritiesPage from './pages/AuthoritiesPage.svelte'
   import CookiesPage from './pages/CookiesPage.svelte'
   import HomePage from './pages/HomePage.svelte'
   import NotFoundPage from './pages/NotFoundPage.svelte'
@@ -34,6 +35,7 @@
     privacy: PrivacyPage,
     terms: TermsPage,
     cookies: CookiesPage,
+    authorities: AuthoritiesPage,
     'not-found': NotFoundPage,
   }
   const Page = $derived(pages[route.key])
@@ -193,6 +195,7 @@
       <a href="/privacy" aria-current={route.key === 'privacy' ? 'page' : undefined}>Privacy</a>
       <a href="/terms" aria-current={route.key === 'terms' ? 'page' : undefined}>Terms</a>
       <a href="/cookies" aria-current={route.key === 'cookies' ? 'page' : undefined}>Cookies</a>
+      <a href="/authorities" aria-current={route.key === 'authorities' ? 'page' : undefined}>Authorities</a>
     </nav>
   </div>
   <div class="footer-bottom">

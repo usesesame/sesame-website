@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { crc32 } from 'node:zlib'
 import { loadEnv } from 'vite'
+import { isPublicOrigin, operatorPlaceholders } from '../src/lib/operator.ts'
 import { routes } from '../src/lib/routes.ts'
 import { releaseFeedPath } from '../src/lib/source-links.ts'
 
@@ -66,8 +67,11 @@ for (const route of routes) {
   if (['/security', '/pricing', '/roadmap', '/releases', '/support'].includes(path) && !html.includes('"@type":"BreadcrumbList"')) {
     errors.push(`${path}: breadcrumb structured data is missing`)
   }
-  if (['/privacy', '/terms', '/cookies'].includes(path) && html.includes('sesame-structured-data')) {
+  if (['/privacy', '/terms', '/cookies', '/authorities'].includes(path) && html.includes('sesame-structured-data')) {
     errors.push(`${path}: unexpected structured data`)
+  }
+  if (isPublicOrigin(siteOrigin) && Object.values(operatorPlaceholders).some((placeholder) => html.includes(placeholder))) {
+    errors.push(`${path}: the operator is still a placeholder`)
   }
   if (!html.includes('class="site-header"') || !html.includes('class="site-footer"')) errors.push(`${path}: full page was not prerendered`)
   if (html.includes('class="static-page"') || /<div id="app">\s*<\/div>/.test(html)) errors.push(`${path}: static shim or empty app shell found`)

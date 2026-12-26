@@ -2,26 +2,29 @@
   import { LEGAL_UPDATED, LEGAL_VERSION } from '../lib/legal'
   import { productFacts } from '../lib/product-facts'
   import { productState } from '../lib/product-state.svelte'
-  import { privacyEmail, siteHost } from '../lib/runtime-config'
+  import { operator, privacyEmail, siteHost } from '../lib/runtime-config'
 
   const facts = $derived(productFacts(productState.status))
 </script>
 
 <section class="page-hero compact-page-hero legal-hero">
   <h1>Privacy policy</h1>
-  <p class="intro">Sesame keeps your vault on your devices. If you turn on Sync, your server also receives an encrypted copy. This policy explains the limited data the website and account service handle, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
-  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, the Sesame browser extension, and the Sesame Android app</p>
+  <p class="intro">Sesame keeps your vault on your devices. If you turn on Sync, your server also receives an encrypted copy. This policy explains what the website, your account and Sesame Mail store, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
+  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, Sesame Mail, the Sesame browser extension, and the Sesame Android app</p>
 </section>
 <section class="section document-section">
   <nav class="document-nav" aria-label="On this page">
     <strong>On this page</strong>
     <a href="#controller">Who we are</a>
     <a href="#data">Data we process</a>
+    <a href="#mail">Sesame Mail</a>
     <a href="#extension">Browser extension</a>
     <a href="#android">Android app</a>
     <a href="#basis">Purposes and legal bases</a>
-    <a href="#retention">Retention and recipients</a>
+    <a href="#retention">How long we keep it</a>
+    <a href="#companies">Who handles it</a>
     <a href="#transfers">International transfers</a>
+    <a href="#authorities">Requests from authorities</a>
     <a href="#rights">Your rights</a>
     <a href="#delete">Delete your data</a>
     <a href="#contact">Contact and changes</a>
@@ -29,7 +32,7 @@
   <article class="document-copy">
     <div id="controller">
       <h2>Who is responsible</h2>
-      <p>Sesame runs the desktop app, the Android app and the website at {siteHost}. For the optional website account, Sesame is the data controller. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>. {facts.privacyControllerSentence}</p>
+      <p>{operator.name}, company code {operator.code}, {operator.address}, runs Sesame and the website at {siteHost}. It's the data controller for your website account and Sesame Mail. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.</p>
     </div>
 
     <div id="data">
@@ -39,13 +42,33 @@
       <p>A desktop linked to a Sesame account asks the account service whether the link still works and whether Sync is open, and for the account email and the Sync plan when it starts and each time you open Settings. The request carries the desktop link token and nothing from the vault. A desktop paired with your own server does not make it.</p>
       <p>If you create a website account, the account service handles this data:</p>
       <ul>
-        <li>Your email address, whether it is verified, a salted password hash, and the Terms and Privacy Policy versions you accepted.</li>
+        <li>Your username or email address, a recovery email if you add one, whether an address is verified, a salted password hash if you set a password, and the Terms and Privacy Policy versions you accepted.</li>
         <li>Your licence records and the identifiers of your connected desktops.</li>
-        <li>Session, CSRF, and passkey tokens, session times, and short-lived rate-limit data derived from network information.</li>
-        <li>A record of account security events, such as sign-ins and changes.</li>
+        <li>Session, CSRF, and passkey tokens, session times, a browser and system label such as "Firefox on Linux", and short-lived rate-limit data derived from network information.</li>
+        <li>A record of account security events, such as sign-ins and changes, and copies of the security emails, warnings, and notices about paused mail or a suspended account that we sent you or kept in your account.</li>
         <li>The text you send through the support form, which takes no attachments and rejects likely secrets before sending.</li>
+        <li>Abuse reports, with the address you reported, what you wrote, and your name and email if you gave them.</li>
       </ul>
       <p>Sesame has no advertising, behavioural analytics, profiling, session replay, or third-party trackers, and it does not sell or rent personal data.</p>
+    </div>
+
+    <div id="mail">
+      <h2>Sesame Mail</h2>
+      <p>If you use Sesame Mail, our servers also store:</p>
+      <ul>
+        <li>Your address, aliases, custom domains and Mail settings.</li>
+        <li>Your public key. When you make a key in Mail, we also store a copy of your private key, locked with your Mail passphrase before it leaves your browser. We never receive the passphrase, and turning off "Open on other devices" in Mail settings deletes the copy.</li>
+        <li>A list of the keys Mail remembers for people you exchange encrypted mail with, encrypted in your browser so we can't read it.</li>
+        <li>Hashes of app passwords, with their names and when they were last used.</li>
+        <li>Counts of the mail you sent over the last 30 days. We use them to stop spam.</li>
+        <li>Your messages and folders.</li>
+      </ul>
+      <h3>Which messages we can read</h3>
+      <p>New mail arrives at our server in readable form unless the sender encrypted it. The server checks it for spam, then encrypts the text and attachments with your public key and stores that copy. We can't decrypt it. Without a working key, new mail to you is turned away and the sender's server tries again later. In rare cases, such as a key that expires during delivery, a message is stored readable.</p>
+      <p>Most mail you send isn't encrypted. The server can read it while sending it, and it can read the copy Mail saves in your Sent folder. When every recipient has a key and yours is unlocked, Mail encrypts the message in your browser, so the server can't read the text or attachments in either copy.</p>
+      <p>Mail encrypts drafts in your browser while your key is unlocked. A draft saved without an unlocked, working key is readable on the server. The server can always see who a draft is addressed to.</p>
+      <p>Encryption doesn't cover everything. For all mail, the server can see who sent it, who receives it and when, and usually the subject.</p>
+      <p>Mail keeps an encrypted cache in your browser. It doesn't load remote images until you say yes.</p>
     </div>
 
     <div id="extension">
@@ -66,25 +89,51 @@
 
     <div id="basis">
       <h2>Why we process it</h2>
-      <p>For users in the EEA and the UK, the account service relies on contract to provide the account, licences, sessions, desktop connections, and recovery. It relies on legitimate interests to prevent abuse, protect the service, and answer support requests.</p>
+      <p>For users in the EEA and the UK, we rely on contract to provide the account, Mail, licences, sessions, desktop connections, and recovery. We rely on legitimate interests to prevent abuse, protect the service, keep backups, and answer support requests. We rely on legal obligation when the law requires us to keep data or give it to an authority.</p>
       <p>You must agree to the Terms to create an account. Acknowledging this policy does not give permission for marketing or tracking. The desktop vault does not need a website account.</p>
     </div>
 
     <div id="retention">
-      <h2>Retention and recipients</h2>
-      <p>Account records stay until you ask for deletion or the beta closes. Website sessions last up to 30 days unless you sign out or revoke them sooner. Account security events are kept for 180 days. The CSRF token lasts up to one hour, and a passkey token lasts up to ten minutes. Support requests have no automatic expiry in this beta, so keep sensitive information out of them and ask for deletion by email when you no longer need them.</p>
-      <p>Two processors run the service, and there are no others:</p>
+      <h2>How long we keep it</h2>
       <ul>
-        <li>Hetzner Online GmbH in Falkenstein, Germany, hosts the server, the account database, and the mail relay that sends account email. All account data is stored there, inside the EU.</li>
-        <li>Cloudflare, Inc. in the United States provides DNS for the domain and forwards mail sent to published contact addresses, such as the privacy address, to an operator mailbox.</li>
+        <li><strong>Account records</strong> stay until you delete the account or the beta closes.</li>
+        <li><strong>Website sessions</strong> last up to 30 days unless you sign out or revoke them sooner. A CSRF token lasts up to one hour, and a passkey token up to ten minutes.</li>
+        <li><strong>Account security events</strong>, such as sign-ins, stay for 180 days. So do the copies of security emails, warnings and notices, and a notice about a suspension or paused mail stays longer while your account is suspended.</li>
+        <li><strong>Support requests</strong> are deleted 90 days after they close. A request waiting for your reply closes after 14 days, and any other closes after 60 days without activity.</li>
+        <li><strong>Abuse reports</strong> follow the same periods. A report we passed to the authorities stays until we release it, even if you delete your account.</li>
+        <li><strong>Mail</strong> stays until you delete it. Trash is emptied after 30 days.</li>
+        <li><strong>Mail addresses</strong> are never given to someone else, so we keep a hash of each claimed name for good.</li>
+        <li><strong>The mail server's log</strong> is deleted after 90 days. It holds the connecting IP address, the sender and recipient addresses and the time, and no subject or text.</li>
+        <li><strong>The account service's log</strong> holds the time, the kind of request and the result, without your name, address or IP address. It's deleted when it reaches a size limit, not after a fixed time.</li>
+        <li><strong>Backups</strong> are made every night and encrypted. The 14 newest stay on our servers. Copies stored elsewhere are deleted within 92 days, so something you delete can stay in a backup for that long.</li>
       </ul>
-      <p>Account email goes out through Sesame's own mail relay on the Hetzner server, so Sesame uses no outside outgoing mail service for verification, recovery, or email change messages.</p>
+    </div>
+
+    <div id="companies">
+      <h2>Who handles it</h2>
+      <p>These companies work for us:</p>
+      <ul>
+        <li>Hetzner Online GmbH in Germany hosts our servers, including the account database, Mail, and the relay that sends account email. The relay logs the recipient and time of each account email.</li>
+        <li>Backblaze, Inc. in the United States stores copies of our account backups in its EU region, and of Mail backups once we turn that on. We encrypt the backups first, and Backblaze doesn't have the key.</li>
+        <li>Cloudflare, Inc. in the United States provides DNS for our domains.</li>
+      </ul>
+      <p>To check incoming mail for spam, our mail server looks things up in public blocklists. They can see the IP addresses of the servers and computers the message passed through, any IP address, domain or link in it, and hashes of email addresses in it. They don't get the message. The lists are run by Spamhaus, SpamCop, Barracuda, Mailspike, Validity, SpamEatingMonkey, VirusFree, blocklist.de, DNSWL, SURBL, URIBL, and MSBL.</p>
+      <p>If a message has a shortened link, our server opens the link to see where it leads. The company behind the short link sees that visit from our server.</p>
+      <p>Mail you send to another provider goes to that provider.</p>
     </div>
 
     <div id="transfers">
       <h2>International transfers</h2>
-      <p>Account records, the database, and outgoing account email stay in Germany, inside the EEA, so they need no transfer safeguard.</p>
-      <p>Cloudflare is established in the United States. A message you send to a published contact address passes through Cloudflare, which is a processor outside the EEA. That transfer relies on Cloudflare's data processing terms, including the European Commission's standard contractual clauses. If you prefer not to use that route, contact us through the support form, which does not use Cloudflare mail routing.</p>
+      <p>Accounts and mail are stored in Germany, and mail to our contact addresses arrives on our own server there.</p>
+      <p>Backblaze and Cloudflare are established in the United States. Backblaze stores the encrypted backups inside the EU. For Cloudflare we rely on its data processing terms, including the European Commission's standard contractual clauses. Some blocklists are run from outside the EEA, and they get only the lookups described above.</p>
+    </div>
+
+    <div id="authorities">
+      <h2>Requests from authorities</h2>
+      <p>We give your data to an authority only when the law requires it. A request must name its legal basis, and we refuse it if it doesn't. We give only the data it asks for, and nobody gets standing access to our systems. When an authority asks, we give what your messages say only under a court ruling or a European order.</p>
+      <p>If something we learn makes us suspect a crime that threatens someone's life or safety, the law makes us tell the police or another authority without waiting for a request.</p>
+      <p>We can't decrypt a vault or mail that we store encrypted. The law can stop us from telling you about a request. When it does, we ask the authority when we may tell you, and we tell you once it's allowed.</p>
+      <p>Authorities can find our address on the <a href="/authorities">page for authorities</a>.</p>
     </div>
 
     <div id="rights">
@@ -94,17 +143,19 @@
 
     <div id="delete">
       <h2>Delete your data</h2>
-      <p>Your vault lives on your own devices, and you can delete what Sesame's server holds about you at any time.</p>
+      <p>Your vault lives on your own devices, and you can delete your account at any time.</p>
       <p>On a phone or computer, deleting the vault or uninstalling Sesame removes it from that device. Sesame's server never had a readable copy.</p>
       <p>To remove one device from Sync, open Sync in Sesame on your computer and choose Remove device. Your other devices get a new vault key, and the server deletes the copy of the vault key it held for the removed device. A record that the device was removed stays until you delete the synced vault or your account.</p>
-      <p>To delete everything on Sesame's server, sign in to your Sesame account, choose Delete account on the Overview page, enter your password and type DELETE. This deletes the account at once with its sessions, licences, desktop links, security events and the synced vault with every linked device.</p>
+      <p>To delete your account, sign in to it, choose Delete account on the Overview page, type DELETE and confirm with your password, or with your passkey if you have no password. This deletes the account at once with its sessions, licences, desktop links, security events and the synced vault with every linked device. It also deletes your support requests, including ones you sent from your verified address without signing in.</p>
+      <p>Deleting the account doesn't delete messages stored in Sesame Mail yet. Delete them in Mail and empty Trash first, or ask us to delete them.</p>
       <p>You can also email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> and we delete it for you and reply within one month.</p>
-      <p>A support request you sent stays, with your email address and message, until you ask us to delete it. Account emails already in the mail queue are sent or dropped within 7 days, and the server deletes them 7 days after that. The staff audit log keeps the account's ID next to any action staff took on the account, because entries in that log can't be changed or removed. If we invited you to the beta, the invitation and its entry in the staff audit log keep your email address.</p>
+      <p>An abuse report we passed to the authorities stays until we release it. Account emails already in the mail queue are sent or dropped within 7 days, and the server deletes them 7 days after that. The staff audit log keeps the account's ID next to any action staff took on the account, because entries in that log can't be changed or removed. If we invited you to the beta, the invitation and its entry in the staff audit log keep your email address.</p>
     </div>
 
     <div id="contact">
       <h2>Contact and changes</h2>
       <p>Send privacy questions and requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> or use the <a href="/support">support page</a>. Before a material change applies to existing accounts, we will publish the new version and highlight what changed.</p>
+      <p>This version names the operator and adds Sesame Mail, backups, logs, Backblaze, the spam blocklists and requests from authorities. It also corrects how long we keep support requests.</p>
       <p class="doc-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED}.</p>
     </div>
   </article>
