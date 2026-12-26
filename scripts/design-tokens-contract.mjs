@@ -7,13 +7,12 @@ import { fileURLToPath } from 'node:url'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const tokens = readFileSync(join(root, 'design', 'tokens.css'), 'utf8')
 
-const DESKTOP_TOKENS_COMMIT = '3fb7e10b0a109851eb0b5fa6d7926889fa58332a'
 const DESKTOP_TOKENS_SHA256 = 'ce22fdf2e3845482c3dc672a29af66dabc4a1a363616ba22e62ae522a0e1f752'
 const tokensDigest = createHash('sha256').update(tokens, 'utf8').digest('hex')
 assert.equal(
   tokensDigest,
   DESKTOP_TOKENS_SHA256,
-  `design/tokens.css no longer matches src-lattice/ui/design/tokens.css in the desktop repository at ${DESKTOP_TOKENS_COMMIT}: expected sha256 ${DESKTOP_TOKENS_SHA256}, found ${tokensDigest}`,
+  `design/tokens.css changed. It is a copy of the native desktop tokens with sha256 ${DESKTOP_TOKENS_SHA256}, and this file has ${tokensDigest}`,
 )
 
 const darkPath = join(root, 'src', 'dark-tokens.css')

@@ -1,14 +1,14 @@
 {
   "repository": "usesesame/sesame-desktop",
-  "commit": "f1c4726de21fcce2ad1186f0f3f1719b94638405",
+  "commit": "e7a660e2aa97a5cc4bf165d412f5271f1cf1f3e0",
   "excerpts": [
     {
       "key": "kdf-memory",
       "path": "src-tauri/sesame-core/src/crypto.rs",
-      "start": 18,
-      "end": 18,
+      "start": 20,
+      "end": 20,
       "marked": [
-        18
+        20
       ],
       "lines": [
         "const MASTER_PASSWORD_KDF_MEMORY_KIB: u32 = 131_072;"
@@ -17,10 +17,10 @@
     {
       "key": "kdf-passes",
       "path": "src-tauri/sesame-core/src/lib.rs",
-      "start": 109,
-      "end": 109,
+      "start": 117,
+      "end": 117,
       "marked": [
-        109
+        117
       ],
       "lines": [
         "pub const MIN_KDF_ITERATIONS: u32 = 3;"
@@ -29,12 +29,12 @@
     {
       "key": "key-derivation",
       "path": "src-tauri/sesame-core/src/crypto.rs",
-      "start": 24,
-      "end": 38,
+      "start": 26,
+      "end": 42,
       "marked": [
-        32,
-        34,
-        35
+        36,
+        38,
+        39
       ],
       "lines": [
         "pub fn master_password_kdf_params() -> KdfParams {",
@@ -44,6 +44,8 @@
         "fn kdf_params_with_memory(memory_kib: u32) -> KdfParams {",
         "    let mut salt = [0_u8; 32];",
         "    fill_random(&mut salt);",
+        "    #[cfg(feature = \"low-cost-test-kdf\")]",
+        "    crate::test_kdf::mark_salt(&mut salt);",
         "    KdfParams {",
         "        algorithm: \"argon2id\".into(),",
         "        salt: URL_SAFE_NO_PAD.encode(salt),",

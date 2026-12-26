@@ -144,6 +144,7 @@
   {#if anyAvailable && latest}
     <aside class="upgrade-guide" aria-labelledby="before-update">
       <h2 id="before-update">Before you update</h2>
+      <p>If you use Sync, update Sesame on all your devices. If one has left Sync, the others may ask you to take a new vault key. You need your master password, and each device gives you a new recovery kit to save.</p>
       <p>If you run your own server, <a href={selfHostingUrl} rel="noreferrer">update it to 0.7.5 or later</a> first. Older servers cannot answer the new identity check.</p>
       <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile once</a> to fill and save passwords.</p>
     </aside>

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.8.2",
+    "publishedAt": "2026-12-25",
+    "title": "A new key when a device leaves Sync",
+    "changes": [
+      "Once all your devices are updated, one that leaves Sync can't read what you save afterwards.",
+      "Sesame won't save over your vault if another program changed it.",
+      "The AppImage includes WebKitGTK 2.54.4, which has security fixes."
+    ]
+  },
+  {
     "version": "0.8.1",
     "publishedAt": "2026-12-17",
     "title": "Search within filters and fill after unlocking",
