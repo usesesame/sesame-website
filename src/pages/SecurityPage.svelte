@@ -113,7 +113,7 @@
               <h3>Someone uses your computer while you are away</h3>
               {@render toggle()}
             </summary>
-            <p>By default the vault locks after five minutes without use, and when the computer wakes from a longer sleep. On Linux, Sesame knows that you still use other apps only on GNOME. On other desktops it locks once you leave Sesame itself alone for that long.</p>
+            <p>By default the vault locks after five minutes without use, and when your screen locks or the computer goes to sleep. If Sesame can't see that on your Linux system, it tells you. On Linux, Sesame knows that you still use other apps only on GNOME. On other desktops it locks once you leave Sesame itself alone for that long.</p>
             <p>If someone shows or copies 15 secrets in one minute or 40 in 15 minutes, Sesame asks for the master password again. To have it ask every two minutes, turn on Confirm before showing or copying in Settings, under Lock and password.</p>
             <p>After three wrong attempts, Sesame adds a delay. It starts at five seconds and grows to five minutes.</p>
           </details>
