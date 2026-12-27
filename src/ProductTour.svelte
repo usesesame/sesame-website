@@ -8,7 +8,6 @@
   const views: {
     label: string
     shot: string
-    narrow: boolean
     title: string
     detail: string
     width: number
@@ -19,51 +18,53 @@
     {
       label: 'Vault',
       shot: 'vault-window',
-      narrow: true,
       title: 'Find the right account',
       detail: 'If you use Figma at home and at work, one search brings up both logins.',
       width: 1260,
       height: 790,
-      alt: 'The desktop vault with separate work and personal logins for Figma, GitHub and Google',
+      alt: 'The desktop vault with separate work and home logins for Figma, next to favourites, recent items and folders',
       lifts: {
-        wide: { size: [2520, 1580], rows: [[560, 400, 916, 144], [1500, 568, 916, 144]] },
-        narrow: { size: [744, 1242], rows: [[24, 324, 696, 108], [24, 660, 696, 108]] },
+        wide: { size: [2520, 1580], rows: [[440, 378, 634, 112], [440, 714, 634, 112]] },
+        narrow: { size: [744, 1242], rows: [[36, 728, 672, 224]] },
       },
     },
     {
       label: 'Security',
       shot: 'shot-security',
-      narrow: false,
       title: 'See what needs attention',
-      detail: 'Find weak or reused passwords. See where you can turn on two-factor authentication.',
-      width: 536,
-      height: 597,
-      alt: 'Security groups findings by type and lists sites that offer two-factor authentication',
-      lifts: { wide: { size: [1072, 1194], rows: [[32, 210, 1008, 124], [32, 720, 1008, 158]] } },
+      detail: 'Sesame lists weak and reused passwords, and sites that offer two-step verification.',
+      width: 1000,
+      height: 660,
+      alt: 'Security shows three logins that need a look, one with a weak password and two with a reused one',
+      lifts: {
+        wide: { size: [2000, 1320], rows: [[728, 892, 1128, 362], [216, 1126, 448, 80]] },
+        narrow: { size: [744, 1242], rows: [[44, 236, 656, 342]] },
+      },
     },
     {
       label: 'Activity',
       shot: 'shot-activity',
-      narrow: false,
       title: 'Check recent activity',
-      detail: 'See when you copied a password, filled a login or denied a request. Sesame groups repeated actions together.',
-      width: 536,
-      height: 597,
-      alt: 'Activity groups six refused terminal requests and shows when a one-time code was copied',
-      lifts: { wide: { size: [1072, 1194], rows: [[32, 342, 1008, 212], [32, 690, 1008, 132]] } },
+      detail: 'See when a login was filled, copied or changed. Requests that Sesame blocked have their own list.',
+      width: 1000,
+      height: 660,
+      alt: 'Activity shows a login filled in Firefox and a copied password today, and three more entries from yesterday',
+      lifts: {
+        wide: { size: [2000, 1320], rows: [[1588, 268, 268, 76], [240, 364, 1616, 220]] },
+        narrow: { size: [744, 1242], rows: [[432, 336, 268, 76], [44, 430, 656, 264]] },
+      },
     },
     {
       label: 'Backups',
       shot: 'shot-backups',
-      narrow: true,
-      title: 'Test your backup',
-      detail: 'Save an encrypted copy to another drive. Run a recovery drill to make sure it opens without replacing your vault.',
+      title: 'Know your backup opens',
+      detail: 'Sesame can open a backup and count the logins inside without changing your vault. Save a copy to another drive too.',
       width: 1000,
       height: 660,
-      alt: 'Backups shows recovery health and options to save a snapshot or run a recovery drill',
+      alt: 'Backups shows a backup from two days ago that opens fine with 12 logins inside',
       lifts: {
-        wide: { size: [2000, 1320], rows: [[32, 518, 1936, 148]] },
-        narrow: { size: [744, 1242], rows: [[24, 838, 696, 292]] },
+        wide: { size: [2000, 1320], rows: [[240, 754, 1616, 126]] },
+        narrow: { size: [744, 1242], rows: [[44, 670, 656, 214]] },
       },
     },
   ]
@@ -172,7 +173,7 @@
             <h2 class="section-heading">{view.title}</h2>
             <p>{view.detail}</p>
           </div>
-          <ProductPreview name={view.shot} narrow={view.narrow} alt={view.alt} width={view.width} height={view.height}
+          <ProductPreview name={view.shot} narrow alt={view.alt} width={view.width} height={view.height}
             lifts={pinned ? view.lifts : undefined} raised={pinned && settled && index === active} />
         </article>
       {/each}

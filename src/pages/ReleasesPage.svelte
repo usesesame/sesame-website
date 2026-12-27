@@ -66,7 +66,7 @@
       case 'rpm':
         return 'Fedora and RPM-based Linux, x86_64'
       case 'appimage':
-        return 'Needs GLib 2.80 or newer. Mark it executable and run it.'
+        return 'Needs glibc 2.39 or newer. Mark it executable and run it.'
       default:
         return format.toUpperCase()
     }

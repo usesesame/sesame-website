@@ -263,10 +263,10 @@ test('the release check heading clears the two row header on narrow screens', as
   assert.match(css.slice(verify), /^[^\n]+\n@media \(max-width: 860px\) \{\n {2}\.release-verify \{ scroll-margin-top: 136px; \}\n\}/)
 })
 
-test('the update guide points to About Sesame, where desktop 0.7.0 keeps Install and restart and Check now', async () => {
+test('the update guide names the buttons in About Sesame', async () => {
   const guides = await read('lib', 'support-guides.ts')
   assert.doesNotMatch(guides, /under Desktop updates/)
-  assert.match(guides, /open Settings and choose About Sesame\. Choose Install and restart when an update is ready, or Check now to look for one/)
+  assert.match(guides, /open Settings and choose About Sesame\. Choose Install update when one is ready, or Check for updates to look for one/)
 })
 
 test('the privacy page says the desktop app asks GitHub for new versions and how to turn that off', async () => {
@@ -436,8 +436,8 @@ test('desktop upgrades explain pairing, including mismatched codes and revocatio
   const pairing = guides.find(guide => guide.key === 'pair-browser')
   assert.ok(pairing)
   const steps = pairing.steps.join(' ')
-  assert.match(steps, /Pair browser.*Within two minutes,.*Pair with desktop.*[Cc]ancel.*Codes match/)
-  assert.match(pairing.note, /Disconnect all/)
+  assert.match(steps, /Settings, choose Browser, then Pair\..*Within two minutes,.*Pair with desktop.*[Cc]ancel.*Codes match/)
+  assert.match(pairing.note, /Disconnect every browser/)
   const releases = await read('pages', 'ReleasesPage.svelte')
   assert.match(releases, /0\.7\.5 or later[\s\S]*\/support#pair-browser">Pair each browser profile once[\s\S]*<h2>Downloads/)
   assert.match(await read('pages', 'PrivacyPage.svelte'), /pairing keys/)
@@ -488,8 +488,8 @@ test('browser setup covers the published package and a locked or closed desktop'
 test('recovery distinguishes unlocking this computer from resetting the master password', async () => {
   const guide = guides.find(guide => guide.key === 'forgot-master-password')
   const steps = guide.steps.join(' ')
-  assert.match(steps, /Use recovery kit instead.*Use master password or recovery kit.*current recovery kit.*Unlock vault/)
-  assert.match(steps, /Settings.*Security.*Change.*Master password.*Forgot it\? Use your recovery kit instead.*new master password.*new recovery kit/)
+  assert.match(steps, /Forgot your password\?.*Use master password.*newest recovery kit.*Unlock/)
+  assert.match(steps, /Settings.*Lock and password.*Change.*Master password.*current password blank.*kit again.*new master password.*new recovery kit/)
   const security = await read('pages', 'SecurityPage.svelte')
   assert.match(guide.note, /We cannot reset your master password for you\./)
   assert.match(security, /We cannot open it or reset your master password for you\./)
