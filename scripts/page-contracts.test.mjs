@@ -815,7 +815,7 @@ test('the full notes cover every version and use only formatting the page can sh
 
 test('only the releases page downloads the full notes', async () => {
   const main = await read('main.ts')
-  assert.match(main, /key === 'releases'\) await loadReleaseNotes\(\)/)
+  assert.match(main, /key === 'releases'\) await loadReleaseNotes\(\)\n[^]*hydrate\(/)
   assert.doesNotMatch(await read('Changelog.svelte') + main, /release-notes\.json/)
 })
 
@@ -857,8 +857,10 @@ test('the changelog reader keeps every line and refuses what it cannot show', as
     '1.0.0': [{ blocks: [{ kind: 'list', ordered: false, items: ['First.'] }] }],
   })
   assert.throws(() => parseChangelog(changelog, ['3.0.0']), /no section for 3\.0\.0/)
-  assert.throws(() => parseChangelog('## 1.0.0\n', ['1.0.0']), /says nothing about 1\.0\.0/)
-  for (const line of ['#### Deeper', '| a | b |', '```', '<img src=x>', '![a](https://example.com/a.png)', '> quote', '* star']) {
+  for (const body of ['', '\n**Only a title**\n', '\n### Fixed\n', '\n### Fixed\n\n### Added\n\n- One.\n']) {
+    assert.throws(() => parseChangelog(`## 1.0.0\n${body}`, ['1.0.0']), /empty section in 1\.0\.0/, body)
+  }
+  for (const line of ['#### Deeper', '| a | b |', '```', '~~~text', '<img src=x>', '![a](https://example.com/a.png)', '> quote', '* star']) {
     assert.throws(() => parseChangelog(`## 1.0.0\n\n${line}\n`, ['1.0.0']), /cannot show/, line)
   }
   assert.throws(() => parseChangelog('## 1.0.0\n\n- one\n  - nested\n', ['1.0.0']), /cannot show/)

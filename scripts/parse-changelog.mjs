@@ -1,6 +1,6 @@
 const versionLine = /^## (\d+\.\d+\.\d+)$/
 const itemLine = /^(?:(-)|\d+\.) (.+)$/
-const unsupported = /^\s*(?:#|```|>|\||!\[|<|[*+] )|^\s+(?:-|\d+\.) /
+const unsupported = /^\s*(?:#|```|~~~|>|\||!\[|<|[*+] )|^\s+(?:-|\d+\.) /
 
 function readBlocks(lines, version) {
   const groups = []
@@ -54,7 +54,7 @@ export function parseChangelog(markdown, published) {
   let newest
   for (const { version, lines } of sections) {
     const groups = withoutTitle(readBlocks(lines, version))
-    if (!groups.length) throw new Error(`The changelog says nothing about ${version}`)
+    if (!groups.length || groups.some(group => !group.blocks.length)) throw new Error(`The changelog has an empty section in ${version}`)
     if (published.includes(version)) {
       notes[version] = groups
       newest = version
