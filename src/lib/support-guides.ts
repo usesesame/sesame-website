@@ -191,11 +191,12 @@ export const supportGroups: SupportGroup[] = [
     guides: [
       {
         key: 'linux-lock',
-        title: 'Why does the vault stay unlocked on Linux?',
-        summary: 'Some Linux desktops do not report idle time.',
+        title: 'Why does Sesame lock while I use another app?',
+        summary: 'Many Linux desktops do not say that you are still there.',
         steps: [
-          'Choose Lock vault in the sidebar before you leave the computer.',
-          'Locking on inactivity is built for GNOME and KDE, so on another desktop lock the vault yourself each time.',
+          'On GNOME, using any app keeps your vault open.',
+          'On other desktops Sesame only sees what you do in its own window, so it locks once you leave that alone for the time you chose.',
+          'If that is too soon, choose a longer time for Lock automatically in Settings.',
         ],
       },
       {

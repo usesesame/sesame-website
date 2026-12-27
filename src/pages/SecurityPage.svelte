@@ -230,7 +230,7 @@
           </summary>
           <dl class="hardening-facts">
             <div><dt>Browser approval</dt><dd>An approval needs <span class="mono">750</span> milliseconds of focus in the Sesame window, so a click that lands as the window takes focus cannot approve a fill.</dd></div>
-            <div><dt>Window hardening</dt><dd>On Linux the web view runs in the WebKit sandbox, and Sesame refuses to run it when the sandbox cannot start. Both systems turn off the JavaScript JIT in the web view, and the windows cannot leave the app's own address.</dd></div>
+            <div><dt>No browser engine</dt><dd>Sesame draws its own window, so no web page or script runs inside the app.</dd></div>
             <div><dt>Screen capture</dt><dd>On Windows, a copied secret stays out of clipboard history and Cloud Clipboard sync, and both windows stay out of screenshots, screen sharing, and Recall. A setting allows capture for support sessions.</dd></div>
             <div><dt>Breach check</dt><dd>Sesame sends only the first <span class="mono">5</span> characters of the password's <span class="mono">SHA-1</span> hash to Have I Been Pwned.</dd></div>
             <div><dt>Website icons</dt><dd>Icons stay off until you turn them on, because fetching an icon tells that site you saved it.</dd></div>
