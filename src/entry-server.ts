@@ -1,8 +1,11 @@
 import { render } from 'svelte/server'
 import Site from './Site.svelte'
 import { homeGraph, ldJson, pageGraph, pricingFaqPage, supportFaqPage } from './lib/structured-data'
+import { loadReleaseNotes } from './lib/release-notes'
 import { routeForPath } from './lib/routes'
 import { privacyEmail, siteOrigin } from './lib/runtime-config'
+
+await loadReleaseNotes()
 
 const breadcrumbLabels: Readonly<Partial<Record<string, string>>> = {
   security: 'Security',

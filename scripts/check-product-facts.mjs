@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { chromeExtensionState, parseExtensions } from '../src/lib/extension-parse.ts'
 import { IMPORT_FORMAT_COUNT } from '../src/lib/product-facts.ts'
 import { isDownloadable, parseProductRelease, parseProductStatus } from '../src/lib/product-parse.ts'
+import { noteParts } from '../src/lib/release-notes.ts'
 import { notFoundRoute, routes } from '../src/lib/routes.ts'
 import { cosignWindowsUrl, releaseIssuer, releaseSigner, verifierScriptPath, verifierScriptSha256 } from '../src/lib/release-verifier.ts'
 
@@ -30,6 +31,8 @@ const publicDownload = status?.publicDownload === true
 const extensions = parseExtensions(JSON.parse(await readFile(resolve(websiteRoot, 'src', 'lib', 'extension-status.json'), 'utf8')))
 if (!extensions) errors.push('src/lib/extension-status.json does not satisfy the extension status contract')
 const extensionState = chromeExtensionState(extensions ?? [])
+
+const releaseNotes = JSON.parse(await readFile(resolve(websiteRoot, 'src', 'lib', 'release-notes.json'), 'utf8'))
 
 const claimsUpdaterSignature = (message) =>
   message.includes('updater signature') && !message.includes('no updater signature')
@@ -73,6 +76,14 @@ for (const route of checked) {
     if (isDownloadable(release) && release.version) expected.push(releaseSigner('windows', release.version))
     if (isDownloadable(linuxRelease) && linuxRelease.version) expected.push(releaseSigner('linux', linuxRelease.version))
     for (const text of expected) if (!html.includes(text)) errors.push(`/releases: the download check is missing ${text}`)
+
+    const shown = html.replace(/<!--[^]*?-->|<[^>]+>/g, '').replaceAll('&lt;', '<').replaceAll('&amp;', '&')
+    for (const [version, groups] of Object.entries(releaseNotes)) {
+      const lines = groups.flatMap((group) => [group.heading ?? '', ...group.blocks.flatMap((block) => (block.kind === 'list' ? block.items : [block.text]))])
+      for (const line of lines) {
+        if (!shown.includes(noteParts(line).map((part) => part.text).join(''))) errors.push(`/releases: the notes for ${version} are missing "${line}"`)
+      }
+    }
   }
 
   if (publicDownload && /invite-only/i.test(html)) errors.push(`${route.path}: invite-only claim while the public download is open`)

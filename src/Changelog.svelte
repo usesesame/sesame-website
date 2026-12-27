@@ -3,17 +3,27 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import type { TransitionConfig } from 'svelte/transition'
   import history from './lib/release-history.json'
+  import { noteParts, releaseNotes, type NoteGroup } from './lib/release-notes'
   import { formatReleaseDate, releasesSince } from './lib/release-summary'
   import { releasesUrl } from './lib/source-links'
 
   const { limit }: { limit?: number } = $props()
+  const notes = releaseNotes()
   let since = $state('')
   let interactive = $state(false)
   const newer = $derived(limit === undefined ? releasesSince(history, since) : history.slice(0, limit))
   let list: HTMLOListElement | undefined = $state()
   let resizing: Animation | undefined
 
-  onMount(() => { interactive = true })
+  onMount(() => {
+    interactive = true
+    openLinkedNotes()
+  })
+
+  function openLinkedNotes() {
+    const linked = list?.querySelector<HTMLDetailsElement>('li:target details')
+    if (linked) linked.open = true
+  }
 
   async function choose(version: string) {
     const before = list?.getBoundingClientRect().height ?? 0
@@ -36,6 +46,8 @@
   const stayBehind: (row: Element) => TransitionConfig = () => ({ duration: prefersReducedMotion.current ? 0 : 240 })
 </script>
 
+<svelte:window onhashchange={openLinkedNotes} />
+
 {#if limit === undefined}
   <div class="history-heading">
     <h2>Desktop changelog</h2>
@@ -52,6 +64,31 @@
     {/if}
   </div>
 {/if}
+
+{#snippet line(text: string)}
+  {#each noteParts(text) as part, index (index)}
+    {#if part.kind === 'strong'}<strong>{part.text}</strong>{:else if part.kind === 'code'}<code>{part.text}</code>{:else if part.kind === 'link'}<a href={part.href} rel="noreferrer">{part.text}</a>{:else}{part.text}{/if}
+  {/each}
+{/snippet}
+
+{#snippet everything(groups: NoteGroup[])}
+  {#each groups as group, index (index)}
+    <div class="note-group">
+      {#if group.heading}<h4>{group.heading}</h4>{/if}
+      {#each group.blocks as block, position (position)}
+        {#if block.kind === 'text'}
+          <p>{@render line(block.text)}</p>
+        {:else}
+          <svelte:element this={block.ordered ? 'ol' : 'ul'} class="changes">
+            {#each block.items as item, place (place)}
+              <li>{@render line(item)}</li>
+            {/each}
+          </svelte:element>
+        {/if}
+      {/each}
+    </div>
+  {/each}
+{/snippet}
 
 {#snippet ledger()}
   {#if newer.length}
@@ -73,11 +110,24 @@
             </div>
             <div>
               <h3>{entry.title}</h3>
-              <ul class:single={entry.changes.length === 1}>
-                {#each entry.changes as change (change)}
-                  <li>{change}</li>
-                {/each}
-              </ul>
+              {#if notes[entry.version] && entry === history[0]}
+                <div class="notes">{@render everything(notes[entry.version])}</div>
+              {:else}
+                <ul class="changes" class:single={entry.changes.length === 1}>
+                  {#each entry.changes as change (change)}
+                    <li>{change}</li>
+                  {/each}
+                </ul>
+                {#if notes[entry.version]}
+                  <details class="guide all-changes">
+                    <summary>
+                      Everything in {entry.version}
+                      <span class="faq-toggle" aria-hidden="true"><span class="faq-bar"></span><span class="faq-bar"></span></span>
+                    </summary>
+                    <div class="guide-answer notes">{@render everything(notes[entry.version])}</div>
+                  </details>
+                {/if}
+              {/if}
             </div>
           {/if}
         </li>
@@ -138,10 +188,23 @@
   h3 { margin: 0; font-size: var(--type-title); line-height: 1.2; }
   .headline h3 { transition: color var(--t-fast) var(--ease-out); }
   .headline:is(:hover, :focus-visible) h3, li:target h3 { color: var(--accent-link); }
-  ul { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; max-width: var(--measure); padding-left: var(--space-4); color: var(--text-2); line-height: var(--leading-reading); }
-  ul.single { padding: 0; list-style: none; }
-  ul li { text-wrap: pretty; }
-  ul li::marker { color: var(--text-muted); }
+  .changes { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; max-width: var(--measure); padding-left: var(--space-4); color: var(--text-2); line-height: var(--leading-reading); }
+  ul.changes { list-style-type: disc; }
+  ul.changes.single { padding: 0; list-style: none; }
+  .changes li { overflow-wrap: anywhere; text-wrap: pretty; }
+  .changes li::marker { color: var(--text-muted); }
+  .notes { display: grid; gap: var(--space-5); margin-top: var(--space-3); }
+  .notes p { max-width: var(--measure); margin: var(--space-3) 0 0; color: var(--text-2); line-height: var(--leading-reading); text-wrap: pretty; }
+  .notes h4 { margin: 0; color: var(--text); font: var(--weight-bold) var(--type-lead) / 1.3 var(--font-ui); }
+  .note-group > :first-child { margin-top: 0; }
+  .notes strong { color: var(--text); font-weight: var(--weight-bold); }
+  .notes code { font-size: .9em; }
+  .notes a { color: var(--accent-link); text-underline-offset: 3px; }
+  .all-changes { max-width: var(--measure); margin-top: var(--space-3); }
+  .all-changes summary { display: inline-flex; min-height: 44px; align-items: center; gap: var(--space-3); padding: 0; color: var(--accent-link); font: var(--weight-medium) var(--type-ui) / 1.4 var(--font-ui); }
+  .all-changes summary:hover { background: none; }
+  .all-changes summary .faq-toggle { position: static; }
+  .all-changes .notes { padding: 0 0 var(--space-3); }
   @media (prefers-reduced-motion: no-preference) {
     @keyframes uncover { from { opacity: 0; } }
     @keyframes point-out { from, 45% { opacity: 1; } to { opacity: 0; } }

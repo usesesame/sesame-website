@@ -799,6 +799,71 @@ test('the changelog cutoff excludes the chosen version and preserves all release
   assert.deepEqual(releasesSince([], ''), [])
 })
 
+test('the full notes cover every version and use only formatting the page can show', async () => {
+  const history = JSON.parse(await read('lib', 'release-history.json'))
+  const notes = JSON.parse(await read('lib', 'release-notes.json'))
+  assert.deepEqual(Object.keys(notes), history.map(entry => entry.version))
+  const { noteParts } = await import('../src/lib/release-notes.ts')
+  for (const [version, groups] of Object.entries(notes)) {
+    const texts = groups.flatMap(group => group.blocks).flatMap(block => block.kind === 'list' ? block.items : [block.text])
+    assert.ok(texts.length, version)
+    for (const text of texts) {
+      assert.ok(noteParts(text).every(part => part.kind === 'code' || !/\*\*|`|\]\(/.test(part.text)), `${version}: ${text}`)
+    }
+  }
+})
+
+test('only the releases page downloads the full notes', async () => {
+  const main = await read('main.ts')
+  assert.match(main, /key === 'releases'\) await loadReleaseNotes\(\)/)
+  assert.doesNotMatch(await read('Changelog.svelte') + main, /release-notes\.json/)
+})
+
+test('release notes keep bold text, code and secure links and leave anything else as text', async () => {
+  const { noteParts } = await import('../src/lib/release-notes.ts')
+  assert.deepEqual(noteParts('**New!** Read `FORMAT.md` or [ask us](https://example.com/issues).'), [
+    { kind: 'strong', text: 'New!' },
+    { kind: 'text', text: ' Read ' },
+    { kind: 'code', text: 'FORMAT.md' },
+    { kind: 'text', text: ' or ' },
+    { kind: 'link', text: 'ask us', href: 'https://example.com/issues' },
+    { kind: 'text', text: '.' },
+  ])
+  for (const text of ['[run](javascript:alert(1))', '[open](http://example.com)', '<b>plain</b>', '2 * 3 ** 4']) {
+    assert.deepEqual(noteParts(text), [{ kind: 'text', text }])
+  }
+  assert.deepEqual(noteParts(''), [])
+})
+
+test('the changelog reader keeps every line and refuses what it cannot show', async () => {
+  const { parseChangelog } = await import('./parse-changelog.mjs')
+  const changelog = [
+    '# Changelog', '', 'About this file.', '',
+    '## 2.0.0', '', '**A title**', '', 'An intro on', 'two lines.', '', '### Setup', '', '1. First step', '   goes on.', '2. Second step.', '',
+    '## 1.1.0', '', '- One change', '  goes on.', '- Another.', '', 'A closing line.', '',
+    '## 1.0.1', '', 'Never published.', '', '### Sync', '', '- Faster.', '',
+    '## 1.0.0', '', '- First.', '',
+  ].join('\n')
+  assert.deepEqual(parseChangelog(changelog, ['2.0.0', '1.1.0', '1.0.0']), {
+    '2.0.0': [
+      { blocks: [{ kind: 'text', text: 'An intro on two lines.' }] },
+      { heading: 'Setup', blocks: [{ kind: 'list', ordered: true, items: ['First step goes on.', 'Second step.'] }] },
+    ],
+    '1.1.0': [
+      { blocks: [{ kind: 'list', ordered: false, items: ['One change goes on.', 'Another.'] }, { kind: 'text', text: 'A closing line.' }] },
+      { heading: '1.0.1', blocks: [{ kind: 'text', text: 'Never published.' }] },
+      { heading: 'Sync in 1.0.1', blocks: [{ kind: 'list', ordered: false, items: ['Faster.'] }] },
+    ],
+    '1.0.0': [{ blocks: [{ kind: 'list', ordered: false, items: ['First.'] }] }],
+  })
+  assert.throws(() => parseChangelog(changelog, ['3.0.0']), /no section for 3\.0\.0/)
+  assert.throws(() => parseChangelog('## 1.0.0\n', ['1.0.0']), /says nothing about 1\.0\.0/)
+  for (const line of ['#### Deeper', '| a | b |', '```', '<img src=x>', '![a](https://example.com/a.png)', '> quote', '* star']) {
+    assert.throws(() => parseChangelog(`## 1.0.0\n\n${line}\n`, ['1.0.0']), /cannot show/, line)
+  }
+  assert.throws(() => parseChangelog('## 1.0.0\n\n- one\n  - nested\n', ['1.0.0']), /cannot show/)
+})
+
 test('homepage headlines link to the matching entry in the full changelog', async () => {
   const log = await read('Changelog.svelte')
   assert.ok(log.includes('/releases#version-${entry.version}'))
