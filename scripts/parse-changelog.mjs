@@ -1,6 +1,6 @@
 const versionLine = /^## (\d+\.\d+\.\d+)$/
 const itemLine = /^(?:(-)|\d+\.) (.+)$/
-const unsupported = /^\s*(?:#|```|~~~|>|\||!\[|<|[*+] )|^\s+(?:-|\d+\.) /
+const unsupported = /^\s*(?:#|```|~~~|>|\||!\[|<|[*+] )|^\s+(?:-|\d+\.) |^(?:-|\d+\.)\s*(?:$|```|~~~)/
 
 function readBlocks(lines, version) {
   const groups = []
