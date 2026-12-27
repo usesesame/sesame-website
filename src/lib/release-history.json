@@ -2,12 +2,12 @@
   {
     "version": "0.9.0",
     "publishedAt": "2026-12-27",
-    "title": "Sesame is a native app now",
+    "title": "Sesame goes native!",
     "changes": [
-      "Sesame doesn't run inside a web browser engine anymore, and every screen has a new look.",
-      "Arrange Home your way: move, resize or hide its sections.",
-      "The Linux AppImage went from 92 MB to 15 MB.",
-      "Your vault, settings and paired browsers come with you."
+      "Every screen is rebuilt with a brand new look, and the web browser engine inside is gone!",
+      "Make Home yours! Move, resize or hide its sections.",
+      "The Linux AppImage is over 6 times smaller! It went from 92 MB to 15 MB.",
+      "Your vault and paired browsers come right along! Your settings do too if you update from 0.8.2."
     ]
   },
   {

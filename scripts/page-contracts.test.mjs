@@ -523,6 +523,23 @@ test('support guides use the shared anchor clearance below the two row header', 
   assert.doesNotMatch(css, /\.guide\s*\{[^}]*scroll-margin-top/)
 })
 
+test('both systems offer the same release, and every download names it', async () => {
+  const files = [await read('lib', 'latest-release.json'), await read('lib', 'latest-release-linux.json')].map(text => JSON.parse(text))
+  const { version } = files[0]
+  const artifacts = files.flatMap(file => file.artifacts)
+  assert.equal(artifacts.length, 4)
+  assert.equal(new Set(artifacts.map(artifact => artifact.sha256)).size, 4)
+  for (const file of files) {
+    assert.equal(file.version, version, file.platform)
+    assert.ok(file.releaseNotesUrl.endsWith(`/v${version}`), file.platform)
+    assert.ok(file.artifacts.some(artifact => artifact.url === file.url && artifact.sha256 === file.sha256), file.platform)
+  }
+  for (const { name, url } of artifacts) {
+    assert.match(name, new RegExp(`^Sesame[-_]${version.replaceAll('.', '\\.')}[-_]`))
+    assert.ok(url.endsWith(`/v${version}/${name}`), name)
+  }
+})
+
 test('the changelog lists the current desktop release first and describes every version', async () => {
   const versions = JSON.parse(await read('lib', 'release-history.json'))
   const latest = JSON.parse(await read('lib', 'latest-release.json'))
@@ -542,7 +559,7 @@ test('the changelog lists the current desktop release first and describes every 
       assert.equal(compareReleaseVersions(previous.version, entry.version), 1, entry.version)
     }
     assert.ok(entry.title?.trim(), entry.version)
-    assert.ok(entry.changes.length && entry.changes.every(line => line.trim().endsWith('.')), entry.version)
+    assert.ok(entry.changes.length && entry.changes.every(line => /[.!]$/.test(line.trim())), entry.version)
   }
   for (const page of ['HomePage', 'ReleasesPage']) {
     assert.match(await read('pages', page + '.svelte'), /<Changelog\b/)
