@@ -7,7 +7,7 @@
   "sha256": "28cb1c91878c390a193c17444423013757ddb2e082cbd5ae069bf59a266020f2",
   "signed": true,
   "message": "This build has a verified Tauri updater signature.",
-  "publishedAt": "2026-12-27T20:22:55Z",
+  "publishedAt": "2026-12-27T23:38:18Z",
   "supportedWindows": [
     "Windows 10",
     "Windows 11"
