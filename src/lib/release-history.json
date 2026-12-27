@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.9.0",
+    "publishedAt": "2026-12-27",
+    "title": "Sesame is a native app now",
+    "changes": [
+      "Sesame doesn't run inside a web browser engine anymore, and every screen has a new look.",
+      "Arrange Home your way: move, resize or hide its sections.",
+      "The Linux AppImage went from 92 MB to 15 MB.",
+      "Your vault, settings and paired browsers come with you."
+    ]
+  },
+  {
     "version": "0.8.2",
     "publishedAt": "2026-12-25",
     "title": "A new key when a device leaves Sync",
