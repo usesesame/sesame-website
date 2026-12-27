@@ -91,7 +91,7 @@
       <dl class="hardening-facts">
         <div><dt>On your computer</dt><dd>You can also use a PIN or Windows Hello on the computer where you set it up.</dd></div>
         <div><dt>In your browser</dt><dd>The extension stores no passwords. You approve each fill in the desktop app.</dd></div>
-        <div><dt>While unlocked</dt><dd>Sesame asks for your master password again before you export your vault, a backup or your recovery kit, or permanently delete an item. You can also require a check every time you show or copy a secret.</dd></div>
+        <div><dt>While unlocked</dt><dd>Sesame asks for your master password again before you export your vault, a backup or your recovery kit, or permanently delete an item. You can also have it ask every two minutes when you show or copy a secret.</dd></div>
       </dl>
     </section>
 
@@ -113,8 +113,8 @@
               <h3>Someone uses your computer while you are away</h3>
               {@render toggle()}
             </summary>
-            <p>By default the vault locks after five minutes without use, and when the computer wakes from a longer sleep. Some Linux desktops do not report idle time, so lock the vault yourself there.</p>
-            <p>If someone shows or copies 15 secrets in one minute or 40 in 15 minutes, Sesame asks for the master password again. You can require this check every time in Security settings.</p>
+            <p>By default the vault locks after five minutes without use, and when the computer wakes from a longer sleep. On Linux, Sesame knows that you still use other apps only on GNOME. On other desktops it locks once you leave Sesame itself alone for that long.</p>
+            <p>If someone shows or copies 15 secrets in one minute or 40 in 15 minutes, Sesame asks for the master password again. To have it ask every two minutes, turn on Confirm before showing or copying in Settings, under Lock and password.</p>
             <p>After three wrong attempts, Sesame adds a delay. It starts at five seconds and grows to five minutes.</p>
           </details>
         </section>
@@ -152,7 +152,7 @@
               <h3>You forget your master password</h3>
               {@render toggle()}
             </summary>
-            <p><a href="/support#forgot-master-password">Use your recovery kit</a> to set a new password. If you still know the password but lost the kit, you can <a href="/support#lost-recovery-kit">request a replacement</a>. It is ready after 72 hours, and every unlock warns you until then, so you can cancel a request you did not make.</p>
+            <p><a href="/support#forgot-master-password">Use your recovery kit</a> to set a new password. If you still know the password but lost the kit, you can <a href="/support#lost-recovery-kit">request a replacement</a>. It is ready after 72 hours, and Sesame shows the request until then, so you can cancel one you did not make.</p>
             <p>If you lose both, your PIN or Windows Hello may still unlock the vault on the computer where you set it up. You still need the kit to reset your master password.</p>
           </details>
         </section>
@@ -181,7 +181,6 @@
         <div><dt>Linux</dt><dd>Linux packages do not update themselves yet, so download new versions from the <a href="/releases">releases page</a>.</dd></div>
         <div><dt>Sync review</dt><dd>Sync has not had an independent security review{#if !facts.syncAvailable}, and the hosted Sesame service does not offer it yet{/if}.</dd></div>
         <div><dt>Key exchange</dt><dd>The post-quantum key exchange does not protect a vault key that was sent to a device before it had the newer key, and changing the vault key protects only what is written afterwards. Device signatures, the pairing code exchange, and the connection to your server are not post-quantum, and Sesame is not quantum safe.</dd></div>
-        <div><dt>AppImage</dt><dd>The AppImage bundles Ubuntu 24.04 libraries that have open advisories with no fixed version yet, so prefer the deb or rpm package if your distribution has one.</dd></div>
       </dl>
     </section>
 
@@ -209,7 +208,7 @@
             <div><dt>Opening a file</dt><dd>Sesame checks that a file is genuine before reading it, and refuses files that were tampered with, relabelled, or made by a newer version.</dd></div>
             <div><dt>Saving</dt><dd>Sesame writes a new file, checks it, and then swaps it in, so a failed save leaves the old vault as it was.</dd></div>
             <div><dt>File size</dt><dd>Sesame pads the vault file before it encrypts it, so its size does not show how long an edit was.</dd></div>
-            <div><dt>Recovery kit</dt><dd>With Sync off, replacing a recovery kit gives the vault a new key, so the old kit no longer opens later versions of the vault. With Sync on, every device shares one key and the vault keeps it, so someone with the old kit and a copy of the vault saved before the change can still read what you save afterwards. In Sync, choose "Change vault key" to give every device a new key for future changes.</dd></div>
+            <div><dt>Recovery kit</dt><dd>With Sync off, replacing a recovery kit gives the vault a new key, so the old kit no longer opens later versions of the vault. With Sync on, every device shares one key and the vault keeps it, so someone with the old kit and a copy of the vault saved before the change can still read what you save afterwards. To give every device a new key for future changes, open Sync in Settings and choose Change next to Vault key.</dd></div>
           </dl>
         </details>
         <details class="guide">
@@ -220,7 +219,6 @@
           <dl class="hardening-facts">
             <div><dt>Key in memory on Windows</dt><dd>The key stays out of the page file, and Sesame keeps it encrypted between uses.</dd></div>
             <div><dt>Key in memory on Linux</dt><dd>Sesame asks the system to keep the key out of swap, crash dumps, and child processes. If the system refuses, Sesame keeps the key in ordinary memory that it wipes on lock and writes a note to the diagnostics log.</dd></div>
-            <div><dt>Secret fields</dt><dd>Card numbers, security codes, Wi-Fi passwords, SSH keys, and licence keys stay in the app's native code, and copying one never passes it through the window.</dd></div>
           </dl>
         </details>
         <details class="guide">

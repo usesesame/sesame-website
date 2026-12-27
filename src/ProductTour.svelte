@@ -45,13 +45,13 @@
       label: 'Activity',
       shot: 'shot-activity',
       title: 'Check recent activity',
-      detail: 'See when a login was filled, copied or changed. Requests that Sesame blocked have their own list.',
+      detail: 'See when a login was filled or copied. If Sesame refuses a site that looks like one of yours, it says so here.',
       width: 1000,
       height: 660,
-      alt: 'Activity shows a login filled in Firefox and a copied password today, and three more entries from yesterday',
+      alt: 'Activity shows a login filled on github.com, a copied password, and a fill that Sesame refused on a lookalike site',
       lifts: {
-        wide: { size: [2000, 1320], rows: [[1588, 268, 268, 76], [240, 364, 1616, 220]] },
-        narrow: { size: [744, 1242], rows: [[432, 336, 268, 76], [44, 430, 656, 264]] },
+        wide: { size: [2000, 1320], rows: [[240, 364, 1616, 220], [240, 698, 1616, 108]] },
+        narrow: { size: [744, 1242], rows: [[44, 432, 656, 300], [44, 846, 656, 262]] },
       },
     },
     {

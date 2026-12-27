@@ -18,7 +18,7 @@ export const principles: Principle[] = [
   {
     key: 'approval',
     title: 'An approval ignores clicks for the first 750 milliseconds',
-    detail: 'When Sesame asks you to approve a fill, it ignores clicks and key presses until its window has been in focus for 750 milliseconds. An accidental click made as the window appears cannot approve anything.',
+    detail: 'When Sesame asks you to approve a fill, it does not accept an approval until its window has been in focus for 750 milliseconds. You can decline at any time. An accidental click made as the window appears cannot approve anything.',
     excerpts: [sourceExcerpt('approval-delay'), sourceExcerpt('approval-settle')],
   },
   {
@@ -31,6 +31,6 @@ export const principles: Principle[] = [
     key: 'clipboard',
     title: 'Copied passwords are cleared from the clipboard',
     detail: 'Sesame clears a copied password from the clipboard after 30 seconds unless you choose 10 or 60.',
-    excerpts: [sourceExcerpt('clipboard-clear')],
+    excerpts: [sourceExcerpt('clipboard-default'), sourceExcerpt('clipboard-options'), sourceExcerpt('clipboard-clear')],
   },
 ]

@@ -80,7 +80,7 @@ test('the privacy page has a Delete your data section right after Your rights, f
   assert.ok(rights > 0 && rights < remove && remove < contact)
   const section = privacy.slice(remove, contact)
   assert.match(section, /<h2>Delete your data<\/h2>/)
-  assert.match(section, /choose Remove device/)
+  assert.match(section, /choose Remove next to the device/)
   assert.match(section, /choose Delete account on the Overview page, enter your password and type DELETE/)
   assert.match(section, /the synced vault with every linked device/)
   assert.match(section, /<a href=\{`mailto:\$\{privacyEmail\}`\}>\{privacyEmail\}<\/a>/)
@@ -114,6 +114,7 @@ test('every saved source excerpt is pinned to one commit and holds the lines it 
     keys.add(excerpt.key)
     assert.equal(excerpt.lines.length, excerpt.end - excerpt.start + 1, `${excerpt.key} does not hold lines ${excerpt.start} to ${excerpt.end}`)
     assert.ok(excerpt.lines.some((line) => line.trim() !== ''), `${excerpt.key} is empty`)
+    assert.match(excerpt.path, /^src-(?:lattice|tauri\/sesame-[a-z]+)\/.*\.rs$/, `${excerpt.key} shows code the desktop app does not run`)
     for (const line of excerpt.marked) assert.ok(line >= excerpt.start && line <= excerpt.end, `${excerpt.key} marks line ${line} outside its range`)
   }
   const principles = await read('lib', 'principles.ts')
@@ -133,15 +134,29 @@ test('each number a rule states is in the source lines shown beside it', async (
   assert.match(code('key-derivation'), /iterations: MIN_KDF_ITERATIONS,/)
   assert.match(code('key-derivation'), /algorithm: "argon2id"/)
   assert.match(principles, /first 750 milliseconds/)
-  assert.match(code('approval-delay'), /APPROVAL_SETTLE_MS = 750\b/)
-  assert.match(code('approval-settle'), /APPROVAL_SETTLE_MS/)
+  assert.match(code('approval-delay'), /fn arm[\s\S]*from_millis\(750\)[\s\S]*fn ready[\s\S]*Instant::now\(\) >= t/)
+  assert.match(code('approval-settle'), /fn can_answer[\s\S]*self\.ready\(\)/)
   assert.match(principles, /first 5 characters/)
   assert.match(code('breach-prefix'), /SHA1_PREFIX_CHARS: usize = 5;/)
   assert.match(code('breach-range'), /split_at\(SHA1_PREFIX_CHARS\)/)
   assert.match(principles, /after 30 seconds unless you choose 10 or 60/)
-  assert.match(code('clipboard-clear'), /clipboardClearOptions = \[10, 30, 60\]/)
-  assert.match(code('clipboard-clear'), /DEFAULT_CLIPBOARD_CLEAR_SECONDS = 30\b/)
+  assert.match(code('clipboard-options'), /\[10u32, 30, 60\]/)
+  assert.match(code('clipboard-default'), /clipboard_clear_seconds: 30,/)
+  assert.match(code('clipboard-clear'), /copy_secret\(&secret, Some\(clear_after\)\)/)
   assert.doesNotMatch(code('search-fields').split('TaggedItem::Identity')[0], /password/i)
+})
+
+test('an excerpt loses only the indentation all its lines share', async () => {
+  const { outdent } = await import('../src/lib/outdent.ts')
+  assert.deepEqual(outdent(['        if ready {', '', '            open()', '        }']), ['if ready {', '', '    open()', '}'])
+  assert.deepEqual(outdent(['const A = 1', '  const B = 2']), ['const A = 1', '  const B = 2'])
+  assert.deepEqual(outdent(['', '  ']), ['', '  '])
+})
+
+test('no page names a control that only the old desktop app had', async () => {
+  const gone = [/Disconnect all/, /Remove device/, /Security settings/, /Change vault key/, /Test a backup/, /Export backup/, /Install and restart/, /Recheck desktop setup/, /Use recovery kit instead/, /GDK_BACKEND/, /\bGLib\b/, /recovery drill/i]
+  const texts = await Promise.all([['ProductTour.svelte'], ['lib', 'support-guides.ts'], ['pages', 'HomePage.svelte'], ['pages', 'SecurityPage.svelte'], ['pages', 'PrivacyPage.svelte'], ['pages', 'ReleasesPage.svelte']].map(async parts => [parts.at(-1), await read(...parts)]))
+  for (const [name, text] of texts) for (const control of gone) assert.doesNotMatch(text, control, name)
 })
 
 test('every support guide has its own address, a summary and at least two steps', () => {

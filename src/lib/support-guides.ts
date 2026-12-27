@@ -168,7 +168,7 @@ export const supportGroups: SupportGroup[] = [
         title: 'Why is my import missing items?',
         summary: 'Sesame shows what it will add before it saves anything.',
         steps: [
-          'Before you import, read the list called What happens to each item. It counts what Sesame adds and what it leaves out.',
+          'Before you import, read the counts. If Sesame leaves anything out, a list says how much and why.',
           'Keep anything that was not added in your old manager until you have saved it somewhere else.',
           'For Bitwarden, export JSON instead of CSV, because the JSON export also carries notes, cards, identities, and SSH keys.',
           'Delete the export file when you are done, because exports are usually readable plaintext.',
@@ -179,7 +179,7 @@ export const supportGroups: SupportGroup[] = [
         title: 'How can I check that a backup works?',
         summary: 'Sesame can open a backup without changing your vault.',
         steps: [
-          'Open Backups and choose Check next to a backup. For a file on another drive, choose Choose next to Restore from a file.',
+          'Open Backups and choose Check next to a backup. For a file on another drive, choose Choose next to Restore from a file, then Check next to the file it adds.',
           'Enter the master password or recovery kit for that backup and choose Check backup.',
           'Sesame says whether it opens and how many logins are inside. Keep a second copy on another drive.',
         ],
