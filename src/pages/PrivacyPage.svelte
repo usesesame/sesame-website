@@ -36,7 +36,7 @@
       <h2>What we process</h2>
       <p>The desktop app keeps your vault entries, unlock material, imported exports, 2FA seeds, backup codes, and recovery notes on your device. The website and the account service are not built to receive them. If you turn on Sync, the desktop app sends an encrypted copy of your vault to the sync server you choose. {facts.syncAvailable ? 'That is a server you run or Sesame\'s hosted Sync.' : 'That is a server you run, because hosted Sync is not available yet.'} The copy is encrypted on your device, so the server holds data it cannot read.</p>
       <p>The desktop app asks GitHub whether a new version exists when it starts, once a day, and once an hour after a check that could not get through. The request carries no account or vault details, and GitHub sees your IP address and the time of each check. You can turn it off in Settings under About Sesame. While Sync is on, Sesame also reads the same update information from GitHub before it syncs, at most once an hour or every five minutes after a failed try, to learn the oldest version Sync accepts, and that switch does not stop it.</p>
-      <p>A desktop linked to a Sesame account asks the account service whether the link still works and whether Sync is open, and for the account email and the Sync plan when it starts and each time you open Settings. The request carries the desktop link token and nothing from the vault. A desktop paired with your own server does not make it.</p>
+      <p>A desktop linked to a Sesame account asks the account service whether the link still works and whether Sync is open, and for the account email and the Sync plan after you unlock it and each time you open Account in Settings. The request carries the desktop link token and nothing from the vault. A desktop paired with your own server does not make it.</p>
       <p>If you create a website account, the account service handles this data:</p>
       <ul>
         <li>Your email address, whether it is verified, a salted password hash, and the Terms and Privacy Policy versions you accepted.</li>
@@ -54,7 +54,7 @@
       <p>The extension reads the form on the active tab. When you ask it to fill a form, it asks the desktop app for the values and waits for your approval. The paired extension encrypts vault requests and replies.</p>
       <p>When you save a login from a form, the extension sends the password and any username you entered to the desktop app on your computer. When you ask Sesame to generate a replacement password, the extension sends the site address and password settings. After you approve, the desktop app returns the current and new passwords to fill the form.</p>
       <p>The extension does not save passwords in browser storage or send them to a Sesame server. Your browser profile stores pairing keys, site preferences and setup choices. For a pending sign-up or password change, the extension can keep the site address, a reference to the request, its type and its start time in browser session storage.</p>
-      <p>To revoke access for all profiles, choose Disconnect all in Browser settings in the desktop app.</p>
+      <p>To revoke access for all profiles, open Settings in the desktop app, choose Browser, then Disconnect next to Disconnect every browser.</p>
     </div>
 
     <div id="android">
@@ -96,7 +96,7 @@
       <h2>Delete your data</h2>
       <p>Your vault lives on your own devices, and you can delete what Sesame's server holds about you at any time.</p>
       <p>On a phone or computer, deleting the vault or uninstalling Sesame removes it from that device. Sesame's server never had a readable copy.</p>
-      <p>To remove one device from Sync, open Sync in Sesame on your computer and choose Remove device. Your other devices get a new vault key, and the server deletes the copy of the vault key it held for the removed device. A record that the device was removed stays until you delete the synced vault or your account.</p>
+      <p>To remove one device from Sync, open Sync in Settings on your computer and choose Remove next to the device. Your other devices get a new vault key, and the server deletes the copy of the vault key it held for the removed device. A record that the device was removed stays until you delete the synced vault or your account.</p>
       <p>To delete everything on Sesame's server, sign in to your Sesame account, choose Delete account on the Overview page, enter your password and type DELETE. This deletes the account at once with its sessions, licences, desktop links, security events and the synced vault with every linked device.</p>
       <p>You can also email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> and we delete it for you and reply within one month.</p>
       <p>A support request you sent stays, with your email address and message, until you ask us to delete it. Account emails already in the mail queue are sent or dropped within 7 days, and the server deletes them 7 days after that. The staff audit log keeps the account's ID next to any action staff took on the account, because entries in that log can't be changed or removed. If we invited you to the beta, the invitation and its entry in the staff audit log keep your email address.</p>

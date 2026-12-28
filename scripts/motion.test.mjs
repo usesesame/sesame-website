@@ -131,7 +131,7 @@ test('a lifted row covers the same part of the capture it came from', async () =
   })
   const tour = await read('ProductTour.svelte')
   const views = [...tour.matchAll(/size: \[(\d+), (\d+)\], rows: (\[\[.*?\]\])/g)]
-  assert.equal(views.length, 6)
+  assert.equal(views.length, 8)
   for (const [, width, height, rows] of views) {
     for (const [x, y, w, h] of JSON.parse(rows)) assert.ok(x >= 0 && y >= 0 && x + w <= +width && y + h <= +height, rows)
   }

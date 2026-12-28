@@ -80,7 +80,7 @@ test('the privacy page has a Delete your data section right after Your rights, f
   assert.ok(rights > 0 && rights < remove && remove < contact)
   const section = privacy.slice(remove, contact)
   assert.match(section, /<h2>Delete your data<\/h2>/)
-  assert.match(section, /choose Remove device/)
+  assert.match(section, /choose Remove next to the device/)
   assert.match(section, /choose Delete account on the Overview page, enter your password and type DELETE/)
   assert.match(section, /the synced vault with every linked device/)
   assert.match(section, /<a href=\{`mailto:\$\{privacyEmail\}`\}>\{privacyEmail\}<\/a>/)
@@ -114,6 +114,7 @@ test('every saved source excerpt is pinned to one commit and holds the lines it 
     keys.add(excerpt.key)
     assert.equal(excerpt.lines.length, excerpt.end - excerpt.start + 1, `${excerpt.key} does not hold lines ${excerpt.start} to ${excerpt.end}`)
     assert.ok(excerpt.lines.some((line) => line.trim() !== ''), `${excerpt.key} is empty`)
+    assert.match(excerpt.path, /^src-(?:lattice|tauri\/sesame-[a-z]+)\/.*\.rs$/, `${excerpt.key} shows code the desktop app does not run`)
     for (const line of excerpt.marked) assert.ok(line >= excerpt.start && line <= excerpt.end, `${excerpt.key} marks line ${line} outside its range`)
   }
   const principles = await read('lib', 'principles.ts')
@@ -133,15 +134,29 @@ test('each number a rule states is in the source lines shown beside it', async (
   assert.match(code('key-derivation'), /iterations: MIN_KDF_ITERATIONS,/)
   assert.match(code('key-derivation'), /algorithm: "argon2id"/)
   assert.match(principles, /first 750 milliseconds/)
-  assert.match(code('approval-delay'), /APPROVAL_SETTLE_MS = 750\b/)
-  assert.match(code('approval-settle'), /APPROVAL_SETTLE_MS/)
+  assert.match(code('approval-delay'), /fn arm[\s\S]*from_millis\(750\)[\s\S]*fn ready[\s\S]*Instant::now\(\) >= t/)
+  assert.match(code('approval-settle'), /fn can_answer[\s\S]*self\.ready\(\)/)
   assert.match(principles, /first 5 characters/)
   assert.match(code('breach-prefix'), /SHA1_PREFIX_CHARS: usize = 5;/)
   assert.match(code('breach-range'), /split_at\(SHA1_PREFIX_CHARS\)/)
   assert.match(principles, /after 30 seconds unless you choose 10 or 60/)
-  assert.match(code('clipboard-clear'), /clipboardClearOptions = \[10, 30, 60\]/)
-  assert.match(code('clipboard-clear'), /DEFAULT_CLIPBOARD_CLEAR_SECONDS = 30\b/)
+  assert.match(code('clipboard-options'), /\[10u32, 30, 60\]/)
+  assert.match(code('clipboard-default'), /clipboard_clear_seconds: 30,/)
+  assert.match(code('clipboard-clear'), /copy_secret\(&secret, Some\(clear_after\)\)/)
   assert.doesNotMatch(code('search-fields').split('TaggedItem::Identity')[0], /password/i)
+})
+
+test('an excerpt loses only the indentation all its lines share', async () => {
+  const { outdent } = await import('../src/lib/outdent.ts')
+  assert.deepEqual(outdent(['        if ready {', '', '            open()', '        }']), ['if ready {', '', '    open()', '}'])
+  assert.deepEqual(outdent(['const A = 1', '  const B = 2']), ['const A = 1', '  const B = 2'])
+  assert.deepEqual(outdent(['', '  ']), ['', '  '])
+})
+
+test('no page names a control that only the old desktop app had', async () => {
+  const gone = [/Disconnect all/, /Remove device/, /Security settings/, /Change vault key/, /Test a backup/, /Export backup/, /Install and restart/, /Recheck desktop setup/, /Use recovery kit instead/, /GDK_BACKEND/, /\bGLib\b/, /recovery drill/i]
+  const texts = await Promise.all([['ProductTour.svelte'], ['lib', 'support-guides.ts'], ['pages', 'HomePage.svelte'], ['pages', 'SecurityPage.svelte'], ['pages', 'PrivacyPage.svelte'], ['pages', 'ReleasesPage.svelte']].map(async parts => [parts.at(-1), await read(...parts)]))
+  for (const [name, text] of texts) for (const control of gone) assert.doesNotMatch(text, control, name)
 })
 
 test('every support guide has its own address, a summary and at least two steps', () => {
@@ -263,10 +278,10 @@ test('the release check heading clears the two row header on narrow screens', as
   assert.match(css.slice(verify), /^[^\n]+\n@media \(max-width: 860px\) \{\n {2}\.release-verify \{ scroll-margin-top: 136px; \}\n\}/)
 })
 
-test('the update guide points to About Sesame, where desktop 0.7.0 keeps Install and restart and Check now', async () => {
+test('the update guide names the buttons in About Sesame', async () => {
   const guides = await read('lib', 'support-guides.ts')
   assert.doesNotMatch(guides, /under Desktop updates/)
-  assert.match(guides, /open Settings and choose About Sesame\. Choose Install and restart when an update is ready, or Check now to look for one/)
+  assert.match(guides, /open Settings and choose About Sesame\. Choose Install update when one is ready, or Check for updates to look for one/)
 })
 
 test('the privacy page says the desktop app asks GitHub for new versions and how to turn that off', async () => {
@@ -436,8 +451,8 @@ test('desktop upgrades explain pairing, including mismatched codes and revocatio
   const pairing = guides.find(guide => guide.key === 'pair-browser')
   assert.ok(pairing)
   const steps = pairing.steps.join(' ')
-  assert.match(steps, /Pair browser.*Within two minutes,.*Pair with desktop.*[Cc]ancel.*Codes match/)
-  assert.match(pairing.note, /Disconnect all/)
+  assert.match(steps, /Settings, choose Browser, then Pair\..*Within two minutes,.*Pair with desktop.*[Cc]ancel.*Codes match/)
+  assert.match(pairing.note, /Disconnect every browser/)
   const releases = await read('pages', 'ReleasesPage.svelte')
   assert.match(releases, /0\.7\.5 or later[\s\S]*\/support#pair-browser">Pair each browser profile once[\s\S]*<h2>Downloads/)
   assert.match(await read('pages', 'PrivacyPage.svelte'), /pairing keys/)
@@ -488,8 +503,8 @@ test('browser setup covers the published package and a locked or closed desktop'
 test('recovery distinguishes unlocking this computer from resetting the master password', async () => {
   const guide = guides.find(guide => guide.key === 'forgot-master-password')
   const steps = guide.steps.join(' ')
-  assert.match(steps, /Use recovery kit instead.*Use master password or recovery kit.*current recovery kit.*Unlock vault/)
-  assert.match(steps, /Settings.*Security.*Change.*Master password.*Forgot it\? Use your recovery kit instead.*new master password.*new recovery kit/)
+  assert.match(steps, /Forgot your password\?.*Use master password.*newest recovery kit.*Unlock/)
+  assert.match(steps, /Settings.*Lock and password.*Change.*Master password.*current password blank.*kit again.*new master password.*new recovery kit/)
   const security = await read('pages', 'SecurityPage.svelte')
   assert.match(guide.note, /We cannot reset your master password for you\./)
   assert.match(security, /We cannot open it or reset your master password for you\./)
@@ -508,12 +523,29 @@ test('support guides use the shared anchor clearance below the two row header', 
   assert.doesNotMatch(css, /\.guide\s*\{[^}]*scroll-margin-top/)
 })
 
+test('both systems offer the same release, and every download names it', async () => {
+  const files = [await read('lib', 'latest-release.json'), await read('lib', 'latest-release-linux.json')].map(text => JSON.parse(text))
+  const { version } = files[0]
+  const artifacts = files.flatMap(file => file.artifacts)
+  assert.equal(artifacts.length, 4)
+  assert.equal(new Set(artifacts.map(artifact => artifact.sha256)).size, 4)
+  for (const file of files) {
+    assert.equal(file.version, version, file.platform)
+    assert.ok(file.releaseNotesUrl.endsWith(`/v${version}`), file.platform)
+    assert.ok(file.artifacts.some(artifact => artifact.url === file.url && artifact.sha256 === file.sha256), file.platform)
+  }
+  for (const { name, url } of artifacts) {
+    assert.match(name, new RegExp(`^Sesame[-_]${version.replaceAll('.', '\\.')}[-_]`))
+    assert.ok(url.endsWith(`/v${version}/${name}`), name)
+  }
+})
+
 test('the changelog lists the current desktop release first and describes every version', async () => {
   const versions = JSON.parse(await read('lib', 'release-history.json'))
   const latest = JSON.parse(await read('lib', 'latest-release.json'))
   assert.equal(versions[0].version, latest.version)
   const published = [
-    '0.8.2', '0.8.1', '0.8.0', '0.7.1', '0.7.0', '0.6.0', '0.5.3', '0.5.2', '0.5.1', '0.4.3', '0.4.1',
+    '0.9.0', '0.8.2', '0.8.1', '0.8.0', '0.7.1', '0.7.0', '0.6.0', '0.5.3', '0.5.2', '0.5.1', '0.4.3', '0.4.1',
     '0.3.0', '0.2.5', '0.2.4', '0.2.3', '0.2.2', '0.2.1', '0.2.0', '0.1.1', '0.1.0',
   ]
   assert.deepEqual(versions.slice(-published.length).map(entry => entry.version), published)
@@ -527,7 +559,7 @@ test('the changelog lists the current desktop release first and describes every 
       assert.equal(compareReleaseVersions(previous.version, entry.version), 1, entry.version)
     }
     assert.ok(entry.title?.trim(), entry.version)
-    assert.ok(entry.changes.length && entry.changes.every(line => line.trim().endsWith('.')), entry.version)
+    assert.ok(entry.changes.length && entry.changes.every(line => /[.!]$/.test(line.trim())), entry.version)
   }
   for (const page of ['HomePage', 'ReleasesPage']) {
     assert.match(await read('pages', page + '.svelte'), /<Changelog\b/)
@@ -765,6 +797,74 @@ test('the changelog cutoff excludes the chosen version and preserves all release
   assert.deepEqual(releasesSince(history, 'unknown'), original)
   assert.deepEqual(releasesSince(history, ''), original)
   assert.deepEqual(releasesSince([], ''), [])
+})
+
+test('the full notes cover every version and use only formatting the page can show', async () => {
+  const history = JSON.parse(await read('lib', 'release-history.json'))
+  const notes = JSON.parse(await read('lib', 'release-notes.json'))
+  assert.deepEqual(Object.keys(notes), history.map(entry => entry.version))
+  const { noteParts } = await import('../src/lib/release-notes.ts')
+  for (const [version, groups] of Object.entries(notes)) {
+    const texts = groups.flatMap(group => group.blocks).flatMap(block => block.kind === 'list' ? block.items : [block.text])
+    assert.ok(texts.length, version)
+    for (const text of texts) {
+      assert.ok(noteParts(text).every(part => part.kind === 'code' || !/\*\*|`|\]\(/.test(part.text)), `${version}: ${text}`)
+    }
+  }
+})
+
+test('only the releases page downloads the full notes', async () => {
+  const main = await read('main.ts')
+  assert.match(main, /^if \(.*key === 'releases'\) await loadReleaseNotes\(\)\nif \(target\.hasChildNodes\(\)\) hydrate\(/m)
+  assert.doesNotMatch(await read('Changelog.svelte') + main, /release-notes\.json/)
+})
+
+test('release notes keep bold text, code and secure links and leave anything else as text', async () => {
+  const { noteParts } = await import('../src/lib/release-notes.ts')
+  assert.deepEqual(noteParts('**New!** Read `FORMAT.md` or [ask us](https://example.com/issues).'), [
+    { kind: 'strong', text: 'New!' },
+    { kind: 'text', text: ' Read ' },
+    { kind: 'code', text: 'FORMAT.md' },
+    { kind: 'text', text: ' or ' },
+    { kind: 'link', text: 'ask us', href: 'https://example.com/issues' },
+    { kind: 'text', text: '.' },
+  ])
+  for (const text of ['[run](javascript:alert(1))', '[open](http://example.com)', '<b>plain</b>', '2 * 3 ** 4']) {
+    assert.deepEqual(noteParts(text), [{ kind: 'text', text }])
+  }
+  assert.deepEqual(noteParts(''), [])
+})
+
+test('the changelog reader keeps every line and refuses what it cannot show', async () => {
+  const { parseChangelog } = await import('./parse-changelog.mjs')
+  const changelog = [
+    '# Changelog', '', 'About this file.', '',
+    '## 2.0.0', '', '**A title**', '', 'An intro on', 'two lines.', '', '### Setup', '', '1. First step', '   goes on.', '2. Second step.', '',
+    '## 1.1.0', '', '- One change', '  goes on.', '- Another.', '', 'A closing line.', '',
+    '## 1.0.1', '', 'Never published.', '', '### Sync', '', '- Faster.', '',
+    '## 1.0.0', '', '- First.', '',
+  ].join('\n')
+  assert.deepEqual(parseChangelog(changelog, ['2.0.0', '1.1.0', '1.0.0']), {
+    '2.0.0': [
+      { blocks: [{ kind: 'text', text: 'An intro on two lines.' }] },
+      { heading: 'Setup', blocks: [{ kind: 'list', ordered: true, items: ['First step goes on.', 'Second step.'] }] },
+    ],
+    '1.1.0': [
+      { blocks: [{ kind: 'list', ordered: false, items: ['One change goes on.', 'Another.'] }, { kind: 'text', text: 'A closing line.' }] },
+      { heading: '1.0.1', blocks: [{ kind: 'text', text: 'Never published.' }] },
+      { heading: 'Sync in 1.0.1', blocks: [{ kind: 'list', ordered: false, items: ['Faster.'] }] },
+    ],
+    '1.0.0': [{ blocks: [{ kind: 'list', ordered: false, items: ['First.'] }] }],
+  })
+  assert.throws(() => parseChangelog(changelog, ['3.0.0']), /no section for 3\.0\.0/)
+  for (const body of ['', '\n**Only a title**\n', '\n### Fixed\n', '\n### Fixed\n\n### Added\n\n- One.\n']) {
+    assert.throws(() => parseChangelog(`## 1.0.0\n${body}`, ['1.0.0']), /empty section in 1\.0\.0/, body)
+  }
+  assert.throws(() => parseChangelog('## 1.1.0\n\n- One.\n\n## 1.0.1\n\n### Fixed\n', ['1.1.0']), /empty section in 1\.0\.1/)
+  for (const line of ['#### Deeper', '| a | b |', '```', '~~~text', '  ```js', '- ~~~', '- ```js', '1. ```', '-', '-   ', '2.', '<img src=x>', '![a](https://example.com/a.png)', '> quote', '* star']) {
+    assert.throws(() => parseChangelog(`## 1.0.0\n\n${line}\n`, ['1.0.0']), /cannot show/, line)
+  }
+  assert.throws(() => parseChangelog('## 1.0.0\n\n- one\n  - nested\n', ['1.0.0']), /cannot show/)
 })
 
 test('homepage headlines link to the matching entry in the full changelog', async () => {

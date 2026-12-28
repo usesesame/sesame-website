@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.9.0",
+    "publishedAt": "2026-12-27",
+    "title": "Sesame goes native!",
+    "changes": [
+      "Every screen is rebuilt with a brand new look, and the web browser engine inside is gone!",
+      "Make Home yours! Move, resize or hide its sections.",
+      "The Linux AppImage is over 6 times smaller! It went from 92 MB to 15 MB.",
+      "Your vault and paired browsers come right along! Your settings do too if you update from 0.8.2."
+    ]
+  },
+  {
     "version": "0.8.2",
     "publishedAt": "2026-12-25",
     "title": "A new key when a device leaves Sync",

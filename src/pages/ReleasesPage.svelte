@@ -66,7 +66,7 @@
       case 'rpm':
         return 'Fedora and RPM-based Linux, x86_64'
       case 'appimage':
-        return 'Needs GLib 2.80 or newer. Mark it executable and run it.'
+        return 'Needs glibc 2.39 or newer. Mark it executable and run it.'
       default:
         return format.toUpperCase()
     }
@@ -144,6 +144,9 @@
   {#if anyAvailable && latest}
     <aside class="upgrade-guide" aria-labelledby="before-update">
       <h2 id="before-update">Before you update</h2>
+      <p>Back up your vault first.</p>
+      <p>If you have 0.8.1 or older, most of your settings start fresh, so check your lock and clipboard times after you update. To keep them all, install 0.8.2 and open it once first.</p>
+      <p>If your quick access shortcut stops working, choose a new one in Settings. It needs Ctrl, Alt or the Windows key with a letter, a digit or F1 to F12. Type function keys out, like Ctrl+Alt+F9. On Linux, your desktop also has to offer global shortcuts to apps.</p>
       <p>If you use Sync, update Sesame on all your devices. If one has left Sync, the others may ask you to take a new vault key. You need your master password, and each device gives you a new recovery kit to save.</p>
       <p>If you run your own server, <a href={selfHostingUrl} rel="noreferrer">update it to 0.7.5 or later</a> first. Older servers cannot answer the new identity check.</p>
       <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile once</a> to fill and save passwords.</p>
