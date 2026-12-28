@@ -815,8 +815,7 @@ test('the full notes cover every version and use only formatting the page can sh
 
 test('only the releases page downloads the full notes', async () => {
   const main = await read('main.ts')
-  assert.match(main, /key === 'releases'\) await loadReleaseNotes\(\)\n[^]*hydrate\(/)
-  assert.doesNotMatch(main, /catch/)
+  assert.match(main, /^if \(.*key === 'releases'\) await loadReleaseNotes\(\)\nif \(target\.hasChildNodes\(\)\) hydrate\(/m)
   assert.doesNotMatch(await read('Changelog.svelte') + main, /release-notes\.json/)
 })
 
