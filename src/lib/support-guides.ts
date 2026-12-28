@@ -205,9 +205,9 @@ export const supportGroups: SupportGroup[] = [
         title: 'The quick access shortcut does nothing',
         summary: 'On Linux, your desktop has to offer global shortcuts to apps.',
         steps: [
-          'Open Settings, then General. If you cannot change the quick access shortcut there, your desktop does not offer it.',
-          'Open quick access from the tray icon instead.',
-          'KDE Plasma and Hyprland offer shortcuts through their own xdg-desktop-portal package, so check that it is installed.',
+          'Update to Sesame 0.9.1 or newer. It sets the shortcut up by itself on current Hyprland versions.',
+          'Open Settings, then General. If your desktop gave the shortcut no keys, that page says so and names a command.',
+          'Bind keys to that command in your desktop\'s own settings, or open quick access from the tray icon.',
         ],
       },
     ],

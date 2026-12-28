@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.9.1",
+    "publishedAt": "2026-12-28",
+    "title": "Your tray is back!",
+    "changes": [
+      "Quick access floats over whatever you're doing! Press Esc or click beside it and it's gone.",
+      "Copying a password works on Windows!",
+      "The tray icon shows on Windows, and its menu works in Waybar!",
+      "Closing the window on Linux keeps Sesame in your tray!",
+      "Ctrl+Alt+S works on current Hyprland!"
+    ]
+  },
+  {
     "version": "0.9.0",
     "publishedAt": "2026-12-27",
     "title": "Sesame goes native!",
