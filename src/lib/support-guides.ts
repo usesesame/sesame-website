@@ -203,11 +203,11 @@ export const supportGroups: SupportGroup[] = [
       {
         key: 'wayland-shortcut',
         title: 'The quick access shortcut does nothing',
-        summary: 'On Linux, your desktop has to offer global shortcuts to apps.',
+        summary: 'On Linux, your desktop decides which keys an app gets.',
         steps: [
-          'Open Settings, then General. If you cannot change the quick access shortcut there, your desktop does not offer it.',
-          'Open quick access from the tray icon instead.',
-          'KDE Plasma and Hyprland offer shortcuts through their own xdg-desktop-portal package, so check that it is installed.',
+          'Update to Sesame 0.9.1 or newer. It sets the shortcut up by itself on current Hyprland versions.',
+          'Open Settings, then General. If something else already uses the keys, choose others there.',
+          'If your desktop gives the shortcut no keys, that page names a command. Bind keys to it in your desktop\'s own settings, or open quick access from the tray icon.',
         ],
       },
     ],
