@@ -7,7 +7,7 @@
       "Quick access floats over whatever you're doing! Press Esc or click beside it and it's gone.",
       "Copying a password works on Windows!",
       "The tray icon shows on Windows, and its menu works in Waybar!",
-      "Closing the window on Linux keeps Sesame in your tray!",
+      "Closing the window on Linux keeps Sesame in your tray, if your desktop has one!",
       "Ctrl+Alt+S works on current Hyprland!"
     ]
   },
