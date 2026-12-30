@@ -65,7 +65,7 @@ export const routes: Route[] = [
     path: '/privacy',
     key: 'privacy',
     title: 'Privacy Policy | Sesame',
-    description: 'How the Sesame website, account service, browser extension, and Android app handle data while your vault stays on your devices.',
+    description: 'How the Sesame website, account service, Mail, browser extension, and Android app handle your data, and how long we keep it.',
     index: true,
   },
   {
