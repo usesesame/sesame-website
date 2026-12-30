@@ -67,7 +67,6 @@ export type ProductFacts = {
   statusHeadline: string
   platformSummary: string
   accountPurposes: string[]
-  privacyControllerSentence: string
   termsAcceptSuffix: string
 }
 
@@ -98,8 +97,6 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
       statusHeadline: 'Public beta',
       platformSummary,
       accountPurposes,
-      privacyControllerSentence:
-        'The public beta is open to download, and we will publish the operator identity and postal address before the beta ends.',
       termsAcceptSuffix: '',
     }
   }
@@ -113,8 +110,6 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
     statusHeadline: 'Private beta',
     platformSummary,
     accountPurposes,
-    privacyControllerSentence:
-      'The beta is invite-only, and every invitation includes the operator identity and postal address until the service opens to the public.',
     termsAcceptSuffix: ' or use an invite-only beta build',
   }
 }
