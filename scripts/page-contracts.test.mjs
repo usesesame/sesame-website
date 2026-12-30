@@ -951,3 +951,14 @@ test('the privacy page explains Mail, every period and every company, and drops 
     assert.doesNotMatch(privacy, wrong)
   }
 })
+
+test('the privacy and cookie pages say what two-step sign-in stores, that the server can read the secret, and for how long', async () => {
+  const privacy = await read('pages', 'PrivacyPage.svelte')
+  const data = privacy.slice(privacy.indexOf('<div id="data">'), privacy.indexOf('<div id="mail">'))
+  assert.match(data, /the secret you share with your authenticator app/)
+  assert.match(data, /our server has the key/)
+  assert.match(data, /A hash of your recovery code/)
+  const retention = privacy.slice(privacy.indexOf('<div id="retention">'), privacy.indexOf('<div id="companies">'))
+  assert.match(retention, /Two-step sign-in data<\/strong> is deleted when you turn it off/)
+  assert.match(await read('pages', 'CookiesPage.svelte'), /<code>sesame_second_step<\/code>[^\n]*Up to 10 minutes/)
+})

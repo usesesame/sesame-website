@@ -44,7 +44,9 @@
         <li>Your username or email address, a recovery email if you add one, whether an address is verified, a salted password hash if you set a password, and the Terms and Privacy Policy versions you accepted.</li>
         <li>Your licence records, and the name, app version, system and last use of each desktop you connect.</li>
         <li>The public keys and names of your passkeys.</li>
-        <li>Session, CSRF, and passkey tokens, session times, a browser and system label such as "Firefox on Linux", and short-lived rate-limit data derived from network information.</li>
+        <li>If you turn on two-step sign-in, the secret you share with your authenticator app, when you turned it on, which code you used last, and how many wrong codes were tried. We store the secret encrypted, but our server has the key, because it needs the secret to check your codes. If you choose to sign in only with a passkey, we record that choice.</li>
+        <li>A hash of your recovery code, if you have one.</li>
+        <li>Session, CSRF, and passkey tokens, a token for a sign-in that waits for its code, session times, a browser and system label such as "Firefox on Linux", and short-lived rate-limit data derived from network information.</li>
         <li>A record of account security events, such as sign-ins and changes, and copies of the security emails, warnings, and notices about paused mail or a suspended account that we sent you or kept in your account.</li>
         <li>The text you send through the support form, which takes no attachments and rejects likely secrets before sending.</li>
         <li>A diagnostics report, only when you send one from the desktop app. It holds the app version, your system, the state of Sync and a list of event codes, and nothing from the vault.</li>
@@ -99,7 +101,8 @@
       <ul>
         <li><strong>Account records</strong> stay until you delete the account or the beta closes.</li>
         <li><strong>The beta list</strong> keeps an email address we invited until you ask us to remove it. Deleting an account with that verified address removes it too.</li>
-        <li><strong>Website sessions</strong> last up to 30 days unless you sign out or revoke them sooner. A CSRF token lasts up to one hour, and a passkey token up to ten minutes.</li>
+        <li><strong>Website sessions</strong> last up to 30 days unless you sign out or revoke them sooner. A CSRF token lasts up to one hour. A passkey token, and a sign-in that waits for its code, last up to ten minutes.</li>
+        <li><strong>Two-step sign-in data</strong> is deleted when you turn it off, use your recovery code instead of a code, or delete your account. A setup you don't finish is deleted within two hours.</li>
         <li><strong>Account security events</strong>, such as sign-ins, stay for 180 days. So do the copies of security emails, warnings and notices, and a notice about a suspension or paused mail stays longer while your account is suspended.</li>
         <li><strong>Connected desktops</strong> are removed after 90 days without use.</li>
         <li><strong>Diagnostics reports</strong> are deleted after 30 days, or after 7 days when no account sent them.</li>
@@ -142,7 +145,7 @@
       <p>Your vault lives on your own devices, and you can delete your account at any time.</p>
       <p>On a phone or computer, deleting the vault or uninstalling Sesame removes it from that device. Sesame's server never had a readable copy.</p>
       <p>To remove one device from Sync, open Sync in Settings on your computer and choose Remove next to the device. Your other devices get a new vault key, and the server deletes the copy of the vault key it held for the removed device. A record that the device was removed stays until you delete the synced vault or your account.</p>
-      <p>To delete your account, sign in to it, choose Delete account on the Overview page, type DELETE and confirm with your password, or with your passkey if you have no password. This deletes the account at once with its sessions, licences, desktop links, security events and the synced vault with every linked device. It also deletes your support requests, including ones you sent from your verified address without signing in.</p>
+      <p>To delete your account, sign in to it, choose Delete account on the Overview page, type DELETE and confirm with your password, or with your passkey if you have no password. If two-step sign-in is on, you also enter a code. This deletes the account at once with its sessions, licences, desktop links, security events and the synced vault with every linked device. It also deletes your support requests, including ones you sent from your verified address without signing in.</p>
       <p>If you use Sesame Mail, your messages, addresses and keys are deleted too, normally within a day.</p>
       <p>You can also email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> and we delete it for you and reply within one month.</p>
       <p>An abuse report we passed to the authorities stays until we release it. Account emails already in the mail queue are sent or dropped within 7 days, and the server deletes them 7 days after that. The staff audit log keeps the account's ID next to any action staff took on the account, because entries in that log can't be changed or removed. If we invited you to the beta, an older entry in that log can still hold your email address.</p>
@@ -151,7 +154,7 @@
     <div id="contact">
       <h2>Contact and changes</h2>
       <p>Send privacy questions and requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> or use the <a href="/support">support page</a>. Before a material change applies to existing accounts, we will publish the new version and highlight what changed.</p>
-      <p>This version names who runs Sesame and adds Sesame Mail, diagnostics reports, backups, logs, Backblaze and the spam blocklists. It also corrects how long we keep support requests.</p>
+      <p>This version names who runs Sesame and adds Sesame Mail, diagnostics reports, two-step sign-in, recovery codes, backups, logs, Backblaze and the spam blocklists. It also corrects how long we keep support requests.</p>
       <p class="doc-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED}.</p>
     </div>
   </article>
