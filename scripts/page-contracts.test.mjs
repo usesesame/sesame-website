@@ -81,7 +81,7 @@ test('the privacy page has a Delete your data section right after Your rights, f
   const section = privacy.slice(remove, contact)
   assert.match(section, /<h2>Delete your data<\/h2>/)
   assert.match(section, /choose Remove next to the device/)
-  assert.match(section, /choose Delete account on the Overview page, enter your password and type DELETE/)
+  assert.match(section, /choose Delete account on the Overview page, type DELETE and confirm with your password, or with your passkey if you have no password/)
   assert.match(section, /the synced vault with every linked device/)
   assert.match(section, /<a href=\{`mailto:\$\{privacyEmail\}`\}>\{privacyEmail\}<\/a>/)
   assert.match(privacy, /<a href="#rights">Your rights<\/a>\n\s*<a href="#delete">Delete your data<\/a>/)
@@ -232,7 +232,7 @@ test('the pricing page offers a download only while downloads are open and says 
 
 test('the privacy page covers the Android app in its scope, its contents and its own section', async () => {
   const privacy = await read('pages', 'PrivacyPage.svelte')
-  assert.match(privacy, /Applies to \{siteHost\}, the Sesame website account, the Sesame browser extension, and the Sesame Android app/)
+  assert.match(privacy, /Applies to \{siteHost\}, the Sesame website account, Sesame Mail, the Sesame browser extension, and the Sesame Android app/)
   assert.match(privacy, /<a href="#extension">Browser extension<\/a>\n\s*<a href="#android">Android app<\/a>/)
   const extension = privacy.indexOf('<div id="extension">')
   const android = privacy.indexOf('<div id="android">')
@@ -919,4 +919,35 @@ test('links to desktop packages respond to keyboard focus and hover without shif
   assert.doesNotMatch(css, /platform-list[^{}]+strong [^{]*\{[^}]*translate:/)
   assert.match(await read('pages','HomePage.svelte'), /href="\/releases#windows"[\s\S]*href="\/releases#linux"/)
   assert.match(await read('pages','ReleasesPage.svelte'), /id=\{group.platform\}/)
+})
+
+test('the privacy page explains Mail, every period and every company, and drops the claims that were wrong', async () => {
+  const privacy = await read('pages', 'PrivacyPage.svelte')
+  const part = (id, next) => {
+    const start = privacy.indexOf(`<div id="${id}">`)
+    const end = privacy.indexOf(`<div id="${next}">`)
+    assert.ok(start > 0 && start < end, `${id} comes before ${next}`)
+    return privacy.slice(start, end)
+  }
+  assert.match(part('controller', 'data'), /runs Sesame and the website at \{siteHost\}, and is the data controller for your website account and Sesame Mail/)
+  const data = part('data', 'mail')
+  assert.match(data, /username or email address, a recovery email if you add one/)
+  assert.match(data, /name, app version, system and last use of each desktop/)
+  assert.match(data, /A diagnostics report, only when you send one/)
+  const mail = part('mail', 'extension')
+  assert.match(mail, /the server can read it while sending it/)
+  assert.match(mail, /Mail encrypts the copy in your Sent folder/)
+  assert.match(mail, /We never receive the passphrase/)
+  const retention = part('retention', 'companies')
+  for (const period of [/90 days without use/, /deleted after 30 days, or after 7 days when no account sent them/, /deleted 90 days after they close/, /closes after 14 days, and any other closes after 60 days/, /stay for 180 days/, /Trash is emptied after 30 days/, /log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /backup before each server update, and those have no fixed end/]) {
+    assert.match(retention, period)
+  }
+  const companies = part('companies', 'transfers')
+  for (const name of ['Hetzner Online GmbH', 'Backblaze, Inc.', 'Cloudflare, Inc.', 'Spamhaus', 'SpamCop', 'Barracuda', 'Mailspike', 'Validity', 'SpamEatingMonkey', 'VirusFree', 'blocklist.de', 'DNSWL', 'SURBL', 'URIBL', 'MSBL']) {
+    assert.ok(companies.includes(name), name)
+  }
+  assert.match(part('delete', 'contact'), /your messages, addresses and keys are deleted too, normally within a day/)
+  for (const wrong of [/no others/, /no automatic expiry/, /until you ask us to delete it/, /forwards mail/, /doesn't delete messages stored in Sesame Mail/]) {
+    assert.doesNotMatch(privacy, wrong)
+  }
 })
