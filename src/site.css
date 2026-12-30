@@ -193,7 +193,7 @@ h1 .mono, h3 .mono, .release-history strong .mono { font-size: .8em; font-weight
 .legal-hero .page-meta a { color: var(--accent-link); font-weight: var(--weight-medium); }
 
 .cookie-table { margin: var(--space-4) 0; overflow: clip; }
-.cookie-row { display: grid; grid-template-columns: 1.1fr 2fr 1.1fr 1.2fr; gap: 18px; padding: 13px 18px; font-size: var(--type-ui); }
+.cookie-row { display: grid; grid-template-columns: 11em 1.9fr 1.1fr 1.1fr; gap: 18px; padding: 13px 18px; font-size: var(--type-ui); }
 .cookie-row + .cookie-row { border-top: 1px solid var(--border-soft); }
 .cookie-row span { color: var(--text-muted); line-height: 1.5; }
 .cookie-head { background: var(--surface-inset); }
