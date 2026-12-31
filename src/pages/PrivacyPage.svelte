@@ -154,7 +154,7 @@
     <div id="contact">
       <h2>Contact and changes</h2>
       <p>Send privacy questions and requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> or use the <a href="/support">support page</a>. Before a material change applies to existing accounts, we will publish the new version and highlight what changed.</p>
-      <p>This version names who runs Sesame and adds Sesame Mail, diagnostics reports, two-step sign-in, recovery codes, backups, logs, Backblaze and the spam blocklists. It also corrects how long we keep support requests.</p>
+      <p>This version names who runs Sesame and adds Sesame Mail, diagnostics reports, two-step sign-in, recovery codes, backups, logs, Backblaze and the spam blocklists. It also corrects how long we keep support requests, and says which subjects and drafts are stored encrypted and which mail our server can still read.</p>
       <p class="doc-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED}.</p>
     </div>
   </article>
