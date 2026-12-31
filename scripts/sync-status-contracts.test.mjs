@@ -4,6 +4,8 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
+import { pricingFaqEntries, productFacts } from '../src/lib/product-facts.ts'
+import { parseProductStatus } from '../src/lib/product-parse.ts'
 import { routes } from '../src/lib/routes.ts'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -45,6 +47,26 @@ test('every page that states Sync availability reads the shared fact', async () 
       /facts\.syncAvailable|facts\.syncAvailabilitySentence/,
       `${page} states Sync availability independently of the published status`,
     )
+  }
+})
+
+test('turning Sync on for testers announces it as open by invitation', async () => {
+  const saved = JSON.parse(await read('src', 'lib', 'product-status.json'))
+  const facts = productFacts(parseProductStatus({ ...saved, cloudSyncAvailable: true }))
+  assert.equal(facts.syncAvailable, true)
+  assert.match(facts.syncAvailabilitySentence, /by invitation/)
+
+  const answers = new Map(pricingFaqEntries(true).map((entry) => [entry.question, entry.answer]))
+  assert.match(answers.get('Can I sync without paying?'), /by invitation/)
+  assert.match(answers.get('Why does Sesame Sync cost money?'), /hosted Sync is planned at/)
+
+  for (const page of ['HomePage', 'SupportPage', 'RoadmapPage']) {
+    const source = await read('src', 'pages', `${page}.svelte`)
+    const announcements = [...source.matchAll(/facts\.syncAvailable\s*\?\s*'([^']+)'|\{#if facts\.syncAvailable\}([^]*?)\{:else\}/g)]
+    assert.ok(announcements.length > 0, `${page} no longer says what changes when Sync is on`)
+    for (const [, short, long] of announcements) {
+      assert.match(short ?? long, /invit/i, `${page} announces hosted Sync without saying it is by invitation`)
+    }
   }
 })
 

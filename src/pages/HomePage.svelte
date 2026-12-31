@@ -242,7 +242,7 @@
 <section id="download" class="closing">
   <div class="closing-copy">
     <h2 class="section-heading">Download Sesame</h2>
-    <p class="lede">Free and open source for Windows and Linux.{facts.syncAvailable ? ' Hosted Sync is open.' : ''}</p>
+    <p class="lede">Free and open source for Windows and Linux.{facts.syncAvailable ? ' Hosted Sync is open by invitation.' : ''}</p>
     <p class="closing-aside">The Android app is coming to an android near you!</p>
     <div class="hero-actions">
       {#if facts.publicDownload}

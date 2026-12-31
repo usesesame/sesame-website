@@ -84,7 +84,7 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
   const accountPurposes = status?.accountPurposes ?? []
   const syncAvailable = status?.cloudSyncAvailable === true
   const syncAvailabilitySentence = syncAvailable
-    ? 'Hosted Sync is available for accounts that have it enabled.'
+    ? 'Hosted Sync is open by invitation while we test it.'
     : 'Hosted Sync is not available yet, but Sync itself is in the latest desktop release.'
 
   if (status?.publicDownload) {
@@ -130,16 +130,15 @@ export function pricingFaqEntries(syncAvailable: boolean): PricingFaqEntry[] {
     },
     {
       question: 'Why does Sesame Sync cost money?',
-      answer: syncAvailable
-        ? `Running Sync servers costs money, so hosted Sync costs ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`
-        : `Running Sync servers costs money, so hosted Sync is planned at ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`,
+      answer:
+        `Running Sync servers costs money, so hosted Sync is planned at ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`,
     },
     {
       question: 'Can I sync without paying?',
       answer: syncAvailable
-        ? 'Yes. The Sync server is open source under the AGPL, so you can host it yourself for free. Sesame Sync is for people who want us to run it.'
+        ? 'Yes. The Sync server is open source under the AGPL, so you can host it yourself for free today. Hosted Sync on our servers is open by invitation.'
         : 'Yes. The Sync server is open source under the AGPL, so you can host it yourself for free today. Hosted Sync on our servers is not open yet.',
-      syncInterestLink: !syncAvailable,
+      syncInterestLink: true,
     },
     {
       initiallyOpen: true,
