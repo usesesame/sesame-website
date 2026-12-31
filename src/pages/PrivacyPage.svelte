@@ -67,10 +67,10 @@
         <li>Your messages and folders.</li>
       </ul>
       <h3>Which messages we can read</h3>
-      <p>New mail arrives at our server in readable form unless the sender encrypted it. The server checks it for spam, then encrypts the text and attachments with your public key and stores that copy. We can't decrypt it. Without a working key, new mail to you is turned away and the sender's server tries again later. In rare cases, such as a key that expires during delivery, a message is stored readable.</p>
-      <p>Most mail you send isn't encrypted on its way, so the server can read it while sending it. If you have a Mail key, Mail encrypts the copy in your Sent folder. When it can't, it asks you before sending. Older sent mail, and mail you send from another app, can be readable in Sent. When every recipient has a key and yours is unlocked, Mail encrypts the message in your browser, so the server can't read the text or attachments at all.</p>
-      <p>Mail encrypts drafts in your browser while your key is unlocked. A draft saved without an unlocked, working key is readable on the server. The server can always see who a draft is addressed to.</p>
-      <p>Encryption doesn't cover everything. For all mail, the server can see who sent it, who receives it and when, and usually the subject.</p>
+      <p>New mail arrives at our server in readable form unless the sender encrypted it. The server checks it for spam, then encrypts the text, attachments and subject with your public key and stores that copy. We can't decrypt it. If the sender signed the mail, its subject stays readable. Without a working key, new mail to you is turned away and the sender's server tries again later. In rare cases, such as a key that expires during delivery, a message is stored readable.</p>
+      <p>Most mail you send isn't encrypted on its way, so the server can read it while sending it. If you have a Mail key, Mail encrypts the copy in your Sent folder. When it can't, it asks you before sending. Mail you send from another app can be readable in Sent. Mail from before you had a key stays readable until you encrypt it in Mail settings. When every recipient has a key and yours is unlocked, Mail encrypts the message in your browser, so the server can't read the text or attachments at all.</p>
+      <p>If you have a Mail key, Mail encrypts drafts in your browser. A file you add to a draft while your mail is locked can stay readable on the server for about a day. Without a key, drafts are readable on the server. The server can always see who a draft is addressed to.</p>
+      <p>Encryption doesn't cover everything. For all mail, the server can see who sent it, who receives it and when. It can also see the subject of mail in your Sent folder, of encrypted mail stored before we began hiding subjects, and of most mail while it arrives.</p>
       <p>Mail keeps an encrypted cache in your browser. It doesn't load remote images until you say yes.</p>
     </div>
 
@@ -154,7 +154,7 @@
     <div id="contact">
       <h2>Contact and changes</h2>
       <p>Send privacy questions and requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> or use the <a href="/support">support page</a>. Before a material change applies to existing accounts, we will publish the new version and highlight what changed.</p>
-      <p>This version names who runs Sesame and adds Sesame Mail, diagnostics reports, two-step sign-in, recovery codes, backups, logs, Backblaze and the spam blocklists. It also corrects how long we keep support requests.</p>
+      <p>This version names who runs Sesame and adds Sesame Mail, diagnostics reports, two-step sign-in, recovery codes, backups, logs, Backblaze and the spam blocklists. It also corrects how long we keep support requests, and says which subjects and drafts are stored encrypted and which mail our server can still read.</p>
       <p class="doc-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED}.</p>
     </div>
   </article>
