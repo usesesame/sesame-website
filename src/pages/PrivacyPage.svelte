@@ -46,7 +46,7 @@
         <li>The public keys and names of your passkeys.</li>
         <li>If you turn on two-step sign-in, the secret you share with your authenticator app, when you turned it on, which code you used last, and how many wrong codes were tried. We store the secret encrypted, but our server has the key, because it needs the secret to check your codes. If you choose to sign in only with a passkey, we record that choice.</li>
         <li>A hash of your recovery code, if you have one.</li>
-        <li>Session, CSRF, and passkey tokens, a token for a sign-in that waits for its code, session times, a browser and system label such as "Firefox on Linux", and short-lived rate-limit data derived from network information.</li>
+        <li>Session, CSRF, and passkey tokens, a token for a sign-in that waits for its code, sign-in times, the day a session was last used, a browser and system label such as "Firefox on Linux", and short-lived rate-limit data derived from network information.</li>
         <li>A record of account security events, such as sign-ins and changes, and copies of the security emails, warnings, and notices about paused mail or a suspended account that we sent you or kept in your account.</li>
         <li>The text you send through the support form, which takes no attachments and rejects likely secrets before sending.</li>
         <li>A diagnostics report, only when you send one from the desktop app. It holds the app version, your system, the state of Sync and a list of event codes, and nothing from the vault.</li>
@@ -62,7 +62,7 @@
         <li>Your address, aliases, custom domains and Mail settings.</li>
         <li>Your public key. When you make a key in Mail, we also store a copy of your private key, locked with your Mail passphrase before it leaves your browser. We never receive the passphrase, and turning off "Open on other devices" in Mail settings deletes the copy.</li>
         <li>A list of the keys Mail remembers for people you exchange encrypted mail with, encrypted in your browser so we can't read it.</li>
-        <li>Hashes of app passwords, with their names and when they were last used.</li>
+        <li>Hashes of app passwords, with their names and the day they were last used.</li>
         <li>Counts of the mail you sent over the last 30 days, and whether your sending is paused or limited. We use them to stop spam.</li>
         <li>Your messages and folders.</li>
       </ul>
@@ -103,7 +103,7 @@
         <li><strong>The beta list</strong> keeps an email address we invited until you ask us to remove it. Deleting an account with that verified address removes it too.</li>
         <li><strong>Website sessions</strong> last up to 30 days unless you sign out or revoke them sooner. A CSRF token lasts up to one hour. A passkey token, and a sign-in that waits for its code, last up to ten minutes.</li>
         <li><strong>Two-step sign-in data</strong> is deleted when you turn it off, use your recovery code instead of a code, or delete your account. A setup you don't finish is deleted within two hours.</li>
-        <li><strong>Account security events</strong>, such as sign-ins, stay for 180 days. So do the copies of security emails, warnings and notices, and a notice about a suspension or paused mail stays longer while your account is suspended.</li>
+        <li><strong>Account security events</strong>, such as sign-ins, stay for 90 days. Copies of security emails, warnings and notices stay for 180 days, and a notice about a suspension or paused mail stays longer while your account is suspended.</li>
         <li><strong>Connected desktops</strong> are removed after 90 days without use.</li>
         <li><strong>Diagnostics reports</strong> are deleted after 30 days, or after 7 days when no account sent them.</li>
         <li><strong>Support requests</strong> are deleted 90 days after they close. A request waiting for your reply closes after 14 days, and any other closes after 60 days without activity.</li>
