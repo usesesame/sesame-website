@@ -35,8 +35,8 @@ async function openSite() {
   const { productState } = await server.ssrLoadModule('/src/lib/product-state.svelte.ts')
   const saved = productState.status
   const plans = productState.plans
-  const pageText = async (cloudSyncAvailable) => {
-    productState.status = { ...saved, cloudSyncAvailable }
+  const pageText = async (cloudSyncAvailable, registrationMode) => {
+    productState.status = { ...saved, cloudSyncAvailable, registrationMode }
     productState.plans = plans.map((plan) => ({ ...plan, available: true }))
     const pages = {}
     for (const path of ['/', '/pricing', '/roadmap', '/support', '/privacy', '/security']) {
@@ -65,14 +65,9 @@ test('the Sync section reports the availability the service publishes', async ()
     /cloudSyncAvailable === true/,
     'the shared Sync fact no longer comes from the product status endpoint',
   )
-  assert.match(
-    facts,
-    /syncAvailabilitySentence = syncAvailable\s*\?\s*'([^']+)'\s*:\s*'([^']+)'/,
-    'the shared Sync sentence no longer chooses between two pieces of wording from the published field',
-  )
-  const branch = facts.match(/syncAvailabilitySentence = syncAvailable\s*\?\s*'([^']+)'\s*:\s*'([^']+)'/)
-  assert.notEqual(branch[1], branch[2], 'the shared Sync sentence renders the same wording for available and unavailable states')
-  assert.match(branch[2], /not available|disabled/i, 'the unavailable branch must say Sync is unavailable, not available')
+  const sentence = (cloudSyncAvailable) => productFacts({ cloudSyncAvailable }).syncAvailabilitySentence
+  assert.notEqual(sentence(true), sentence(false), 'the shared Sync sentence renders the same wording for available and unavailable states')
+  assert.match(sentence(false), /not available/i, 'the unavailable branch must say Sync is unavailable, not available')
 })
 
 test('every page that states Sync availability reads the shared fact', async () => {
@@ -80,36 +75,63 @@ test('every page that states Sync availability reads the shared fact', async () 
     const source = await read('src', 'pages', `${page}.svelte`)
     assert.match(
       source,
-      /facts\.syncAvailable|facts\.syncAvailabilitySentence/,
+      /facts\.syncAvailable|facts\.syncAvailabilitySentence|facts\.hostedSync/,
       `${page} states Sync availability independently of the published status`,
     )
   }
 })
 
-test('turning Sync on for testers announces it as open by invitation', async () => {
+test('hosted Sync is free, and the wording follows who can sign up', async () => {
   const saved = JSON.parse(await read('src', 'lib', 'product-status.json'))
-  const facts = productFacts(parseProductStatus({ ...saved, cloudSyncAvailable: true }))
-  assert.equal(facts.syncAvailable, true)
-  assert.match(facts.syncAvailabilitySentence, /by invitation/)
-
-  const answers = new Map(pricingFaqEntries(true).map((entry) => [entry.question, entry.answer]))
-  assert.match(answers.get('Can I sync without paying?'), /by invitation/)
-  assert.match(answers.get('Why does Sesame Sync cost money?'), /hosted Sync is planned at/)
+  for (const [registrationMode, expected] of [['closed', /free for existing accounts\. New sign-ups are closed/], ['invite', /free and open by invitation/], ['public', /free with a Sesame account/]]) {
+    const facts = productFacts(parseProductStatus({ ...saved, cloudSyncAvailable: true, registrationMode }))
+    assert.match(facts.syncAvailabilitySentence, expected)
+  }
+  assert.doesNotMatch(JSON.stringify(pricingFaqEntries), /invitation|not open|closed/i)
+  assert.doesNotMatch(routes.find((route) => route.path === '/pricing').description, /use our/i)
+  const answers = new Map(pricingFaqEntries.map((entry) => [entry.question, entry.answer]))
+  assert.match(answers.get('Is Sync free too?'), /^Yes\./)
+  assert.match(answers.get('Will hosted Sync stay free?'), /cannot promise/)
 })
 
-test('each page shows the hosted Sync availability the service reports', async () => {
+test('each page shows the hosted Sync availability and price the service reports', async () => {
   const { server, pageText } = await openSite()
   try {
-    const open = await pageText(true)
-    const closed = await pageText(false)
-    for (const path of ['/', '/pricing', '/roadmap']) assert.match(open[path], /by invitation/i, path)
-    for (const path of ['/pricing', '/roadmap', '/privacy', '/security']) assert.doesNotMatch(open[path], /hosted Sync is not|not open yet|does not offer it yet/i, path)
-    for (const path of Object.keys(closed)) assert.doesNotMatch(closed[path], /by invitation/i, path)
-    assert.match(closed['/pricing'], /Not open yet/)
-    for (const pages of [open, closed]) {
-      assert.match(pages['/pricing'], /Tell us you want Sync/)
-      assert.match(pages['/pricing'], /You cannot pay for Sync yet/)
-      assert.doesNotMatch(pages['/pricing'], /Set up Sync/)
+    const open = await pageText(true, 'public')
+    const invited = await pageText(true, 'invite')
+    const closed = await pageText(true, 'closed')
+    const unavailable = []
+    for (const mode of ['closed', 'invite', 'public']) unavailable.push(await pageText(false, mode))
+
+    for (const path of ['/', '/pricing', '/roadmap']) {
+      assert.match(invited[path], /by invitation/i, path)
+    }
+    for (const path of ['/', '/roadmap']) {
+      assert.match(open[path], /free with a Sesame account/, path)
+      assert.match(closed[path], /free for existing accounts\. New sign-ups are closed/, path)
+    }
+    for (const pages of [open, invited, closed]) {
+      for (const path of ['/pricing', '/roadmap', '/privacy', '/security']) assert.doesNotMatch(pages[path], /hosted Sync is not|not open yet|does not offer it yet/i, path)
+    }
+    for (const pages of [open, closed, ...unavailable]) {
+      for (const path of Object.keys(pages)) assert.doesNotMatch(pages[path], /by invitation|for an invitation|the people we invite/i, path)
+    }
+    for (const pages of [invited, closed, ...unavailable]) assert.doesNotMatch(pages['/pricing'], /Create an account/)
+    for (const pages of [open, invited, ...unavailable]) {
+      for (const path of Object.keys(pages)) assert.doesNotMatch(pages[path], /sign-ups? (are )?closed/i, path)
+    }
+    assert.match(closed['/pricing'], /Sign-up closed/)
+    assert.match(closed['/roadmap'], /run one\. It is free for existing accounts, and new sign-ups are closed\./)
+    assert.match(invited['/roadmap'], /run one\. It is free, and open to the people we invite while we test it\./)
+    assert.match(closed['/pricing'], /Read about Sync/)
+    assert.match(invited['/pricing'], /Ask for an invitation/)
+    assert.match(open['/pricing'], /href="https:\/\/account\.test\.invalid\/register"[^>]*>Create an account/)
+    for (const pages of unavailable) {
+      assert.match(pages['/pricing'], /Not open yet/)
+      assert.match(pages['/roadmap'], /Hosted Sync is not available yet/)
+    }
+    for (const pages of [open, invited, closed, ...unavailable]) {
+      for (const path of ['/', '/pricing', '/roadmap', '/support']) assert.doesNotMatch(pages[path], /(€|EUR )([1-9]|0[.,]0*[1-9])|cannot pay|stop paying|planned price/i, path)
       assert.match(pages['/roadmap'], /self-hosting guide/)
     }
   } finally {

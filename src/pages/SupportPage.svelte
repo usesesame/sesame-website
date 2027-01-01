@@ -95,7 +95,7 @@
       },
       {
         text: facts.syncAvailable
-          ? 'Hosted Sync is open by invitation. Everyone else can use their own server.'
+          ? `${facts.syncAvailabilitySentence} You can also use your own server.`
           : 'For now, Sync requires your own server.',
         label: 'Sync availability',
         href: '/roadmap#sync',

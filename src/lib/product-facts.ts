@@ -2,9 +2,7 @@ import type { ProductPlan, ProductStatus } from './product'
 
 export const IMPORT_FORMAT_COUNT = 15
 
-export const SYNC_PRICES = { monthly: 1, annual: 10, currency: 'EUR' } as const
-
-export type FeatureIconName = 'vault' | 'import' | 'card' | 'shield' | 'key' | 'archive' | 'lock' | 'monitor' | 'versions' | 'file-key' | 'server' | 'cloud'
+export type FeatureIconName = 'vault' | 'import' | 'card' | 'shield' | 'key' | 'archive' | 'lock' | 'monitor' | 'versions' | 'server' | 'cloud'
 export type PlanFeature = { icon: FeatureIconName; label: string }
 
 export const planFeatures: ReadonlyMap<string, PlanFeature[]> = new Map([
@@ -27,7 +25,6 @@ export const planFeatures: ReadonlyMap<string, PlanFeature[]> = new Map([
       { icon: 'lock', label: 'End-to-end encryption' },
       { icon: 'monitor', label: 'Device approval' },
       { icon: 'versions', label: 'Conflict review' },
-      { icon: 'file-key', label: 'Local access if you cancel' },
     ],
   ],
 ])
@@ -49,18 +46,27 @@ export const fallbackPlans: ProductPlan[] = [
   withSiteWording({
     id: 'sync',
     name: 'Sesame Sync',
-    price: SYNC_PRICES.monthly.toFixed(2),
-    annualPrice: SYNC_PRICES.annual.toFixed(2),
-    billing: 'monthly',
-    available: false,
+    price: '0',
+    billing: 'none',
+    available: true,
     description: '',
     includes: [],
   }),
 ]
 
+export type HostedSync = 'unavailable' | 'closed' | 'invite' | 'public'
+
+const hostedSyncSentences: Record<HostedSync, string> = {
+  unavailable: 'Hosted Sync is not available yet, but Sync itself is in the latest desktop release.',
+  closed: 'Hosted Sync is free for existing accounts. New sign-ups are closed.',
+  invite: 'Hosted Sync is free and open by invitation while we test it.',
+  public: 'Hosted Sync is free with a Sesame account.',
+}
+
 export type ProductFacts = {
   publicDownload: boolean
   syncAvailable: boolean
+  hostedSync: HostedSync
   syncAvailabilitySentence: string
   betaLabel: string
   betaSentence: string
@@ -70,12 +76,6 @@ export type ProductFacts = {
   termsAcceptSuffix: string
 }
 
-export function syncPricePhrase(style: 'symbol' | 'code'): string {
-  return style === 'symbol'
-    ? `€${SYNC_PRICES.monthly} a month or €${SYNC_PRICES.annual} a year`
-    : `EUR ${SYNC_PRICES.monthly} a month or EUR ${SYNC_PRICES.annual} a year`
-}
-
 export function productFacts(status: ProductStatus | null): ProductFacts {
   const platforms = status?.platforms?.length ? status.platforms : ['windows']
   const platformSummary = platforms
@@ -83,14 +83,14 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
     .join(', ')
   const accountPurposes = status?.accountPurposes ?? []
   const syncAvailable = status?.cloudSyncAvailable === true
-  const syncAvailabilitySentence = syncAvailable
-    ? 'Hosted Sync is open by invitation while we test it.'
-    : 'Hosted Sync is not available yet, but Sync itself is in the latest desktop release.'
+  const hostedSync = syncAvailable ? status.registrationMode ?? 'invite' : 'unavailable'
+  const syncAvailabilitySentence = hostedSyncSentences[hostedSync]
 
   if (status?.publicDownload) {
     return {
       publicDownload: true,
       syncAvailable,
+      hostedSync,
       syncAvailabilitySentence,
       betaLabel: 'Public beta',
       betaSentence: 'Sesame is a public beta.',
@@ -104,6 +104,7 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
   return {
     publicDownload: false,
     syncAvailable,
+    hostedSync,
     syncAvailabilitySentence,
     betaLabel: 'Private beta',
     betaSentence: 'Sesame is a private beta.',
@@ -117,34 +118,29 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
 export type PricingFaqEntry = {
   question: string
   answer: string
-  syncInterestLink?: boolean
   initiallyOpen?: boolean
 }
 
-export function pricingFaqEntries(syncAvailable: boolean): PricingFaqEntry[] {
-  return [
-    {
-      question: 'What is free?',
-      answer:
-        'The whole app is free, including vault access, imports, 2FA, security checks, Windows Hello and PIN unlock, backup, restore, export, and recovery. It is open source under the AGPL.',
-    },
-    {
-      question: 'Why does Sesame Sync cost money?',
-      answer:
-        `Running Sync servers costs money, so hosted Sync is planned at ${syncPricePhrase('symbol')}. Our servers store only encrypted vault data that they cannot read.`,
-    },
-    {
-      question: 'Can I sync without paying?',
-      answer: syncAvailable
-        ? 'Yes. The Sync server is open source under the AGPL, so you can host it yourself for free today. Hosted Sync on our servers is open by invitation.'
-        : 'Yes. The Sync server is open source under the AGPL, so you can host it yourself for free today. Hosted Sync on our servers is not open yet.',
-      syncInterestLink: true,
-    },
-    {
-      initiallyOpen: true,
-      question: 'What happens if I stop paying, or Sesame shuts down?',
-      answer:
-        'Your vault stays on your computer and keeps working offline with your master password, recovery kit, PIN, or Windows Hello.',
-    },
-  ]
-}
+export const pricingFaqEntries: PricingFaqEntry[] = [
+  {
+    question: 'What is free?',
+    answer:
+      'The whole app is free, including vault access, imports, 2FA, security checks, Windows Hello and PIN unlock, backup, restore, export, and recovery. It is open source under the AGPL.',
+  },
+  {
+    question: 'Is Sync free too?',
+    answer:
+      'Yes. Hosted Sync on our servers is free, and this page shows if it is open. The Sync server is open source under the AGPL, so you can also host it yourself.',
+  },
+  {
+    question: 'Will hosted Sync stay free?',
+    answer:
+      'We cannot promise that, because running servers costs money. If it changes, we will tell you first, and you can move to your own server for free.',
+  },
+  {
+    initiallyOpen: true,
+    question: 'What happens if Sesame shuts down?',
+    answer:
+      'Your vault stays on your computer and keeps working offline with your master password, recovery kit, PIN, or Windows Hello.',
+  },
+]
