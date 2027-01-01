@@ -112,7 +112,7 @@ test('each page shows the hosted Sync availability and price the service reports
     assert.match(invited['/pricing'], /Ask for an invitation/)
     assert.match(open['/pricing'], /href="https:\/\/account\.test\.invalid\/register"[^>]*>Create an account/)
     for (const pages of [open, invited, closed]) {
-      for (const path of ['/', '/pricing', '/roadmap', '/support']) assert.doesNotMatch(pages[path], /€[1-9]|EUR [1-9]|cannot pay|stop paying|planned price/i, path)
+      for (const path of ['/', '/pricing', '/roadmap', '/support']) assert.doesNotMatch(pages[path], /(€|EUR )([1-9]|0[.,]0*[1-9])|cannot pay|stop paying|planned price/i, path)
       assert.match(pages['/roadmap'], /self-hosting guide/)
     }
   } finally {
