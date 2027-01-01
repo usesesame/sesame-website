@@ -942,7 +942,7 @@ test('the privacy page explains Mail, every period and every company, and drops 
   assert.match(mail, /Mail encrypts the copy in your Sent folder/)
   assert.match(mail, /We never receive the passphrase/)
   const retention = part('retention', 'companies')
-  for (const period of [/90 days without use/, /deleted after 30 days, or after 7 days when no account sent them/, /deleted 90 days after they close/, /closes after 14 days, and any other closes after 60 days/, /stay for 180 days/, /Trash is emptied after 30 days/, /log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /backup before each server update\. We delete those after 90 days, except the newest one/]) {
+  for (const period of [/90 days without use/, /deleted after 30 days, or after 7 days when no account sent them/, /deleted 90 days after they close/, /closes after 14 days, and any other closes after 60 days/, /stay for 180 days/, /Trash is emptied after 30 days/, /log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /backup before each server update\. We delete those after 90 days, except the newest one and any we still need to undo an update\./]) {
     assert.match(retention, period)
   }
   const companies = part('companies', 'transfers')
@@ -1002,9 +1002,10 @@ test('the terms say how to report and complain, when an account is restricted, a
 
 test('the privacy policy says what hosted Sync stores and for how long, the age limit, and where to complain', async () => {
   const privacy = await read('pages', 'PrivacyPage.svelte')
-  for (const fact of [/Up to two encrypted copies of your vault/, /For a short time, a copy of the vault key that only one device can open/, /Only a device that is already in Sync can let a new one in/, /up to 10,000 change records/, /how many devices you have, when they sync and how large the encrypted vault is/, /A synced vault<\/strong> stays until you delete it, delete your account, or the last device leaves Sync/, /After a device is removed or leaves, or you change the vault key, the next upload deletes all older copies/, /When the last device leaves Sync, the whole synced vault is deleted/, /Mail addresses on Sesame's own domains<\/strong> are never given to someone else/, /doesn't cover addresses on a domain you bring yourself/, /at least 14 to create an account/, /State Data Protection Inspectorate/]) {
+  for (const fact of [/Up to two encrypted copies of your vault/, /<li>Each device's public keys, the time it was added, and its name in encrypted form\.<\/li>/, /A copy of the vault key for each device that still has to receive it, which only that device can open\. We keep it until the device confirms that it has the key, the key changes again, or the synced vault is deleted\./, /Only a device that is already in Sync can let a new one in/, /up to 10,000 change records/, /how many devices you have, when they sync and how large the encrypted vault is/, /A synced vault<\/strong> stays until you delete it, delete your account, or the last device leaves Sync/, /After a device is removed or leaves, or you change the vault key, the next upload deletes all older copies/, /When the last device leaves Sync, the whole synced vault is deleted/, /Mail addresses on Sesame's own domains<\/strong> are never given to someone else, so we keep a hash of each claimed name for good\./, /doesn't cover addresses on a domain you bring yourself/, /at least 14 to create an account/, /State Data Protection Inspectorate/]) {
     assert.match(privacy, fact)
   }
+  assert.equal(privacy.match(/copy of the vault key/g).length, 1)
 })
 
 test('the privacy and cookie pages say what two-step sign-in stores, that the server can read the secret, and for how long', async () => {

@@ -64,7 +64,7 @@
       <ul>
         <li>Up to two encrypted copies of your vault. Your devices hold the key, so we can't read them.</li>
         <li>Each device's public keys, the time it was added, and its name in encrypted form.</li>
-        <li>For a short time, a copy of the vault key that only one device can open. It's there while a new device joins or while a device still has to take over a new key, and we delete it once that device has the key.</li>
+        <li>A copy of the vault key for each device that still has to receive it, which only that device can open. We keep it until the device confirms that it has the key, the key changes again, or the synced vault is deleted.</li>
         <li>A signed list of devices you added or removed and of key changes, and up to 10,000 change records. A record holds the time, the device, the size of the vault copy and a signature.</li>
         <li>The latest change each device has seen, and when.</li>
       </ul>
@@ -130,7 +130,7 @@
         <li><strong>Usernames and Mail addresses on Sesame's own domains</strong> are never given to someone else, so we keep a hash of each claimed name for good. This doesn't cover addresses on a domain you bring yourself.</li>
         <li><strong>The mail server's log</strong> is deleted after 90 days. It holds the connecting IP address, the sender and recipient addresses and the time, and no subject or text.</li>
         <li><strong>The account service's log</strong> holds the time, the kind of request and the result, without your name, address or IP address. It's deleted when it reaches a size limit, not after a fixed time.</li>
-        <li><strong>Backups</strong> are made every night and encrypted. The 14 newest stay on our servers. Copies stored elsewhere are deleted within 92 days, so something you delete can stay in a backup for that long. We also make an encrypted backup before each server update. We delete those after 90 days, except the newest one, which we always keep.</li>
+        <li><strong>Backups</strong> are made every night and encrypted. The 14 newest stay on our servers. Copies stored elsewhere are deleted within 92 days, so something you delete can stay in a backup for that long. We also make an encrypted backup before each server update. We delete those after 90 days, except the newest one and any we still need to undo an update.</li>
       </ul>
     </div>
 
