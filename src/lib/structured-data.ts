@@ -1,4 +1,4 @@
-import { IMPORT_FORMAT_COUNT, pricingFaqEntries } from './product-facts'
+import { IMPORT_FORMAT_COUNT, pricingFaqEntries, productFacts } from './product-facts'
 import { isDownloadable, parseProductRelease, parseProductStatus } from './product-parse'
 import { discordUrl, sourceOrg } from './source-links'
 import { supportGroups } from './support-guides'
@@ -90,7 +90,7 @@ export function pricingFaqPage(origin: string) {
       breadcrumbList(origin, '/pricing', 'Pricing'),
       {
         '@type': 'FAQPage',
-        mainEntity: pricingFaqEntries(status?.cloudSyncAvailable === true).map((entry) => ({
+        mainEntity: pricingFaqEntries(productFacts(status)).map((entry) => ({
           '@type': 'Question',
           name: entry.question,
           acceptedAnswer: { '@type': 'Answer', text: entry.answer },

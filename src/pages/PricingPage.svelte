@@ -9,8 +9,10 @@
   import { accountUrl } from '../lib/runtime-config'
 
   const facts = $derived(productFacts(productState.status))
-  const syncInterestUrl = accountUrl('/support?category=billing&intent=sync#new-request')
-  const faq = $derived(pricingFaqEntries(facts.syncAvailable))
+  const registerUrl = accountUrl('/register')
+  const syncInterestUrl = accountUrl('/support?category=sync&intent=sync#new-request')
+  const syncOpen = $derived(facts.syncAvailable && facts.signUpOpen)
+  const faq = $derived(pricingFaqEntries(facts))
 
   function euros(amount: number) {
     const cents = Math.round(amount * 100)
@@ -32,21 +34,21 @@
 
 <section class="page-hero pricing-hero">
   <h1>The app is <span class="word-free">free<svg class="free-underline" viewBox="0 0 180 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 14 C 24 4, 38 19, 60 11 C 82 3, 98 18, 122 10 C 144 3, 158 16, 176 9" pathLength="1" /></svg></span></h1>
-  <p class="intro">You can host Sync yourself for free. You only pay if you want us to run the server.</p>
+  <p class="intro">{facts.syncAvailable ? 'Sync is free too. Use our server or host your own.' : 'You can host Sync yourself for free.'}</p>
 </section>
 
 <section class="chapter price-plates" aria-label="The app and optional hosting">
   {#each productState.plans as plan (plan.id ?? plan.name)}
     <article class="price-plate">
       <h2 class="price-name">{plan.name}
-        {#if plan.id !== 'free'}
+        {#if plan.id !== 'free' && !syncOpen}
           <span class="price-tag">{facts.syncAvailable ? 'By invitation' : 'Not open yet'}</span>
         {/if}
       </h2>
       <p class="price-figure">
         <strong>{euros(Number(plan.price))}</strong>
         <span class="price-period">
-          {#if period(plan)}{period(plan)}{:else if plan.id === 'free'}No account required{/if}
+          {#if period(plan)}{period(plan)}{:else if plan.id === 'free'}No account required{:else if plan.id === 'sync'}With a Sesame account{/if}
           {#if plan.id === 'sync' && plan.annualPrice}
             <span class="price-or">or {euros(Number(plan.annualPrice))} a year{#if annualSaving(plan) > 0}, which saves {euros(annualSaving(plan))}{/if}</span>
           {/if}
@@ -60,12 +62,12 @@
           {:else}
             <a class="button button-xl button-soft" href="/#product">See what it does</a>
           {/if}
-        {:else if syncInterestUrl}
-          <a class="button button-xl button-soft" href={syncInterestUrl} rel="nofollow">Tell us you want Sync</a>
-          <p>You cannot pay for Sync yet, and telling us does not start a subscription.</p>
+        {:else if syncOpen && registerUrl}
+          <a class="button button-xl button-soft" href={registerUrl} rel="nofollow">Create an account</a>
+        {:else if facts.syncAvailable && syncInterestUrl}
+          <a class="button button-xl button-soft" href={syncInterestUrl} rel="nofollow">Ask for an invitation</a>
         {:else}
           <a class="button button-xl button-soft" href="/roadmap#sync">Read about Sync</a>
-          <p>You cannot pay for Sync yet.</p>
         {/if}
       </div>
       {#snippet features()}
@@ -96,7 +98,7 @@
   <div class="faq-block">
     {#each faq as entry (entry.question)}
       <FaqItem question={entry.question} initiallyOpen={entry.initiallyOpen}>
-        <p>{entry.answer} {#if entry.syncInterestLink && syncInterestUrl}You can <a href={syncInterestUrl} rel="nofollow">tell us you want it</a>.{/if}</p>
+        <p>{entry.answer}</p>
       </FaqItem>
     {/each}
   </div>

@@ -30,10 +30,6 @@
     <path d="M8.5 20h7M12 16.5V20M9.3 10.6l1.8 1.8 3.6-3.8" pathLength="1" />
   {:else if name === 'versions'}
     <path d="M7 4 3.5 7.5 7 11M3.5 7.5H17M17 13l3.5 3.5L17 20M20.5 16.5H7" pathLength="1" />
-  {:else if name === 'file-key'}
-    <path d="M6 3.5h8l4 4V20H6zM14 3.5v4h4" pathLength="1" />
-    <circle cx="10" cy="14" r="1.8" pathLength="1" />
-    <path d="M11.4 15.4 14.5 18M13 16.7l1.3-1.3" pathLength="1" />
   {:else if name === 'server'}
     <rect x="3.5" y="4.5" width="17" height="6" rx="1.8" pathLength="1" />
     <rect x="3.5" y="13.5" width="17" height="6" rx="1.8" pathLength="1" />

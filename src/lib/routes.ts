@@ -37,7 +37,7 @@ export const routes: Route[] = [
     path: '/pricing',
     key: 'pricing',
     title: 'Pricing | Sesame Password Manager',
-    description: 'The app is free. Sesame Sync is planned at €1 a month or €10 a year, or run it yourself.',
+    description: 'Sesame is free, and so is Sync. Use our Sync server or run your own.',
     index: true,
   },
   {

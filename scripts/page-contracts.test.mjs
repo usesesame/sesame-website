@@ -208,7 +208,7 @@ test('pricing names each plan and puts the action before its feature list', asyn
   assert.match(page, /<h2 class="price-name">\{plan\.name\}/)
   assert.match(page, /class="price-figure"[\s\S]+class="price-action"[\s\S]+class="price-includes"/)
   assert.match(page, /initiallyOpen=\{entry\.initiallyOpen\}/)
-  assert.match(await read('lib', 'product-facts.ts'), /initiallyOpen: true,\s*question: 'What happens if I stop paying/)
+  assert.match(await read('lib', 'product-facts.ts'), /initiallyOpen: true,\s*question: 'What happens if Sesame shuts down/)
   assert.doesNotMatch(page, /compact\.current|new MediaQuery/)
   assert.match(page, /<details class="guide plan-features">[\s\S]+<summary>[\s\S]+\{@render features\(\)\}/)
   assert.match(page, /<\/details>\s*\{@render features\(\)\}/)
@@ -224,10 +224,9 @@ test('the pricing page shows cents in the yearly price and the saving', async ()
   assert.doesNotMatch(pricing, /toFixed\(0\)/)
 })
 
-test('the pricing page offers a download only while downloads are open and says payments are closed beside the Sync action', async () => {
+test('the pricing page offers a download only while downloads are open', async () => {
   const pricing = await read('pages', 'PricingPage.svelte')
   assert.match(pricing, /\{#if facts\.publicDownload\}\s*<a class="button button-xl" href="\/releases">Download for Windows and Linux<\/a>/)
-  assert.match(pricing, /Tell us you want Sync<\/a>\s*<p>You cannot pay for Sync yet, and telling us does not start a subscription\.<\/p>/)
 })
 
 test('the privacy page covers the Android app in its scope, its contents and its own section', async () => {
@@ -328,6 +327,7 @@ test('links to the private account portal carry rel=nofollow so crawlers do not 
   assert.match(support, /href=\{requestUrl\} rel="nofollow"/)
   const pricing = await read('pages', 'PricingPage.svelte')
   assert.match(pricing, /href=\{syncInterestUrl\} rel="nofollow"/)
+  assert.match(pricing, /href=\{registerUrl\} rel="nofollow"/)
 })
 
 test('the footer names Account and Mail in the same order as the account menus', async () => {

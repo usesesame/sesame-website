@@ -35,8 +35,8 @@ async function openSite() {
   const { productState } = await server.ssrLoadModule('/src/lib/product-state.svelte.ts')
   const saved = productState.status
   const plans = productState.plans
-  const pageText = async (cloudSyncAvailable) => {
-    productState.status = { ...saved, cloudSyncAvailable }
+  const pageText = async (cloudSyncAvailable, registrationMode = 'invite') => {
+    productState.status = { ...saved, cloudSyncAvailable, registrationMode }
     productState.plans = plans.map((plan) => ({ ...plan, available: true }))
     const pages = {}
     for (const path of ['/', '/pricing', '/roadmap', '/support', '/privacy', '/security']) {
@@ -65,14 +65,9 @@ test('the Sync section reports the availability the service publishes', async ()
     /cloudSyncAvailable === true/,
     'the shared Sync fact no longer comes from the product status endpoint',
   )
-  assert.match(
-    facts,
-    /syncAvailabilitySentence = syncAvailable\s*\?\s*'([^']+)'\s*:\s*'([^']+)'/,
-    'the shared Sync sentence no longer chooses between two pieces of wording from the published field',
-  )
-  const branch = facts.match(/syncAvailabilitySentence = syncAvailable\s*\?\s*'([^']+)'\s*:\s*'([^']+)'/)
-  assert.notEqual(branch[1], branch[2], 'the shared Sync sentence renders the same wording for available and unavailable states')
-  assert.match(branch[2], /not available|disabled/i, 'the unavailable branch must say Sync is unavailable, not available')
+  const sentence = (cloudSyncAvailable) => productFacts({ cloudSyncAvailable }).syncAvailabilitySentence
+  assert.notEqual(sentence(true), sentence(false), 'the shared Sync sentence renders the same wording for available and unavailable states')
+  assert.match(sentence(false), /not available/i, 'the unavailable branch must say Sync is unavailable, not available')
 })
 
 test('every page that states Sync availability reads the shared fact', async () => {
@@ -86,30 +81,38 @@ test('every page that states Sync availability reads the shared fact', async () 
   }
 })
 
-test('turning Sync on for testers announces it as open by invitation', async () => {
+test('hosted Sync is free, by invitation until anyone can sign up', async () => {
   const saved = JSON.parse(await read('src', 'lib', 'product-status.json'))
-  const facts = productFacts(parseProductStatus({ ...saved, cloudSyncAvailable: true }))
-  assert.equal(facts.syncAvailable, true)
-  assert.match(facts.syncAvailabilitySentence, /by invitation/)
-
-  const answers = new Map(pricingFaqEntries(true).map((entry) => [entry.question, entry.answer]))
-  assert.match(answers.get('Can I sync without paying?'), /by invitation/)
-  assert.match(answers.get('Why does Sesame Sync cost money?'), /hosted Sync is planned at/)
+  for (const [registrationMode, expected] of [['invite', /free and open by invitation/], ['public', /free with a Sesame account/]]) {
+    const facts = productFacts(parseProductStatus({ ...saved, cloudSyncAvailable: true, registrationMode }))
+    assert.match(facts.syncAvailabilitySentence, expected)
+    const answers = new Map(pricingFaqEntries(facts).map((entry) => [entry.question, entry.answer]))
+    assert.match(answers.get('Is Sync free too?'), expected)
+    assert.match(answers.get('Will hosted Sync stay free?'), /cannot promise/)
+  }
 })
 
-test('each page shows the hosted Sync availability the service reports', async () => {
+test('each page shows the hosted Sync availability and price the service reports', async () => {
   const { server, pageText } = await openSite()
   try {
-    const open = await pageText(true)
+    const open = await pageText(true, 'public')
+    const invited = await pageText(true)
     const closed = await pageText(false)
-    for (const path of ['/', '/pricing', '/roadmap']) assert.match(open[path], /by invitation/i, path)
-    for (const path of ['/pricing', '/roadmap', '/privacy', '/security']) assert.doesNotMatch(open[path], /hosted Sync is not|not open yet|does not offer it yet/i, path)
-    for (const path of Object.keys(closed)) assert.doesNotMatch(closed[path], /by invitation/i, path)
-    assert.match(closed['/pricing'], /Not open yet/)
+    for (const path of ['/', '/pricing', '/roadmap']) {
+      assert.match(invited[path], /by invitation/i, path)
+      assert.match(open[path], /free with a Sesame account/, path)
+    }
+    for (const pages of [open, invited]) {
+      for (const path of ['/pricing', '/roadmap', '/privacy', '/security']) assert.doesNotMatch(pages[path], /hosted Sync is not|not open yet|does not offer it yet/i, path)
+    }
     for (const pages of [open, closed]) {
-      assert.match(pages['/pricing'], /Tell us you want Sync/)
-      assert.match(pages['/pricing'], /You cannot pay for Sync yet/)
-      assert.doesNotMatch(pages['/pricing'], /Set up Sync/)
+      for (const path of Object.keys(pages)) assert.doesNotMatch(pages[path], /by invitation|the people we invite/i, path)
+    }
+    assert.match(closed['/pricing'], /Not open yet/)
+    assert.match(invited['/pricing'], /Ask for an invitation/)
+    assert.match(open['/pricing'], /href="https:\/\/account\.test\.invalid\/register"[^>]*>Create an account/)
+    for (const pages of [open, invited, closed]) {
+      for (const path of ['/', '/pricing', '/roadmap', '/support']) assert.doesNotMatch(pages[path], /€[1-9]|EUR [1-9]|cannot pay|stop paying|planned price/i, path)
       assert.match(pages['/roadmap'], /self-hosting guide/)
     }
   } finally {
