@@ -149,7 +149,6 @@ strong { font-weight: var(--weight-bold); }
 .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .price-tag { padding: 3px 9px; border-radius: var(--radius-pill); background: var(--soft); color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-bold); letter-spacing: 0; }
-.price-tag.current { color: var(--accent-link); background: var(--accent-soft); }
 .faq-block, .guide-list { overflow: clip; }
 .faq-block a { color: var(--accent-link); font-weight: var(--weight-medium); }
 .faq-item + .faq-item { border-top: 1px solid var(--border-soft); }

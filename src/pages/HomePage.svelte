@@ -15,7 +15,7 @@
   import { approachFrame, scrollFrame } from '../lib/lock-frames'
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
-  import { loadLatestRelease, loadStatus, productState } from '../lib/product-state.svelte'
+  import { loadLatestRelease, productState } from '../lib/product-state.svelte'
   import { summarizeRelease } from '../lib/release-summary'
   import { accountUrl } from '../lib/runtime-config'
 
@@ -122,7 +122,6 @@
 
   onMount(() => {
     interactive = true
-    void loadStatus()
     void loadLatestRelease()
   })
 </script>
@@ -242,7 +241,7 @@
 <section id="download" class="closing">
   <div class="closing-copy">
     <h2 class="section-heading">Download Sesame</h2>
-    <p class="lede">Free and open source for Windows and Linux.{facts.syncAvailable ? ' Hosted Sync is open.' : ''}</p>
+    <p class="lede">Free and open source for Windows and Linux.{facts.syncAvailable ? ' Hosted Sync is open by invitation.' : ''}</p>
     <p class="closing-aside">The Android app is coming to an android near you!</p>
     <div class="hero-actions">
       {#if facts.publicDownload}

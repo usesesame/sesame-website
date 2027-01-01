@@ -3,11 +3,49 @@ import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { createServer } from 'vite'
 
+import { pricingFaqEntries, productFacts } from '../src/lib/product-facts.ts'
+import { parseProductStatus } from '../src/lib/product-parse.ts'
 import { routes } from '../src/lib/routes.ts'
 
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (...parts) => readFile(resolve(websiteRoot, ...parts), 'utf8')
+
+async function openSite() {
+  const env = {
+    VITE_SESAME_SITE_ORIGIN: 'https://website.test.invalid',
+    VITE_SESAME_PRIVACY_EMAIL: 'privacy@website.test.invalid',
+    VITE_SESAME_ACCOUNT_URL: 'https://account.test.invalid',
+  }
+  const server = await createServer({
+    root: websiteRoot,
+    configFile: false,
+    envFile: false,
+    plugins: [svelte()],
+    appType: 'custom',
+    logLevel: 'silent',
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, ws: false, watch: null },
+    define: Object.fromEntries(Object.entries(env).map(([name, value]) => [`import.meta.env.${name}`, JSON.stringify(value)])),
+  })
+  const { render } = await server.ssrLoadModule('svelte/server')
+  const { default: Site } = await server.ssrLoadModule('/src/Site.svelte')
+  const { productState } = await server.ssrLoadModule('/src/lib/product-state.svelte.ts')
+  const saved = productState.status
+  const plans = productState.plans
+  const pageText = async (cloudSyncAvailable) => {
+    productState.status = { ...saved, cloudSyncAvailable }
+    productState.plans = plans.map((plan) => ({ ...plan, available: true }))
+    const pages = {}
+    for (const path of ['/', '/pricing', '/roadmap', '/support', '/privacy', '/security']) {
+      pages[path] = (await render(Site, { props: { initialPath: path } })).body.replace(/<!--[^]*?-->/g, '')
+    }
+    return pages
+  }
+  return { server, pageText }
+}
 
 const SYNC_PAGE = '/roadmap'
 const SYNC_FRAGMENT = 'sync'
@@ -48,13 +86,39 @@ test('every page that states Sync availability reads the shared fact', async () 
   }
 })
 
-test('the roadmap loads the published status before showing it', async () => {
-  const page = await read('src', 'pages', 'RoadmapPage.svelte')
-  assert.match(
-    page,
-    /onMount\(\(\) => \{\s*void loadStatus\(\)\s*\}\)/,
-    'the roadmap no longer loads the product status the Sync section reports',
-  )
+test('turning Sync on for testers announces it as open by invitation', async () => {
+  const saved = JSON.parse(await read('src', 'lib', 'product-status.json'))
+  const facts = productFacts(parseProductStatus({ ...saved, cloudSyncAvailable: true }))
+  assert.equal(facts.syncAvailable, true)
+  assert.match(facts.syncAvailabilitySentence, /by invitation/)
+
+  const answers = new Map(pricingFaqEntries(true).map((entry) => [entry.question, entry.answer]))
+  assert.match(answers.get('Can I sync without paying?'), /by invitation/)
+  assert.match(answers.get('Why does Sesame Sync cost money?'), /hosted Sync is planned at/)
+})
+
+test('each page shows the hosted Sync availability the service reports', async () => {
+  const { server, pageText } = await openSite()
+  try {
+    const open = await pageText(true)
+    const closed = await pageText(false)
+    for (const path of ['/', '/pricing', '/roadmap']) assert.match(open[path], /by invitation/i, path)
+    for (const path of ['/pricing', '/roadmap', '/privacy', '/security']) assert.doesNotMatch(open[path], /hosted Sync is not|not open yet|does not offer it yet/i, path)
+    for (const path of Object.keys(closed)) assert.doesNotMatch(closed[path], /by invitation/i, path)
+    assert.match(closed['/pricing'], /Not open yet/)
+    for (const pages of [open, closed]) {
+      assert.match(pages['/pricing'], /Tell us you want Sync/)
+      assert.match(pages['/pricing'], /You cannot pay for Sync yet/)
+      assert.doesNotMatch(pages['/pricing'], /Set up Sync/)
+      assert.match(pages['/roadmap'], /self-hosting guide/)
+    }
+  } finally {
+    await server.close()
+  }
+})
+
+test('every page refreshes the published status when it opens', async () => {
+  assert.match(await read('src', 'Site.svelte'), /onMount\(\(\) => \{\s*void loadStatus\(\)\s*\}\)/)
 })
 
 test('the desktop Settings link target exists on the site', async () => {
