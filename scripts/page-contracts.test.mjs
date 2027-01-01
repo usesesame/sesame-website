@@ -967,19 +967,42 @@ test('the terms and the privacy policy name who runs Sesame with a postal addres
   }
 })
 
+test('the repository holds only the invented postal address', async () => {
+  const invented = 'Example Street 1, 00000 Example City'
+  for (const file of ['.env.example', '.github/workflows/ci.yml']) {
+    const text = await readFile(new URL(`../${file}`, import.meta.url), 'utf8')
+    const addresses = [...text.matchAll(/VITE_SESAME_OPERATOR_ADDRESS\s*[:=]\s*(.*)/g)].map(([, address]) => address.trim())
+    assert.deepEqual(addresses, [invented], file)
+  }
+  assert.equal((await loadRuntimeConfig({ DEV: true, VITE_SESAME_OPERATOR_ADDRESS: '' })).operatorAddress, invented)
+})
+
+test('the terms and the privacy policy show the current version and its date', async () => {
+  const legal = await read('lib', 'legal.ts')
+  assert.match(legal, /LEGAL_VERSION = '2027-01-02'/)
+  assert.match(legal, /LEGAL_UPDATED = '2 January 2027'/)
+  for (const page of ['TermsPage.svelte', 'PrivacyPage.svelte']) {
+    assert.equal((await read('pages', page)).match(/Version \{LEGAL_VERSION\} · Updated \{LEGAL_UPDATED\}/g)?.length, 2, page)
+  }
+})
+
 test('the terms say how to report and complain, when an account is restricted, and which law and court apply', async () => {
   const terms = await read('pages', 'TermsPage.svelte')
   for (const id of ['operator', 'accept', 'beta', 'accounts', 'services', 'restrictions', 'complaints', 'licence', 'liability', 'changes', 'law']) {
     assert.ok(terms.includes(`href="#${id}"`) && terms.includes(`<div id="${id}">`), id)
   }
-  for (const promise of [/at least 14 to create an account/, /with the reason and how to disagree/, /at most 48 hours later/, /extend it by up to 30 days at a time/, /answers within 14 days, for free/, /You can go to court at any time/, /gross negligence/, /at least 30 days before it applies/, /Lithuanian law applies/, /only in the country where you live/]) {
+  for (const promise of [/at least 14 to create an account/, /with the reason and how to disagree/, /pause your outgoing mail when you send too much at once, when too many messages go to addresses that don't exist, or when people report your mail as spam/, /A person always decides before an account is suspended/, /at most 48 hours later/, /extend it by up to 30 days at a time/, /answers within 14 days, for free/, /You can go to court at any time/, /gross negligence/, /at least 30 days before it applies/, /Lithuanian law applies/, /only in the country where you live/]) {
     assert.match(terms, promise)
   }
+  assert.doesNotMatch(terms, /every other restriction/)
+  const complaints = terms.slice(terms.indexOf('<div id="complaints">'), terms.indexOf('<div id="licence">'))
+  assert.match(complaints, /\{#if reportUrl\}with the <a href=\{reportUrl\}>report form<\/a> or by email to\{:else\}by email to\{\/if\} <a [^\n]*?>\{privacyEmail\}<\/a>\. A person reviews/)
+  assert.match(complaints, /write to <a href="\/support">support<\/a> or <a [^\n]*?>\{privacyEmail\}<\/a> and say/)
 })
 
 test('the privacy policy says what hosted Sync stores and for how long, the age limit, and where to complain', async () => {
   const privacy = await read('pages', 'PrivacyPage.svelte')
-  for (const fact of [/The two newest encrypted copies of your vault/, /up to 10,000 change records/, /how many devices you have, when they sync and how large the encrypted vault is/, /A synced vault<\/strong> stays until you delete it or your account/, /keep a hash of each claimed name for good/, /at least 14 to create an account/, /State Data Protection Inspectorate/]) {
+  for (const fact of [/Up to two encrypted copies of your vault/, /For a short time, a copy of the vault key that only one device can open/, /Only a device that is already in Sync can let a new one in/, /up to 10,000 change records/, /how many devices you have, when they sync and how large the encrypted vault is/, /A synced vault<\/strong> stays until you delete it, delete your account, or the last device leaves Sync/, /After a device is removed or leaves, or you change the vault key, the next upload deletes all older copies/, /When the last device leaves Sync, the whole synced vault is deleted/, /Mail addresses on Sesame's own domains<\/strong> are never given to someone else/, /doesn't cover addresses on a domain you bring yourself/, /at least 14 to create an account/, /State Data Protection Inspectorate/]) {
     assert.match(privacy, fact)
   }
 })

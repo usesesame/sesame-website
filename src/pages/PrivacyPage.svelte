@@ -62,13 +62,14 @@
       <h2>Hosted Sync</h2>
       <p>If you turn on Sync and choose Sesame's server, it stores:</p>
       <ul>
-        <li>The two newest encrypted copies of your vault. Your devices hold the key, so we can't read them.</li>
-        <li>Each device's public keys, the time it was added, its name in encrypted form, and a copy of the vault key that only that device can open.</li>
-        <li>A signed list of devices you added or removed, and up to 10,000 change records. A record holds the time, the device, the size of the vault copy and a signature.</li>
+        <li>Up to two encrypted copies of your vault. Your devices hold the key, so we can't read them.</li>
+        <li>Each device's public keys, the time it was added, and its name in encrypted form.</li>
+        <li>For a short time, a copy of the vault key that only one device can open. It's there while a new device joins or while a device still has to take over a new key, and we delete it once that device has the key.</li>
+        <li>A signed list of devices you added or removed and of key changes, and up to 10,000 change records. A record holds the time, the device, the size of the vault copy and a signature.</li>
         <li>The latest change each device has seen, and when.</li>
       </ul>
       <p>So we can see how many devices you have, when they sync and how large the encrypted vault is. We can't see your logins, the sites they're for, or how many there are. The synced vault is stored under a code made from your account, and our server can link the two.</p>
-      <p>If you lose every device, your master password and your recovery kit, we can't recover the vault for you.</p>
+      <p>Only a device that is already in Sync can let a new one in. If you lose every device, we can't recover the vault for you, and the copy on the server can't be opened. An encrypted backup you saved yourself still opens with its master password or recovery kit.</p>
     </div>
 
     <div id="mail">
@@ -109,14 +110,14 @@
     <div id="basis">
       <h2>Why we process it</h2>
       <p>For users in the EEA and the UK, we rely on contract to provide the account, hosted Sync, Mail, licences, sessions, desktop connections, and recovery. We rely on legitimate interests to prevent abuse, protect the service, keep backups, and answer support requests. We rely on legal obligation when the law requires us to keep data or give it to an authority.</p>
-      <p>You must agree to the Terms to create an account. Acknowledging this policy does not give permission for marketing or tracking. We don't make automated decisions with a legal or similarly serious effect on you. Mail can pause your outgoing mail by itself when you send too much at once, and a person reviews it if you ask. The desktop vault does not need a website account.</p>
+      <p>You must agree to the Terms to create an account. Acknowledging this policy does not give permission for marketing or tracking. We don't make automated decisions with a legal or similarly serious effect on you. Mail can pause your outgoing mail by itself when you send too much at once, when too many messages go to addresses that don't exist, or when people report your mail as spam. A person reviews it if you ask. The desktop vault does not need a website account.</p>
     </div>
 
     <div id="retention">
       <h2>How long we keep it</h2>
       <ul>
         <li><strong>Account records</strong> stay until you delete the account or the beta closes.</li>
-        <li><strong>A synced vault</strong> stays until you delete it or your account. A new copy replaces the older of the two.</li>
+        <li><strong>A synced vault</strong> stays until you delete it, delete your account, or the last device leaves Sync. A new copy replaces the older of the two. After a device is removed or leaves, or you change the vault key, the next upload deletes all older copies.</li>
         <li><strong>The beta list</strong> keeps an email address we invited until you ask us to remove it. Deleting an account with that verified address removes it too.</li>
         <li><strong>Website sessions</strong> last up to 30 days unless you sign out or revoke them sooner. A CSRF token lasts up to one hour. A passkey token, and a sign-in that waits for its code, last up to ten minutes.</li>
         <li><strong>Two-step sign-in data</strong> is deleted when you turn it off, use your recovery code instead of a code, or delete your account. A setup you don't finish is deleted within two hours.</li>
@@ -126,7 +127,7 @@
         <li><strong>Support requests</strong> are deleted 90 days after they close. A request waiting for your reply closes after 14 days, and any other closes after 60 days without activity.</li>
         <li><strong>Abuse reports</strong> follow the same periods. A report we passed to the authorities stays until we release it, even if you delete your account.</li>
         <li><strong>Mail</strong> stays until you delete it. Trash is emptied after 30 days.</li>
-        <li><strong>Usernames and Mail addresses</strong> are never given to someone else, so we keep a hash of each claimed name for good.</li>
+        <li><strong>Usernames and Mail addresses on Sesame's own domains</strong> are never given to someone else, so we keep a hash of each claimed name for good. This doesn't cover addresses on a domain you bring yourself.</li>
         <li><strong>The mail server's log</strong> is deleted after 90 days. It holds the connecting IP address, the sender and recipient addresses and the time, and no subject or text.</li>
         <li><strong>The account service's log</strong> holds the time, the kind of request and the result, without your name, address or IP address. It's deleted when it reaches a size limit, not after a fixed time.</li>
         <li><strong>Backups</strong> are made every night and encrypted. The 14 newest stay on our servers. Copies stored elsewhere are deleted within 92 days, so something you delete can stay in a backup for that long. We also make an encrypted backup before each server update, and those have no fixed end yet.</li>
@@ -166,7 +167,7 @@
       <h2>Delete your data</h2>
       <p>Your vault lives on your own devices, and you can delete your account at any time.</p>
       <p>On a phone or computer, deleting the vault or uninstalling Sesame removes it from that device. Sesame's server never had a readable copy.</p>
-      <p>To remove one device from Sync, open Sync in Settings on your computer and choose Remove next to the device. Your other devices get a new vault key, and the server deletes the copy of the vault key it held for the removed device. A record that the device was removed stays until you delete the synced vault or your account.</p>
+      <p>To remove one device from Sync, open Sync in Settings on your computer and choose Remove next to the device. Your other devices get a new vault key, and the next upload deletes the older copies of your vault. The removed device's public keys, its encrypted name and the record of its removal stay until the synced vault is deleted. When the last device leaves Sync, the whole synced vault is deleted.</p>
       <p>To delete your account, sign in to it, choose Delete account on the Overview page, type DELETE and confirm with your password, or with your passkey if you have no password. If two-step sign-in is on, you also enter a code. This deletes the account at once with its sessions, licences, desktop links, security events and the synced vault with every linked device. It also deletes your support requests, including ones you sent from your verified address without signing in.</p>
       <p>If you use Sesame Mail, your messages, addresses and keys are deleted too, normally within a day.</p>
       <p>You can also email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> and we delete it for you and reply within one month.</p>
