@@ -1,16 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { loadStatus, productState } from '../lib/product-state.svelte'
+  import { productState } from '../lib/product-state.svelte'
   import { IMPORT_FORMAT_COUNT, productFacts, syncPricePhrase } from '../lib/product-facts'
   import { chromeExtensionNeeds, extensionSentence, extensionState } from '../lib/extension.svelte'
   import { extensionSourceUrl, selfHostingUrl } from '../lib/source-links'
 
   const facts = $derived(productFacts(productState.status))
   const extension = $derived(extensionState())
-
-  onMount(() => {
-    void loadStatus()
-  })
 </script>
 
 <section class="page-hero compact-page-hero">

@@ -15,7 +15,7 @@
   import { approachFrame, scrollFrame } from '../lib/lock-frames'
   import { principles } from '../lib/principles'
   import { productFacts } from '../lib/product-facts'
-  import { loadLatestRelease, loadStatus, productState } from '../lib/product-state.svelte'
+  import { loadLatestRelease, productState } from '../lib/product-state.svelte'
   import { summarizeRelease } from '../lib/release-summary'
   import { accountUrl } from '../lib/runtime-config'
 
@@ -122,7 +122,6 @@
 
   onMount(() => {
     interactive = true
-    void loadStatus()
     void loadLatestRelease()
   })
 </script>

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { Component } from 'svelte'
+  import { onMount, type Component } from 'svelte'
   import BrandIcon from './BrandIcon.svelte'
   import { followNavigation, uncover } from './lib/motion'
   import { routeForPath, type RouteKey } from './lib/routes'
   import { productFacts } from './lib/product-facts'
-  import { productState } from './lib/product-state.svelte'
+  import { loadStatus, productState } from './lib/product-state.svelte'
   import { accountUrl, mailOrigin, siteHost, siteOrigin } from './lib/runtime-config'
   import { discordUrl, licenceUrl, releaseFeedPath, repositories, sourceOrg } from './lib/source-links'
   import CookiesPage from './pages/CookiesPage.svelte'
@@ -39,6 +39,10 @@
   const Page = $derived(pages[route.key])
 
   const facts = $derived(productFacts(productState.status))
+
+  onMount(() => {
+    void loadStatus()
+  })
 
   const signInUrl = accountUrl('/login')
   const accountHomeUrl = accountUrl('/account')

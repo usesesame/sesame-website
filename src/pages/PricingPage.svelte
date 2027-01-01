@@ -5,7 +5,7 @@
   import { arrive } from '../lib/arrive'
   import type { ProductPlan } from '../lib/product'
   import { planFeatures, pricingFaqEntries, productFacts } from '../lib/product-facts'
-  import { loadPlans, loadStatus, productState } from '../lib/product-state.svelte'
+  import { loadPlans, productState } from '../lib/product-state.svelte'
   import { accountUrl } from '../lib/runtime-config'
 
   const facts = $derived(productFacts(productState.status))
@@ -26,7 +26,6 @@
   }
 
   onMount(() => {
-    void loadStatus()
     void loadPlans()
   })
 </script>
@@ -41,7 +40,7 @@
     <article class="price-plate">
       <h2 class="price-name">{plan.name}
         {#if plan.id !== 'free'}
-          <span class="price-tag" class:current={plan.available}>{plan.available ? 'Open' : 'Not open yet'}</span>
+          <span class="price-tag">{facts.syncAvailable ? 'By invitation' : 'Not open yet'}</span>
         {/if}
       </h2>
       <p class="price-figure">
@@ -61,8 +60,6 @@
           {:else}
             <a class="button button-xl button-soft" href="/#product">See what it does</a>
           {/if}
-        {:else if plan.available}
-          <a class="button button-xl button-soft" href={accountUrl('/account') || '/roadmap#sync'} rel={accountUrl('/account') ? 'nofollow' : undefined}>Set up Sync</a>
         {:else if syncInterestUrl}
           <a class="button button-xl button-soft" href={syncInterestUrl} rel="nofollow">Tell us you want Sync</a>
           <p>You cannot pay for Sync yet, and telling us does not start a subscription.</p>
