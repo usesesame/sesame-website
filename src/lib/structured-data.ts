@@ -1,13 +1,11 @@
-import { IMPORT_FORMAT_COUNT, pricingFaqEntries, productFacts } from './product-facts'
-import { isDownloadable, parseProductRelease, parseProductStatus } from './product-parse'
+import { IMPORT_FORMAT_COUNT, pricingFaqEntries } from './product-facts'
+import { isDownloadable, parseProductRelease } from './product-parse'
 import { discordUrl, sourceOrg } from './source-links'
 import { supportGroups } from './support-guides'
 import rawRelease from './latest-release.json'
-import rawStatus from './product-status.json'
 
 const release = parseProductRelease(rawRelease)
 const releasedVersion = isDownloadable(release) ? release?.version : undefined
-const status = parseProductStatus(rawStatus)
 
 export function ldJson(value: unknown): string {
   return JSON.stringify(value).replaceAll('<', '\\u003c')
@@ -90,7 +88,7 @@ export function pricingFaqPage(origin: string) {
       breadcrumbList(origin, '/pricing', 'Pricing'),
       {
         '@type': 'FAQPage',
-        mainEntity: pricingFaqEntries(productFacts(status)).map((entry) => ({
+        mainEntity: pricingFaqEntries.map((entry) => ({
           '@type': 'Question',
           name: entry.question,
           acceptedAnswer: { '@type': 'Answer', text: entry.answer },

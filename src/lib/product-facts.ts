@@ -54,10 +54,19 @@ export const fallbackPlans: ProductPlan[] = [
   }),
 ]
 
+export type HostedSync = 'unavailable' | 'closed' | 'invite' | 'public'
+
+const hostedSyncSentences: Record<HostedSync, string> = {
+  unavailable: 'Hosted Sync is not available yet, but Sync itself is in the latest desktop release.',
+  closed: 'Hosted Sync is free for existing accounts. New sign-ups are closed.',
+  invite: 'Hosted Sync is free and open by invitation while we test it.',
+  public: 'Hosted Sync is free with a Sesame account.',
+}
+
 export type ProductFacts = {
   publicDownload: boolean
   syncAvailable: boolean
-  signUpOpen: boolean
+  hostedSync: HostedSync
   syncAvailabilitySentence: string
   betaLabel: string
   betaSentence: string
@@ -74,19 +83,14 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
     .join(', ')
   const accountPurposes = status?.accountPurposes ?? []
   const syncAvailable = status?.cloudSyncAvailable === true
-  const signUpOpen = status?.registrationMode === 'public'
-  const openSyncSentence = signUpOpen
-    ? 'Hosted Sync is free with a Sesame account.'
-    : 'Hosted Sync is free and open by invitation while we test it.'
-  const syncAvailabilitySentence = syncAvailable
-    ? openSyncSentence
-    : 'Hosted Sync is not available yet, but Sync itself is in the latest desktop release.'
+  const hostedSync = syncAvailable ? status.registrationMode ?? 'invite' : 'unavailable'
+  const syncAvailabilitySentence = hostedSyncSentences[hostedSync]
 
   if (status?.publicDownload) {
     return {
       publicDownload: true,
       syncAvailable,
-      signUpOpen,
+      hostedSync,
       syncAvailabilitySentence,
       betaLabel: 'Public beta',
       betaSentence: 'Sesame is a public beta.',
@@ -100,7 +104,7 @@ export function productFacts(status: ProductStatus | null): ProductFacts {
   return {
     publicDownload: false,
     syncAvailable,
-    signUpOpen,
+    hostedSync,
     syncAvailabilitySentence,
     betaLabel: 'Private beta',
     betaSentence: 'Sesame is a private beta.',
@@ -117,28 +121,26 @@ export type PricingFaqEntry = {
   initiallyOpen?: boolean
 }
 
-export function pricingFaqEntries({ syncAvailable, signUpOpen }: Pick<ProductFacts, 'syncAvailable' | 'signUpOpen'>): PricingFaqEntry[] {
-  const hostedSync = signUpOpen ? 'Hosted Sync on our servers is free with a Sesame account.' : 'Hosted Sync on our servers is free and open by invitation.'
-  return [
-    {
-      question: 'What is free?',
-      answer:
-        'The whole app is free, including vault access, imports, 2FA, security checks, Windows Hello and PIN unlock, backup, restore, export, and recovery. It is open source under the AGPL.',
-    },
-    {
-      question: 'Is Sync free too?',
-      answer: `Yes. ${syncAvailable ? hostedSync : 'Hosted Sync on our servers is not open yet.'} The Sync server is open source under the AGPL, so you can also host it yourself.`,
-    },
-    {
-      question: 'Will hosted Sync stay free?',
-      answer:
-        'We cannot promise that, because running servers costs money. If it changes, we will tell you first, and you can move to your own server for free.',
-    },
-    {
-      initiallyOpen: true,
-      question: 'What happens if Sesame shuts down?',
-      answer:
-        'Your vault stays on your computer and keeps working offline with your master password, recovery kit, PIN, or Windows Hello.',
-    },
-  ]
-}
+export const pricingFaqEntries: PricingFaqEntry[] = [
+  {
+    question: 'What is free?',
+    answer:
+      'The whole app is free, including vault access, imports, 2FA, security checks, Windows Hello and PIN unlock, backup, restore, export, and recovery. It is open source under the AGPL.',
+  },
+  {
+    question: 'Is Sync free too?',
+    answer:
+      'Yes. Hosted Sync on our servers is free, and this page shows if it is open. The Sync server is open source under the AGPL, so you can also host it yourself.',
+  },
+  {
+    question: 'Will hosted Sync stay free?',
+    answer:
+      'We cannot promise that, because running servers costs money. If it changes, we will tell you first, and you can move to your own server for free.',
+  },
+  {
+    initiallyOpen: true,
+    question: 'What happens if Sesame shuts down?',
+    answer:
+      'Your vault stays on your computer and keeps working offline with your master password, recovery kit, PIN, or Windows Hello.',
+  },
+]
