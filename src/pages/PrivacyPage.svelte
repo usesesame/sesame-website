@@ -2,21 +2,22 @@
   import { LEGAL_UPDATED, LEGAL_VERSION } from '../lib/legal'
   import { productFacts } from '../lib/product-facts'
   import { productState } from '../lib/product-state.svelte'
-  import { privacyEmail, siteHost } from '../lib/runtime-config'
+  import { operatorAddress, privacyEmail, siteHost } from '../lib/runtime-config'
 
   const facts = $derived(productFacts(productState.status))
 </script>
 
 <section class="page-hero compact-page-hero legal-hero">
   <h1>Privacy policy</h1>
-  <p class="intro">Sesame keeps your vault on your devices. If you turn on Sync, your server also receives an encrypted copy. This policy explains what the website, your account and Sesame Mail store, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
-  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, Sesame Mail, the Sesame browser extension, and the Sesame Android app</p>
+  <p class="intro">Sesame keeps your vault on your devices. If you turn on Sync, your server also receives an encrypted copy. This policy explains what the website, your account, hosted Sync and Sesame Mail store, what the browser extension and the Android app do, and your rights under the GDPR, UK GDPR, and similar laws.</p>
+  <p class="page-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED} · Applies to {siteHost}, the Sesame website account, hosted Sync, Sesame Mail, the Sesame browser extension, and the Sesame Android app</p>
 </section>
 <section class="section document-section">
   <nav class="document-nav" aria-label="On this page">
     <strong>On this page</strong>
     <a href="#controller">Who we are</a>
     <a href="#data">Data we process</a>
+    <a href="#sync">Hosted Sync</a>
     <a href="#mail">Sesame Mail</a>
     <a href="#extension">Browser extension</a>
     <a href="#android">Android app</a>
@@ -24,6 +25,7 @@
     <a href="#retention">How long we keep it</a>
     <a href="#companies">Who handles it</a>
     <a href="#transfers">International transfers</a>
+    <a href="#children">Children</a>
     <a href="#rights">Your rights</a>
     <a href="#delete">Delete your data</a>
     <a href="#contact">Contact and changes</a>
@@ -31,7 +33,7 @@
   <article class="document-copy">
     <div id="controller">
       <h2>Who is responsible</h2>
-      <p>Domantas Rutkauskas runs Sesame and the website at {siteHost}, and is the data controller for your website account and Sesame Mail. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>. Once the company that will run Sesame is registered, its name and address will be here.</p>
+      <p>Domantas Rutkauskas runs Sesame and the website at {siteHost}, and is the data controller for your website account, hosted Sync and Sesame Mail. The postal address is {operatorAddress}. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>. Once the company that will run Sesame is registered, its name and address will be here.</p>
     </div>
 
     <div id="data">
@@ -41,7 +43,7 @@
       <p>A desktop linked to a Sesame account asks the account service whether the link still works and whether Sync is open, and for the account email and the Sync plan after you unlock it and each time you open Account in Settings. The request carries the desktop link token and nothing from the vault. A desktop paired with your own server does not make it.</p>
       <p>If you create a website account, the account service handles this data:</p>
       <ul>
-        <li>Your username or email address, a recovery email if you add one, whether an address is verified, a salted password hash if you set a password, and the Terms and Privacy Policy versions you accepted.</li>
+        <li>Your username or email address, a recovery email if you add one, whether an address is verified, a salted password hash if you set a password, the Terms and Privacy Policy versions you accepted, and whether you were invited to Sesame Mail.</li>
         <li>Your licence records, and the name, app version, system and last use of each desktop you connect.</li>
         <li>The public keys and names of your passkeys.</li>
         <li>If you turn on two-step sign-in, the secret you share with your authenticator app, when you turned it on, which code you used last, and how many wrong codes were tried. We store the secret encrypted, but our server has the key, because it needs the secret to check your codes. If you choose to sign in only with a passkey, we record that choice.</li>
@@ -52,7 +54,21 @@
         <li>A diagnostics report, only when you send one from the desktop app. It holds the app version, your system, the state of Sync and a list of event codes, and nothing from the vault.</li>
         <li>Abuse reports, with the address you reported, what you wrote, and your name and email if you gave them.</li>
       </ul>
+      <p>To create an account, you have to give a username or email address and a password. Without them we can't open the account. A recovery email is optional.</p>
       <p>Sesame has no advertising, behavioural analytics, profiling, session replay, or third-party trackers, and it does not sell or rent personal data.</p>
+    </div>
+
+    <div id="sync">
+      <h2>Hosted Sync</h2>
+      <p>If you turn on Sync and choose Sesame's server, it stores:</p>
+      <ul>
+        <li>The two newest encrypted copies of your vault. Your devices hold the key, so we can't read them.</li>
+        <li>Each device's public keys, the time it was added, its name in encrypted form, and a copy of the vault key that only that device can open.</li>
+        <li>A signed list of devices you added or removed, and up to 10,000 change records. A record holds the time, the device, the size of the vault copy and a signature.</li>
+        <li>The latest change each device has seen, and when.</li>
+      </ul>
+      <p>So we can see how many devices you have, when they sync and how large the encrypted vault is. We can't see your logins, the sites they're for, or how many there are. The synced vault is stored under a code made from your account, and our server can link the two.</p>
+      <p>If you lose every device, your master password and your recovery kit, we can't recover the vault for you.</p>
     </div>
 
     <div id="mail">
@@ -92,14 +108,15 @@
 
     <div id="basis">
       <h2>Why we process it</h2>
-      <p>For users in the EEA and the UK, we rely on contract to provide the account, Mail, licences, sessions, desktop connections, and recovery. We rely on legitimate interests to prevent abuse, protect the service, keep backups, and answer support requests. We rely on legal obligation when the law requires us to keep data or give it to an authority.</p>
-      <p>You must agree to the Terms to create an account. Acknowledging this policy does not give permission for marketing or tracking. The desktop vault does not need a website account.</p>
+      <p>For users in the EEA and the UK, we rely on contract to provide the account, hosted Sync, Mail, licences, sessions, desktop connections, and recovery. We rely on legitimate interests to prevent abuse, protect the service, keep backups, and answer support requests. We rely on legal obligation when the law requires us to keep data or give it to an authority.</p>
+      <p>You must agree to the Terms to create an account. Acknowledging this policy does not give permission for marketing or tracking. We don't make automated decisions with a legal or similarly serious effect on you. Mail can pause your outgoing mail by itself when you send too much at once, and a person reviews it if you ask. The desktop vault does not need a website account.</p>
     </div>
 
     <div id="retention">
       <h2>How long we keep it</h2>
       <ul>
         <li><strong>Account records</strong> stay until you delete the account or the beta closes.</li>
+        <li><strong>A synced vault</strong> stays until you delete it or your account. A new copy replaces the older of the two.</li>
         <li><strong>The beta list</strong> keeps an email address we invited until you ask us to remove it. Deleting an account with that verified address removes it too.</li>
         <li><strong>Website sessions</strong> last up to 30 days unless you sign out or revoke them sooner. A CSRF token lasts up to one hour. A passkey token, and a sign-in that waits for its code, last up to ten minutes.</li>
         <li><strong>Two-step sign-in data</strong> is deleted when you turn it off, use your recovery code instead of a code, or delete your account. A setup you don't finish is deleted within two hours.</li>
@@ -109,7 +126,7 @@
         <li><strong>Support requests</strong> are deleted 90 days after they close. A request waiting for your reply closes after 14 days, and any other closes after 60 days without activity.</li>
         <li><strong>Abuse reports</strong> follow the same periods. A report we passed to the authorities stays until we release it, even if you delete your account.</li>
         <li><strong>Mail</strong> stays until you delete it. Trash is emptied after 30 days.</li>
-        <li><strong>Mail addresses</strong> are never given to someone else, so we keep a hash of each claimed name for good.</li>
+        <li><strong>Usernames and Mail addresses</strong> are never given to someone else, so we keep a hash of each claimed name for good.</li>
         <li><strong>The mail server's log</strong> is deleted after 90 days. It holds the connecting IP address, the sender and recipient addresses and the time, and no subject or text.</li>
         <li><strong>The account service's log</strong> holds the time, the kind of request and the result, without your name, address or IP address. It's deleted when it reaches a size limit, not after a fixed time.</li>
         <li><strong>Backups</strong> are made every night and encrypted. The 14 newest stay on our servers. Copies stored elsewhere are deleted within 92 days, so something you delete can stay in a backup for that long. We also make an encrypted backup before each server update, and those have no fixed end yet.</li>
@@ -135,9 +152,14 @@
       <p>Backblaze and Cloudflare are established in the United States. Backblaze stores the encrypted backups inside the EU. For Cloudflare we rely on its data processing terms, including the European Commission's standard contractual clauses. Some blocklists are run from outside the EEA, and they get only the lookups described above.</p>
     </div>
 
+    <div id="children">
+      <h2>Children</h2>
+      <p>You must be at least 14 to create an account. If you think a younger child has one, write to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> and we delete it.</p>
+    </div>
+
     <div id="rights">
       <h2>Your rights</h2>
-      <p>Under applicable law you can ask for access to your data, correction, deletion, restriction, and a portable copy, and you can object to processing based on legitimate interests. Email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> to use these rights. You can also complain to your local data protection authority. Where the GDPR applies, we aim to reply within one month.</p>
+      <p>Under applicable law you can ask for access to your data, correction, deletion, restriction, and a portable copy, and you can object to processing based on legitimate interests. Email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> to use these rights. You can also complain to the data protection authority where you live or work. In Lithuania that is the <a href="https://vdai.lrv.lt" rel="noreferrer">State Data Protection Inspectorate</a>, L. Sapiegos g. 17, 10312 Vilnius. Where the GDPR applies, we aim to reply within one month.</p>
     </div>
 
     <div id="delete">
@@ -154,7 +176,7 @@
     <div id="contact">
       <h2>Contact and changes</h2>
       <p>Send privacy questions and requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a> or use the <a href="/support">support page</a>. Before a material change applies to existing accounts, we will publish the new version and highlight what changed.</p>
-      <p>This version names who runs Sesame and adds Sesame Mail, diagnostics reports, two-step sign-in, recovery codes, backups, logs, Backblaze and the spam blocklists. It also corrects how long we keep support requests, and says which subjects and drafts are stored encrypted and which mail our server can still read.</p>
+      <p>This version adds our postal address, what hosted Sync stores, the age limit, and where to complain in Lithuania. It also says that we never give a used username to someone else.</p>
       <p class="doc-meta">Version {LEGAL_VERSION} · Updated {LEGAL_UPDATED}.</p>
     </div>
   </article>
