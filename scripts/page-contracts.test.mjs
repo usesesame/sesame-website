@@ -942,7 +942,7 @@ test('the privacy page explains Mail, every period and every company, and drops 
   assert.match(mail, /Mail encrypts the copy in your Sent folder/)
   assert.match(mail, /We never receive the passphrase/)
   const retention = part('retention', 'companies')
-  for (const period of [/90 days without use/, /deleted after 30 days, or after 7 days when no account sent them/, /deleted 90 days after they close/, /closes after 14 days, and any other closes after 60 days/, /stay for 180 days/, /Trash is emptied after 30 days/, /log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /backup before each server update, and those have no fixed end/]) {
+  for (const period of [/90 days without use/, /deleted after 30 days, or after 7 days when no account sent them/, /deleted 90 days after they close/, /closes after 14 days, and any other closes after 60 days/, /stay for 180 days/, /Trash is emptied after 30 days/, /log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /backup before each server update\. We delete those after 90 days, except the newest one/]) {
     assert.match(retention, period)
   }
   const companies = part('companies', 'transfers')
