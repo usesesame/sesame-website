@@ -19,7 +19,7 @@ export const releaseFeedPath = '/releases.xml'
 
 export const extensionSourceUrl = `${sourceOrg}/sesame-browser-extension`
 
-export const extensionVersion = '0.6.0'
+export const extensionVersion = '0.7.0'
 export const extensionPackage = `sesame-extension-${extensionVersion}-chromium.zip`
 export const pairedExtensionUrl = `${extensionSourceUrl}/releases/tag/v${extensionVersion}`
 
