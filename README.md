@@ -1,11 +1,26 @@
-# Sesame website
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.png">
+    <img src="docs/hero-light.png" alt="The Sesame logo and the words The front door. Below them the Sesame homepage with a brass padlock">
+  </picture>
+</h1>
 
-This is the public website of [Sesame](https://github.com/usesesame/sesame-desktop),
-at [usesesame.app](https://usesesame.app). It has the product pages, pricing,
-roadmap, release notes, legal pages and help.
+<p align="center">
+  <b>This is where people meet Sesame for the first time.</b><br>
+  The source of <a href="https://usesesame.app">usesesame.app</a>: the padlock you can play with, the help pages,<br>
+  the changelog and the small print.
+</p>
 
-The site is static. It has no accounts and no vault data, because signing in
-happens on a separate site.
+<p align="center">
+  <a href="https://usesesame.app"><b>Visit it</b></a>
+  &nbsp;·&nbsp;
+  <a href="#run-it">Run it</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/usesesame/sesame-desktop">The app itself</a>
+</p>
+
+There is no account and no vault in here. The site is a set of plain files, and
+signing in happens somewhere else.
 
 ## Run it
 
@@ -17,7 +32,19 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Then open the address it prints.
+Open the address it prints, and try the padlock.
+
+## Tell people about a new version
+
+Add the newest desktop release at the top of
+[release-history.json](src/lib/release-history.json):
+
+- its version and date
+- a short title about the main change
+- one or two sentences for each change
+- anything people need to do after they update
+
+The homepage, the changelog and the news feed all pick it up from there.
 
 ## Build it
 
@@ -25,7 +52,8 @@ Then open the address it prints.
 npm run build
 ```
 
-`.env.local` holds the settings. The build stops without the first three.
+The settings are in `.env.local`. The build stops if one of the first three is
+missing.
 
 | Setting | What it is |
 | --- | --- |
@@ -36,32 +64,14 @@ npm run build
 | `VITE_SESAME_ACCOUNT_URL` | Optional. Adds links to the account site |
 | `VITE_SESAME_MAIL_URL` | Optional. Adds a link to Sesame Mail |
 
-## Check your change
+Before you send a change, run `npm run ci`. GitHub also builds the site without
+the optional settings and checks that it only names hosts it uses.
 
-```sh
-npm run ci
-```
+## Find your way
 
-GitHub runs one more job, which builds the site without the optional settings and
-checks that it only names hosts it uses.
-
-## Update the changelog
-
-Add the newest desktop release at the top of
-[release-history.json](src/lib/release-history.json), with:
-
-- the published version and date
-- a short title about the main change
-- one or two sentences for each change
-- any steps people need to take after they update
-
-The homepage, the changelog and the Atom feed all read this file.
-
-## Read more
-
-- [Releasing](RELEASING.md): how to put a new version live or go back.
-- [Security](SECURITY.md): how to report a problem.
-
-## Licence
+| You want to | Go to |
+| --- | --- |
+| Put a new version live, or go back | [Releasing](RELEASING.md) |
+| Report a security problem | [Security](SECURITY.md) |
 
 The website is free software under the [AGPL 3.0 or later](LICENSE).
