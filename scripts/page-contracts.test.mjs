@@ -231,7 +231,7 @@ test('the pricing page offers a download only while downloads are open', async (
 
 test('the privacy page covers the Android app in its scope, its contents and its own section', async () => {
   const privacy = await read('pages', 'PrivacyPage.svelte')
-  assert.match(privacy, /Applies to \{siteHost\}, the Sesame website account, Sesame Mail, the Sesame browser extension, and the Sesame Android app/)
+  assert.match(privacy, /Applies to \{siteHost\}, the Sesame website account, hosted Sync, Sesame Mail, the Sesame browser extension, and the Sesame Android app/)
   assert.match(privacy, /<a href="#extension">Browser extension<\/a>\n\s*<a href="#android">Android app<\/a>/)
   const extension = privacy.indexOf('<div id="extension">')
   const android = privacy.indexOf('<div id="android">')
@@ -355,29 +355,32 @@ test('secondary buttons take their fill from the page ink, and stay solid over t
   assert.doesNotMatch(css, /var\(--button-secondary-(?:hover-)?bg\)/)
 })
 
-test('a malformed Mail address stops the build and an empty one leaves the link out', async () => {
-  const load = async (mail) => {
-    const env = {
-      VITE_SESAME_SITE_ORIGIN: 'https://website.test.invalid',
-      VITE_SESAME_PRIVACY_EMAIL: 'privacy@website.test.invalid',
-      VITE_SESAME_MAIL_URL: mail,
-    }
-    const server = await createServer({
-      root: fileURLToPath(new URL('..', import.meta.url)),
-      configFile: false,
-      envFile: false,
-      appType: 'custom',
-      logLevel: 'silent',
-      optimizeDeps: { noDiscovery: true },
-      server: { middlewareMode: true, ws: false, watch: null },
-      define: Object.fromEntries(Object.entries(env).map(([name, value]) => [`import.meta.env.${name}`, JSON.stringify(value)])),
-    })
-    try {
-      return (await server.ssrLoadModule('/src/lib/runtime-config.ts')).mailOrigin
-    } finally {
-      await server.close()
-    }
+async function loadRuntimeConfig(changes) {
+  const env = {
+    VITE_SESAME_SITE_ORIGIN: 'https://website.test.invalid',
+    VITE_SESAME_PRIVACY_EMAIL: 'privacy@website.test.invalid',
+    VITE_SESAME_OPERATOR_ADDRESS: 'Example Street 1, 00000 Example City',
+    ...changes,
   }
+  const server = await createServer({
+    root: fileURLToPath(new URL('..', import.meta.url)),
+    configFile: false,
+    envFile: false,
+    appType: 'custom',
+    logLevel: 'silent',
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, ws: false, watch: null },
+    define: Object.fromEntries(Object.entries(env).map(([name, value]) => [`import.meta.env.${name}`, JSON.stringify(value)])),
+  })
+  try {
+    return await server.ssrLoadModule('/src/lib/runtime-config.ts')
+  } finally {
+    await server.close()
+  }
+}
+
+test('a malformed Mail address stops the build and an empty one leaves the link out', async () => {
+  const load = async (mail) => (await loadRuntimeConfig({ VITE_SESAME_MAIL_URL: mail })).mailOrigin
   assert.equal(await load('https://mail.test.invalid'), 'https://mail.test.invalid')
   assert.equal(await load(''), '')
   for (const value of ['mail.test.invalid', 'http://mail.test.invalid', 'https://mail.test.invalid/inbox', 'javascript:alert(1)']) {
@@ -929,7 +932,7 @@ test('the privacy page explains Mail, every period and every company, and drops 
     assert.ok(start > 0 && start < end, `${id} comes before ${next}`)
     return privacy.slice(start, end)
   }
-  assert.match(part('controller', 'data'), /runs Sesame and the website at \{siteHost\}, and is the data controller for your website account and Sesame Mail/)
+  assert.match(part('controller', 'data'), /runs Sesame and the website at \{siteHost\}, and is the data controller for your website account, hosted Sync and Sesame Mail/)
   const data = part('data', 'mail')
   assert.match(data, /username or email address, a recovery email if you add one/)
   assert.match(data, /name, app version, system and last use of each desktop/)
@@ -939,7 +942,7 @@ test('the privacy page explains Mail, every period and every company, and drops 
   assert.match(mail, /Mail encrypts the copy in your Sent folder/)
   assert.match(mail, /We never receive the passphrase/)
   const retention = part('retention', 'companies')
-  for (const period of [/90 days without use/, /deleted after 30 days, or after 7 days when no account sent them/, /deleted 90 days after they close/, /closes after 14 days, and any other closes after 60 days/, /stay for 180 days/, /Trash is emptied after 30 days/, /log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /backup before each server update, and those have no fixed end/]) {
+  for (const period of [/90 days without use/, /deleted after 30 days, or after 7 days when no account sent them/, /deleted 90 days after they close/, /closes after 14 days, and any other closes after 60 days/, /stay for 180 days/, /Trash is emptied after 30 days/, /log<\/strong> is deleted after 90 days/, /14 newest/, /within 92 days/, /backup before each server update\. We delete those after 90 days, except the newest one and any we still need to undo an update\./]) {
     assert.match(retention, period)
   }
   const companies = part('companies', 'transfers')
@@ -950,6 +953,59 @@ test('the privacy page explains Mail, every period and every company, and drops 
   for (const wrong of [/no others/, /no automatic expiry/, /until you ask us to delete it/, /forwards mail/, /doesn't delete messages stored in Sesame Mail/]) {
     assert.doesNotMatch(privacy, wrong)
   }
+})
+
+test('the terms and the privacy policy name who runs Sesame with a postal address, and a build without one stops', async () => {
+  for (const page of ['TermsPage.svelte', 'PrivacyPage.svelte']) {
+    const text = await read('pages', page)
+    assert.match(text, /Domantas Rutkauskas runs [^\n]*The postal address is \{operatorAddress\}\./, page)
+    assert.match(text, /\{privacyEmail\}<\/a>/, page)
+  }
+  assert.equal((await loadRuntimeConfig({})).operatorAddress, 'Example Street 1, 00000 Example City')
+  for (const value of ['', '  ', 'Example Street 1\n00000 Example City']) {
+    await assert.rejects(loadRuntimeConfig({ DEV: false, VITE_SESAME_OPERATOR_ADDRESS: value }), /VITE_SESAME_OPERATOR_ADDRESS must be/, value)
+  }
+})
+
+test('the repository holds only the invented postal address', async () => {
+  const invented = 'Example Street 1, 00000 Example City'
+  for (const file of ['.env.example', '.github/workflows/ci.yml']) {
+    const text = await readFile(new URL(`../${file}`, import.meta.url), 'utf8')
+    const addresses = [...text.matchAll(/VITE_SESAME_OPERATOR_ADDRESS\s*[:=]\s*(.*)/g)].map(([, address]) => address.trim())
+    assert.deepEqual(addresses, [invented], file)
+  }
+  assert.equal((await loadRuntimeConfig({ DEV: true, VITE_SESAME_OPERATOR_ADDRESS: '' })).operatorAddress, invented)
+})
+
+test('the terms and the privacy policy show the current version and its date', async () => {
+  const legal = await read('lib', 'legal.ts')
+  assert.match(legal, /LEGAL_VERSION = '2027-01-02'/)
+  assert.match(legal, /LEGAL_UPDATED = '2 January 2027'/)
+  for (const page of ['TermsPage.svelte', 'PrivacyPage.svelte']) {
+    assert.equal((await read('pages', page)).match(/Version \{LEGAL_VERSION\} · Updated \{LEGAL_UPDATED\}/g)?.length, 2, page)
+  }
+})
+
+test('the terms say how to report and complain, when an account is restricted, and which law and court apply', async () => {
+  const terms = await read('pages', 'TermsPage.svelte')
+  for (const id of ['operator', 'accept', 'beta', 'accounts', 'services', 'restrictions', 'complaints', 'licence', 'liability', 'changes', 'law']) {
+    assert.ok(terms.includes(`href="#${id}"`) && terms.includes(`<div id="${id}">`), id)
+  }
+  for (const promise of [/at least 14 to create an account/, /with the reason and how to disagree/, /pause your outgoing mail when you send too much at once, when too many messages go to addresses that don't exist, or when people report your mail as spam/, /A person always decides before an account is suspended/, /at most 48 hours later/, /extend it by up to 30 days at a time/, /answers within 14 days, for free/, /You can go to court at any time/, /gross negligence/, /at least 30 days before it applies/, /Lithuanian law applies/, /only in the country where you live/]) {
+    assert.match(terms, promise)
+  }
+  assert.doesNotMatch(terms, /every other restriction/)
+  const complaints = terms.slice(terms.indexOf('<div id="complaints">'), terms.indexOf('<div id="licence">'))
+  assert.match(complaints, /\{#if reportUrl\}with the <a href=\{reportUrl\}>report form<\/a> or by email to\{:else\}by email to\{\/if\} <a [^\n]*?>\{privacyEmail\}<\/a>\. A person reviews/)
+  assert.match(complaints, /write to <a href="\/support">support<\/a> or <a [^\n]*?>\{privacyEmail\}<\/a> and say/)
+})
+
+test('the privacy policy says what hosted Sync stores and for how long, the age limit, and where to complain', async () => {
+  const privacy = await read('pages', 'PrivacyPage.svelte')
+  for (const fact of [/Up to two encrypted copies of your vault/, /<li>Each device's public keys, the time it was added, and its name in encrypted form\.<\/li>/, /A copy of the vault key for each device that still has to receive it, which only that device can open\. We keep it until the device confirms that it has the key, the key changes again, or the synced vault is deleted\./, /Only a device that is already in Sync can let a new one in/, /up to 10,000 change records/, /how many devices you have, when they sync and how large the encrypted vault is/, /A synced vault<\/strong> stays until you delete it, delete your account, or the last device leaves Sync/, /After a device is removed or leaves, or you change the vault key, the next upload deletes all older copies/, /When the last device leaves Sync, the whole synced vault is deleted/, /Mail addresses on Sesame's own domains<\/strong> are never given to someone else, so we keep a hash of each claimed name for good\./, /doesn't cover addresses on a domain you bring yourself/, /at least 14 to create an account/, /State Data Protection Inspectorate/]) {
+    assert.match(privacy, fact)
+  }
+  assert.equal(privacy.match(/copy of the vault key/g).length, 1)
 })
 
 test('the privacy and cookie pages say what two-step sign-in stores, that the server can read the secret, and for how long', async () => {

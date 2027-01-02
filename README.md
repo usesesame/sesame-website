@@ -13,9 +13,10 @@ cp .env.example .env.local
 npm run build
 ```
 
-The build needs `VITE_SESAME_SITE_ORIGIN` and `VITE_SESAME_PRIVACY_EMAIL`,
-because the origin goes into canonical URLs and the sitemap and the privacy
-policy publishes the email. `.env.local` holds them for every later command,
+The build needs `VITE_SESAME_SITE_ORIGIN`, `VITE_SESAME_PRIVACY_EMAIL` and
+`VITE_SESAME_OPERATOR_ADDRESS`, because the origin goes into canonical URLs and
+the sitemap, and the terms and the privacy policy publish the email and the
+postal address. `.env.local` holds them for every later command,
 and a deployment sets them in its own environment. Three more are optional.
 `VITE_SESAME_API_URL` lets the site refresh product, plan and release
 information from the API, and without it every page renders from the local
