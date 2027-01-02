@@ -44,7 +44,7 @@ export const routes: Route[] = [
     path: '/roadmap',
     key: 'roadmap',
     title: 'Roadmap | Sesame Password Manager',
-    description: 'What works today and what is in progress for Sesame: desktop vaults, self-hosted and hosted Sync, Android beta, Sesame Mail, passkeys, and SSH agent.',
+    description: 'What works today, what is in progress and what is planned for Sesame: the desktop app, passkeys, Sync, Sesame Mail and the Android app.',
     index: true,
   },
   {

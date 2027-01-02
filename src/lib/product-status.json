@@ -10,7 +10,7 @@
   "cloudSyncAvailable": true,
   "publicDownload": true,
   "updated": "2026-07-13",
-  "registrationMode": "invite",
+  "registrationMode": "public",
   "accountPurposes": [
     "signed downloads",
     "licences",
