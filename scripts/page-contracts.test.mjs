@@ -494,7 +494,7 @@ test('browser setup covers the published package and a locked or closed desktop'
   const install = guides.find(guide => guide.key === 'install-extension')
   assert.ok(install)
   assert.equal(install.next, 'pair-browser')
-  assert.match(install.summary, /Chrome Web Store if it lists 0\.7\.0\./)
+  assert.match(install.summary, /Chrome Web Store if it lists 0\.7\.1\./)
   const browser = supportGroups.find(group => group.key === 'browser')
   for (const guide of browser.guides) {
     const text = [guide.title, guide.summary, ...guide.steps, guide.note].join(' ')
