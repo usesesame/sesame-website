@@ -330,16 +330,20 @@ h1 .mono, h3 .mono, .release-history strong .mono { font-size: .8em; font-weight
 .release-group:first-of-type { margin-top: clamp(20px, 3.4vh, 28px); }
 .release-group-head { display: flex; align-self: start; align-items: center; gap: 14px; padding-top: 16px; color: var(--text); }
 .release-group-head h3 { margin: 0; font-size: var(--type-6); line-height: 1.1; }
+@media (min-width: 861px) {
+  .release-downloads .release-group-head { align-self: center; padding-top: 0; }
+}
 .release-files { margin: 0; padding: 0; list-style: none; }
-.release-files li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 8rem; align-items: center; gap: 8px clamp(16px, 3vw, 40px); padding: 16px 0; border-bottom: 1px solid var(--border-soft); }
+.release-files li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 7rem; align-items: center; gap: 8px clamp(16px, 3vw, 40px); padding: 16px 0; border-bottom: 1px solid var(--border-soft); }
 .release-files li:last-child { border-bottom: 0; }
-.release-files li > :last-child { justify-self: end; }
 .release-file-main { display: grid; gap: 3px; }
 .release-file-main strong { color: var(--text); font-size: var(--type-ui); }
 .release-file-main span { color: var(--text-muted); font-size: var(--type-2); line-height: 1.45; }
 .release-file-hash { display: grid; min-width: 0; gap: 3px; }
 .release-file-hash > span { color: var(--text); font-size: var(--type-2); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .release-files .button { white-space: nowrap; }
+.release-file-hash p { max-width: 56ch; margin: 0; color: var(--text-2); font-size: var(--type-2); line-height: 1.6; }
+.release-file-hash a { color: var(--accent-link); }
 .release-file-hash code { display: block; max-width: 36ch; color: var(--accent-link); font: var(--type-1) / 1.6 var(--font-code); user-select: all; }
 .release-file-hash code span { margin-right: .5ch; }
 .release-file-hash code span:last-child { margin-right: 0; }
@@ -368,7 +372,7 @@ h1 .mono, h3 .mono, .release-history strong .mono { font-size: .8em; font-weight
 .release-history h2 { margin: 0; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; }
 @media (max-width: 860px) {
   .release-group { grid-template-columns: minmax(0, 1fr); }
-  .release-files li { grid-template-columns: minmax(0, 1fr) auto; }
+  .release-files li { grid-template-columns: minmax(0, 1fr) 7rem; }
   .release-file-hash { grid-column: 1 / -1; grid-row: 2; }
   .release-signers div { grid-template-columns: minmax(0, 1fr); }
 }

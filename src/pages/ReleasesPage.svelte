@@ -180,7 +180,8 @@
 
       <div class="release-group" id="browser">
         <div class="release-group-head">
-          <h3>Browser extension</h3>
+          <PlatformIcon name="extension" size={34} />
+          <h3>Extension</h3>
         </div>
         <ul class="release-files">
           <li>
@@ -189,10 +190,10 @@
               <span>{extensionVersion} prerelease</span>
             </div>
             <div class="release-file-hash">
-              <small>
-                {#if extension.status === 'published'}If the <a href={extension.listingUrl} rel="noreferrer">Chrome Web Store</a> lists {extensionVersion}, install it there for automatic updates. {/if}
-                The Chromium ZIP needs manual updates. <a href="/support#install-extension">Installation guide</a>
-              </small>
+              <p>
+                {#if extension.status === 'published'}The <a href={extension.listingUrl} rel="noreferrer">Chrome Web Store</a> version updates itself, but it may still be older than {extensionVersion}. {/if}
+                The ZIP is {extensionVersion}, and you update it yourself. <a href="/support#install-extension">Installation guide</a>
+              </p>
             </div>
             <a class="button button-sm button-soft" href={pairedExtensionUrl} rel="noreferrer">Get {extensionVersion}</a>
           </li>
