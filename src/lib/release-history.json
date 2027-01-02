@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.10.0",
+    "publishedAt": "2027-01-02",
+    "title": "Passkeys and easier import",
+    "changes": [
+      "Your vault can keep passkeys. Saving and using them in your browser comes with extension 0.7.0, which isn't out yet.",
+      "Update every device you sync before you import your first passkey. Older versions can't open a vault with one.",
+      "Replace any passphrase you made on the Generator page in 0.9.0 or 0.9.1. They were easier to guess than they should be.",
+      "Import a KeePassXC database with its folders, and the attachments and passkeys that Sesame supports.",
+      "Bring in your passwords first when you start with an empty vault.",
+      "Quick access matches several words.",
+      "Only weak, reused, predictable or breached passwords mark a login now."
+    ]
+  },
+  {
     "version": "0.9.1",
     "publishedAt": "2026-12-28",
     "title": "Your tray is back!",

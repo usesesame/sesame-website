@@ -2,25 +2,25 @@
   "channel": "beta",
   "platform": "windows",
   "available": true,
-  "version": "0.9.1",
-  "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.9.1/Sesame_0.9.1_x64-setup.exe",
-  "sha256": "4ad848f0bf782b8d858065b7656aa2fd76e1e09f1b57f92437e9731bbeeaf286",
+  "version": "0.10.0",
+  "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.10.0/Sesame_0.10.0_x64-setup.exe",
+  "sha256": "7cd6b1a424e6e74708cfe2095aa04144d0c0b9914ea8aef9980f369c7eef673d",
   "signed": true,
   "message": "This build has a verified Tauri updater signature.",
-  "publishedAt": "2026-12-28T20:28:10Z",
+  "publishedAt": "2027-01-02T09:35:48Z",
   "supportedWindows": [
     "Windows 10",
     "Windows 11"
   ],
-  "releaseNotesUrl": "https://github.com/usesesame/sesame-desktop/releases/tag/v0.9.1",
+  "releaseNotesUrl": "https://github.com/usesesame/sesame-desktop/releases/tag/v0.10.0",
   "signingKeyId": "updater-v1",
   "rollbackNotice": "",
   "artifacts": [
     {
-      "name": "Sesame_0.9.1_x64-setup.exe",
+      "name": "Sesame_0.10.0_x64-setup.exe",
       "format": "nsis",
-      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.9.1/Sesame_0.9.1_x64-setup.exe",
-      "sha256": "4ad848f0bf782b8d858065b7656aa2fd76e1e09f1b57f92437e9731bbeeaf286",
+      "url": "https://github.com/usesesame/sesame-desktop/releases/download/v0.10.0/Sesame_0.10.0_x64-setup.exe",
+      "sha256": "7cd6b1a424e6e74708cfe2095aa04144d0c0b9914ea8aef9980f369c7eef673d",
       "signed": true
     }
   ]
