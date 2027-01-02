@@ -24,3 +24,5 @@ export const extensionPackage = `sesame-extension-${extensionVersion}-chromium.z
 export const pairedExtensionUrl = `${extensionSourceUrl}/releases/tag/v${extensionVersion}`
 
 export const discordUrl = 'https://discord.gg/qYvvsbfk7U'
+
+export const xUrl = 'https://x.com/usesesame'

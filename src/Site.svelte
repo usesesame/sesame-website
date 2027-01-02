@@ -6,7 +6,7 @@
   import { productFacts } from './lib/product-facts'
   import { loadStatus, productState } from './lib/product-state.svelte'
   import { accountUrl, mailOrigin, siteHost, siteOrigin } from './lib/runtime-config'
-  import { discordUrl, licenceUrl, releaseFeedPath, repositories, sourceOrg } from './lib/source-links'
+  import { discordUrl, licenceUrl, releaseFeedPath, repositories, sourceOrg, xUrl } from './lib/source-links'
   import CookiesPage from './pages/CookiesPage.svelte'
   import HomePage from './pages/HomePage.svelte'
   import NotFoundPage from './pages/NotFoundPage.svelte'
@@ -115,6 +115,9 @@
   <a class="header-social-link header-github" href={sourceOrg} target="_blank" rel="noopener noreferrer" aria-label="Sesame source on GitHub" title="Sesame source on GitHub">
     <BrandIcon name="github" size={19} />
   </a>
+  <a class="header-social-link" href={xUrl} target="_blank" rel="noopener noreferrer" aria-label="Sesame on X" title="Sesame on X">
+    <BrandIcon name="x" size={17} />
+  </a>
 {/snippet}
 
 <header class="site-header">
@@ -164,6 +167,9 @@
         <a class="button button-sm button-soft footer-community-link" href={sourceOrg} target="_blank" rel="noopener noreferrer">
           <BrandIcon name="github" size={15} />
           <span>GitHub</span>
+        </a>
+        <a class="button button-sm button-soft footer-community-link" href={xUrl} target="_blank" rel="noopener noreferrer" aria-label="Sesame on X" title="Sesame on X">
+          <BrandIcon name="x" size={15} />
         </a>
       </div>
     </div>
