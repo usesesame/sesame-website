@@ -12,7 +12,16 @@ release gets its own folder, and going live only moves the link.
    npm run activity:refresh
    ```
 
-2. Build the site and prepare the release.
+2. Put the real settings in `.env.local`. The copy of `.env.example` has made up
+   ones, and they would end up on the live site.
+
+   - `VITE_SESAME_SITE_ORIGIN` is the public address and starts with `https://`.
+   - `VITE_SESAME_PRIVACY_EMAIL` and `VITE_SESAME_OPERATOR_ADDRESS` are the real
+     email and postal address.
+   - `VITE_SESAME_API_URL`, `VITE_SESAME_ACCOUNT_URL` and `VITE_SESAME_MAIL_URL` are
+     real public addresses too. Leave one empty if you don't run that service.
+
+3. Build the site and prepare the release.
 
    ```sh
    npm run build
@@ -22,13 +31,13 @@ release gets its own folder, and going live only moves the link.
    The last line names the revision, which starts with `b`. Use it in place of
    `<revision>` below.
 
-3. Check that the proxy sends the right headers.
+4. Check that the proxy sends the right headers.
 
    ```sh
    npm run site:release:deploy /srv/website-releases caddy-check <revision> /etc/caddy/Caddyfile
    ```
 
-4. Go live.
+5. Go live.
 
    ```sh
    npm run site:release:deploy /srv/website-releases switch <revision>

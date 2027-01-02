@@ -44,7 +44,16 @@ Add the newest desktop release at the top of
 - one or two sentences for each change
 - anything people need to do after they update
 
-The homepage, the changelog and the news feed all pick it up from there.
+The homepage, the changelog and the news feed all pick it up from there. Then fetch
+the full notes and the current product status:
+
+```sh
+npm run notes:refresh
+VITE_SESAME_API_URL=https://api.usesesame.app npm run status:refresh
+```
+
+The notes come from the changelog on the desktop's main branch. The status comes from
+the live API, so publish the release there first. Commit the files they change.
 
 ## Build it
 
@@ -65,7 +74,8 @@ missing.
 | `VITE_SESAME_MAIL_URL` | Optional. Adds a link to Sesame Mail |
 
 Before you send a change, run `npm run ci`. GitHub also builds the site without
-the optional settings and checks that it only names hosts it uses.
+the optional settings and checks that it only names hosts it uses. There is no
+browser test suite yet, so open the pages you changed.
 
 ## Find your way
 
