@@ -73,11 +73,12 @@ export const supportGroups: SupportGroup[] = [
       {
         key: 'update',
         title: 'Update Sesame',
-        summary: 'On Windows, update in the app. On Linux, download the latest package.',
+        summary: 'Sesame tells you when a new version is ready. On most systems you can install it from Settings.',
         steps: [
-          'On Windows, open Settings and choose About Sesame. Choose Install update when one is ready, or Check for updates to look for one.',
-          'On Linux, download the new package from the releases page and install it over the old one.',
-          'After you replace an AppImage, start it once so it refreshes the browser helper.',
+          'To update, open Settings and choose About Sesame. Choose Install update when one is ready, or Check for updates to look for one.',
+          'On Linux, quit Sesame afterwards and open it again. The deb and rpm ask for an administrator password first.',
+          'If there is no Install update button, or Sesame says it can\'t install the update, download the new version from the releases page and install it over the old one. Sesame 0.10.0 and older never show the button on Linux.',
+          'After you replace an AppImage yourself, start it once so your browser can reach it again.',
         ],
       },
     ],
@@ -208,10 +209,10 @@ export const supportGroups: SupportGroup[] = [
       {
         key: 'linux-lock',
         title: 'Why does Sesame lock while I use another app?',
-        summary: 'Many Linux desktops do not say that you are still there.',
+        summary: 'Some Linux desktops do not say that you are still there.',
         steps: [
-          'On GNOME, using any app keeps your vault open.',
-          'On other desktops Sesame only sees what you do in its own window, so it locks once you leave that alone for the time you chose.',
+          'On GNOME, using any app keeps your vault open. From Sesame 0.11.0 on, a current KDE Plasma, Sway or Hyprland with Wayland can do that too.',
+          'Elsewhere Sesame only sees what you do in its own window, so it locks once you leave that alone for the time you chose.',
           'If that is too soon, choose a longer time for Lock automatically in Settings.',
         ],
       },
