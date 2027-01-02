@@ -114,6 +114,7 @@ export const supportGroups: SupportGroup[] = [
       },
       {
         key: 'login-button',
+        next: 'browser-passkeys',
         title: 'Show Fill with Sesame beside login fields',
         summary: 'The button is optional. You can fill from the toolbar without website access.',
         steps: [
@@ -121,6 +122,20 @@ export const supportGroups: SupportGroup[] = [
           'Allow access to all HTTPS sites when the browser asks.',
           'Click the username or password field. If the site is paused, open Sesame in the toolbar and choose Resume.',
         ],
+      },
+      {
+        key: 'browser-passkeys',
+        next: 'install-extension',
+        title: 'Use passkeys in your browser',
+        summary: 'Sesame saves passkeys and signs in with them once you turn them on.',
+        steps: [
+          'Update Sesame to 0.10.0 or newer on every computer you sync. Older versions cannot open a vault with a passkey in it.',
+          `Update the extension to ${extensionVersion} or newer. If you installed it from a ZIP, replace its files yourself.`,
+          'Open the extension options and turn on Show Sesame on websites, then Use Sesame for passkeys.',
+          'Reload pages that were already open.',
+          'Create a passkey or sign in with one on the site, then approve it in the Sesame window.',
+        ],
+        note: 'If Sesame is closed or you choose Not now, your browser handles the passkey instead. We have tried this in Chrome on Linux, but not on Windows or in Firefox yet.',
       },
       {
         key: 'extension-cannot-reach',

@@ -477,19 +477,19 @@ test('the product tour has a light and dark capture of each desktop view', async
 
 test('browser setup covers the published package and a locked or closed desktop', async () => {
   const { pairedExtensionUrl } = await import('../src/lib/source-links.ts')
-  assert.equal(pairedExtensionUrl, 'https://github.com/usesesame/sesame-browser-extension/releases/tag/v0.6.0')
+  assert.equal(pairedExtensionUrl, 'https://github.com/usesesame/sesame-browser-extension/releases/tag/v0.7.0')
   const install = guides.find(guide => guide.key === 'install-extension')
   assert.ok(install)
   assert.equal(install.next, 'pair-browser')
-  assert.match(install.summary, /Chrome Web Store if it lists 0\.6\.0\./)
+  assert.match(install.summary, /Chrome Web Store if it lists 0\.7\.0\./)
   const browser = supportGroups.find(group => group.key === 'browser')
   for (const guide of browser.guides) {
     const text = [guide.title, guide.summary, ...guide.steps, guide.note].join(' ')
     for (const [, version] of text.matchAll(/\bv?(\d+\.\d+\.\d+)\b/gi)) {
-      assert.ok(['0.6.0', '0.8.1'].includes(version), `${guide.key} mentions ${version}`)
+      assert.ok(['0.7.0', '0.10.0'].includes(version), `${guide.key} mentions ${version}`)
     }
   }
-  assert.match(install.steps.join(' '), /sesame-extension-0\.6\.0-chromium\.zip.*Developer mode.*Load unpacked/)
+  assert.match(install.steps.join(' '), /sesame-extension-0\.7\.0-chromium\.zip.*Developer mode.*Load unpacked/)
   assert.match(install.note, /close the browser.*same folder.*same profile/i)
   assert.match(install.note, /The store updates automatically\./)
   assert.match(install.note, /On the extensions page, choose Reload next to Sesame\./)
