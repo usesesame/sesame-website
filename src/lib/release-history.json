@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.10.0",
+    "publishedAt": "2027-01-02",
+    "title": "Passkeys and easier import",
+    "changes": [
+      "Save passkeys and sign in with them in your browser. You need extension 0.7.0 for that.",
+      "Import a KeePassXC database with its folders, and the attachments and passkeys that Sesame supports.",
+      "Bring in your passwords first when you start with an empty vault.",
+      "Quick access matches several words.",
+      "Only weak, reused, predictable or breached passwords mark a login now."
+    ]
+  },
+  {
     "version": "0.9.1",
     "publishedAt": "2026-12-28",
     "title": "Your tray is back!",
