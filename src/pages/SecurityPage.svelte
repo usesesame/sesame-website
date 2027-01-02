@@ -113,7 +113,7 @@
               <h3>Someone uses your computer while you are away</h3>
               {@render toggle()}
             </summary>
-            <p>By default the vault locks after five minutes without use, and when your screen locks or the computer goes to sleep. On Linux this works when your desktop reports the lock to systemd. Some screen lockers don't, so lock Sesame yourself before you step away. On Linux, Sesame knows that you still use other apps only on GNOME. On other desktops it locks once you leave Sesame itself alone for that long.</p>
+            <p>By default the vault locks after five minutes without use, and when your screen locks or the computer goes to sleep. On Linux this works when your desktop reports the lock to systemd. Some screen lockers don't, so lock Sesame yourself before you step away. On Linux, Sesame knows that you still use other apps on GNOME and on current versions of KDE Plasma, Sway and Hyprland with Wayland. Elsewhere it locks once you leave Sesame itself alone for that long.</p>
             <p>If someone shows or copies 15 secrets in one minute or 40 in 15 minutes, Sesame asks for the master password again. To have it ask every two minutes, turn on Confirm before showing or copying in Settings, under Lock and password.</p>
             <p>After three wrong attempts, Sesame adds a delay. It starts at five seconds and grows to five minutes.</p>
           </details>
@@ -178,7 +178,7 @@
         <div><dt>Independent audit</dt><dd>Sesame has not had an independent audit. Keep an encrypted backup and move over a few accounts at a time.</dd></div>
         <div><dt>Browser extension</dt><dd>{#if extension.status === 'published'}The browser extension is in the Chrome Web Store only, and the Firefox version is experimental.{:else if extension.status === 'approved'}The Chrome Web Store has accepted the browser extension, and its listing is not live yet.{:else}The browser extension is not in a browser store yet.{/if}</dd></div>
         <div><dt>Windows</dt><dd>The Windows installer is not Authenticode signed yet, so SmartScreen warns on first run.</dd></div>
-        <div><dt>Linux</dt><dd>Linux packages do not update themselves yet, so download new versions from the <a href="/releases">releases page</a>.</dd></div>
+        <div><dt>Linux</dt><dd>Linux packages are not signed by a distribution key. You can <a href="/releases#check-a-download">check a download</a> yourself. From 0.11.0 on, Sesame checks each update before it installs it.</dd></div>
         <div><dt>Sync review</dt><dd>Sync has not had an independent security review{#if !facts.syncAvailable}, and the hosted Sesame service does not offer it yet{/if}.</dd></div>
         <div><dt>Key exchange</dt><dd>The post-quantum key exchange does not protect a vault key that was sent to a device before it had the newer key, and changing the vault key protects only what is written afterwards. Device signatures, the pairing code exchange, and the connection to your server are not post-quantum, and Sesame is not quantum safe.</dd></div>
       </dl>
