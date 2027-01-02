@@ -1,81 +1,67 @@
 # Sesame website
 
-This is the public site for Sesame: product pages, pricing, the roadmap,
-release notes, legal pages and support. It is fully static and holds no
-accounts or vault data, and anything that needs a sign-in lives in the account
-portal on its own origin.
+This is the public website of [Sesame](https://github.com/usesesame/sesame-desktop),
+at [usesesame.app](https://usesesame.app). It has the product pages, pricing,
+roadmap, release notes, legal pages and help.
 
-## Build
+The site is static. It has no accounts and no vault data, because signing in
+happens on a separate site.
 
-```bash
+## Run it
+
+You need Node.js 24.20.
+
+```sh
 npm ci
 cp .env.example .env.local
+npm run dev
+```
+
+Then open the address it prints.
+
+## Build it
+
+```sh
 npm run build
 ```
 
-The build needs `VITE_SESAME_SITE_ORIGIN`, `VITE_SESAME_PRIVACY_EMAIL` and
-`VITE_SESAME_OPERATOR_ADDRESS`, because the origin goes into canonical URLs and
-the sitemap, and the terms and the privacy policy publish the email and the
-postal address. `.env.local` holds them for every later command,
-and a deployment sets them in its own environment. Three more are optional.
-`VITE_SESAME_API_URL` lets the site refresh product, plan and release
-information from the API, and without it every page renders from the local
-copies. `VITE_SESAME_ACCOUNT_URL` adds links into the account portal and
-`VITE_SESAME_MAIL_URL` adds a link to Sesame Mail. The site leaves out the links
-for any address that isn't set.
+`.env.local` holds the settings. The build stops without the first three.
 
-## Update the changelog
+| Setting | What it is |
+| --- | --- |
+| `VITE_SESAME_SITE_ORIGIN` | Address of this website |
+| `VITE_SESAME_PRIVACY_EMAIL` | Email shown in the terms and privacy policy |
+| `VITE_SESAME_OPERATOR_ADDRESS` | Postal address shown in the same places |
+| `VITE_SESAME_API_URL` | Optional. Loads current product, plan and release details |
+| `VITE_SESAME_ACCOUNT_URL` | Optional. Adds links to the account site |
+| `VITE_SESAME_MAIL_URL` | Optional. Adds a link to Sesame Mail |
 
-Add the newest desktop release first in [release-history.json](src/lib/release-history.json).
-Use the published version and date, a short title about the main change and
-one sentence or two per item in `changes`. Include any steps people need to
-take after updating. The homepage links to the three newest entries.
-The full changelog and Atom feed share the same source.
+## Check your change
 
-## Test
-
-```bash
+```sh
 npm run ci
 ```
 
-That runs everything a pull request needs except the `static-only` job in
-GitHub CI, which builds with none of the optional addresses, refuses a
-Content-Security-Policy that names a host the site doesn't use, and stages and
-validates the result as a release. There is no browser test suite yet.
+GitHub runs one more job, which builds the site without the optional settings and
+checks that it only names hosts it uses.
 
-## Deploy
+## Update the changelog
 
-A release goes out in four steps. Refresh the commit counts in
-`src/lib/project-activity.json`. The release gate checks the timestamp
-and a release won't stage when that file is more than 14 days old. Then build
-and stage the release, check the proxy config, and switch to it.
+Add the newest desktop release at the top of
+[release-history.json](src/lib/release-history.json), with:
 
-```bash
-npm run activity:refresh
-npm run build
-npm run site:release:prepare dist /srv/website-releases
-npm run site:release:deploy /srv/website-releases caddy-check b<revision> /etc/caddy/Caddyfile
-npm run site:release:deploy /srv/website-releases switch b<revision>
-```
+- the published version and date
+- a short title about the main change
+- one or two sentences for each change
+- any steps people need to take after they update
 
-`switch` re-hashes every file and checks the headers before it moves the
-`current` link, and the move itself is a single rename. A page that was
-already loading can still ask for a file the new release no longer has. The
-previous release stays on disk, and `status` shows what is live.
+The homepage, the changelog and the Atom feed all read this file.
 
-`_headers` is the one source of the header policy, so change it rather than
-editing the proxy around it. `caddy-check` fails until the proxy config
-matches, which is why it runs before the switch.
+## Read more
 
-To go back to the previous release:
+- [Releasing](RELEASING.md): how to put a new version live or go back.
+- [Security](SECURITY.md): how to report a problem.
 
-```bash
-npm run site:release:deploy /srv/website-releases rollback
-```
+## Licence
 
-To set up a new host, create `/srv/website-releases` on the same filesystem as
-the old site and point the proxy root at `/srv/website-releases/current`. If
-the host has no Node, stage the release elsewhere, then run
-`ln -s releases/<revision> current.tmp && mv -Tf current.tmp current` from
-`/srv/website-releases` on the host. Afterwards run `switch <revision>` from a
-machine that can reach the release folder so the history records it.
+The website is free software under the [AGPL 3.0 or later](LICENSE).
