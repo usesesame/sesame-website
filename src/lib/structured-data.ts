@@ -1,6 +1,6 @@
 import { IMPORT_FORMAT_COUNT, pricingFaqEntries } from './product-facts'
 import { isDownloadable, parseProductRelease } from './product-parse'
-import { discordUrl, sourceOrg } from './source-links'
+import { discordUrl, sourceOrg, xUrl } from './source-links'
 import { supportGroups } from './support-guides'
 import rawRelease from './latest-release.json'
 
@@ -21,7 +21,7 @@ export function homeGraph(origin: string, email: string) {
         name: 'Sesame',
         url: `${origin}/`,
         email,
-        sameAs: [sourceOrg, discordUrl],
+        sameAs: [sourceOrg, discordUrl, xUrl],
       },
       {
         '@type': 'WebSite',

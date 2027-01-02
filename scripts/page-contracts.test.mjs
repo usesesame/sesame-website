@@ -316,7 +316,20 @@ test('the Discord server link appears in the header, footer, support page, and o
   assert.match(support, /Keep passwords, vault files, recovery kits, and security bugs out of chat\./)
 
   const structured = await read('lib', 'structured-data.ts')
-  assert.match(structured, /sameAs: \[sourceOrg, discordUrl\]/)
+  assert.match(structured, /sameAs: \[sourceOrg, discordUrl, xUrl\]/)
+})
+
+test('the X account link appears in the header, footer, and organization metadata without third-party embeds', async () => {
+  const links = await read('lib', 'source-links.ts')
+  assert.match(links, /export const xUrl = 'https:\/\/x\.com\/usesesame'/)
+
+  const site = await read('Site.svelte')
+  assert.match(site, /class="header-social-link" href=\{xUrl\} target="_blank" rel="noopener noreferrer"/)
+  assert.match(site, /class="button button-sm button-soft footer-community-link" href=\{xUrl\} target="_blank" rel="noopener noreferrer"/)
+  assert.doesNotMatch(site, /platform\.(twitter|x)\.com|twitter-timeline/i)
+
+  const structured = await read('lib', 'structured-data.ts')
+  assert.match(structured, /sameAs: \[sourceOrg, discordUrl, xUrl\]/)
 })
 
 test('links to the private account portal carry rel=nofollow so crawlers do not index noindex portal routes', async () => {
