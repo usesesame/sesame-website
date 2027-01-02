@@ -130,7 +130,7 @@
         <li><strong>Usernames and Mail addresses on Sesame's own domains</strong> are never given to someone else, so we keep a hash of each claimed name for good. This doesn't cover addresses on a domain you bring yourself.</li>
         <li><strong>The mail server's log</strong> is deleted after 90 days. It holds the connecting IP address, the sender and recipient addresses and the time, and no subject or text.</li>
         <li><strong>The account service's log</strong> holds the time, the kind of request and the result, without your name, address or IP address. It's deleted when it reaches a size limit, not after a fixed time.</li>
-        <li><strong>Backups</strong> are made every night and encrypted. The 14 newest stay on our servers. Copies stored elsewhere are deleted within 92 days, so something you delete can stay in a backup for that long. We also make an encrypted backup before each server update. We delete those after 90 days, except the newest one and any we still need to undo an update.</li>
+        <li><strong>Backups</strong> are made every night and encrypted. The 14 newest stay on our servers. Copies stored elsewhere are deleted within 92 days, so something you delete can stay in a backup for that long. We also make an encrypted backup before each server update. We delete those after 90 days, except the three newest and any we still need to undo an update.</li>
       </ul>
     </div>
 
