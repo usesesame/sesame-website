@@ -17,6 +17,7 @@ async function openSite() {
   const env = {
     VITE_SESAME_SITE_ORIGIN: 'https://website.test.invalid',
     VITE_SESAME_PRIVACY_EMAIL: 'privacy@website.test.invalid',
+    VITE_SESAME_OPERATOR_ADDRESS: 'Example Street 1, 00000 Example City',
     VITE_SESAME_ACCOUNT_URL: 'https://account.test.invalid',
   }
   const server = await createServer({

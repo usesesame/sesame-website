@@ -48,6 +48,13 @@ function configuredEmail(name: string, value: string | undefined): string {
   return email
 }
 
+function configuredPostalAddress(name: string, value: string | undefined): string {
+  const address = value?.trim()
+  if (!address && import.meta.env.DEV) return 'Example Street 1, 00000 Example City'
+  if (!address || /[\r\n<>]/.test(address)) throw new Error(`${name} must be a postal address on one line.`)
+  return address
+}
+
 // Required: a wrong canonical URL is an SEO defect that ships silently. No production origin is compiled in.
 export const siteOrigin = configuredOrigin('VITE_SESAME_SITE_ORIGIN', import.meta.env.VITE_SESAME_SITE_ORIGIN)
 
@@ -60,6 +67,8 @@ export const accountOrigin = optionalOrigin('VITE_SESAME_ACCOUNT_URL', import.me
 export const mailOrigin = optionalOrigin('VITE_SESAME_MAIL_URL', import.meta.env.VITE_SESAME_MAIL_URL)
 
 export const privacyEmail = configuredEmail('VITE_SESAME_PRIVACY_EMAIL', import.meta.env.VITE_SESAME_PRIVACY_EMAIL)
+
+export const operatorAddress = configuredPostalAddress('VITE_SESAME_OPERATOR_ADDRESS', import.meta.env.VITE_SESAME_OPERATOR_ADDRESS)
 
 // Null when no portal is configured; an unguarded relative path would 404 on a static site.
 export function accountUrl(path: string): string | null {
