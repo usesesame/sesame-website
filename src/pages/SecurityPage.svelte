@@ -113,7 +113,7 @@
               <h3>Someone uses your computer while you are away</h3>
               {@render toggle()}
             </summary>
-            <p>By default the vault locks after five minutes without use, and when your screen locks or the computer goes to sleep. On Linux this works when your desktop reports the lock to systemd. Some screen lockers don't, so lock Sesame yourself before you step away. On Linux, Sesame knows that you still use other apps on GNOME and on current versions of KDE Plasma, Sway and Hyprland with Wayland. Elsewhere it locks once you leave Sesame itself alone for that long.</p>
+            <p>By default the vault locks after five minutes without use, and when your screen locks or the computer goes to sleep. On Linux this works when your desktop reports the lock to systemd. Some screen lockers don't, so lock Sesame yourself before you step away. On Linux, Sesame knows that you still use other apps on GNOME. Other Wayland desktops can tell it too, such as a current KDE Plasma, Sway or Hyprland. Elsewhere it locks once you leave Sesame itself alone for that long.</p>
             <p>If someone shows or copies 15 secrets in one minute or 40 in 15 minutes, Sesame asks for the master password again. To have it ask every two minutes, turn on Confirm before showing or copying in Settings, under Lock and password.</p>
             <p>After three wrong attempts, Sesame adds a delay. It starts at five seconds and grows to five minutes.</p>
           </details>
