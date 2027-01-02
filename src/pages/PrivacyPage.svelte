@@ -33,7 +33,7 @@
   <article class="document-copy">
     <div id="controller">
       <h2>Who is responsible</h2>
-      <p>Domantas Rutkauskas runs Sesame and the website at {siteHost}, and is the data controller for your website account, hosted Sync and Sesame Mail. The postal address is {operatorAddress}. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>. Once the company that will run Sesame is registered, its name and address will be here.</p>
+      <p>Domantas Rutkauskas runs Sesame and the website at {siteHost}, and is the data controller for your website account, hosted Sync and Sesame Mail. The postal address is {operatorAddress}. Send privacy requests to <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.</p>
     </div>
 
     <div id="data">
