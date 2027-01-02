@@ -125,10 +125,12 @@ export const supportGroups: SupportGroup[] = [
       },
       {
         key: 'browser-passkeys',
+        next: 'install-extension',
         title: 'Use passkeys in your browser',
         summary: 'Sesame saves passkeys and signs in with them once you turn them on.',
         steps: [
           'Update Sesame to 0.10.0 or newer on every computer you sync. Older versions cannot open a vault with a passkey in it.',
+          `Update the extension to ${extensionVersion} or newer. If you installed it from a ZIP, replace its files yourself.`,
           'Open the extension options and turn on Show Sesame on websites, then Use Sesame for passkeys.',
           'Reload pages that were already open.',
           'Create a passkey or sign in with one on the site, then approve it in the Sesame window.',
