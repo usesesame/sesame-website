@@ -149,7 +149,7 @@
       <p>If your quick access shortcut stops working, choose a new one in Settings. It needs Ctrl, Alt or the Windows key with a letter, a digit or F1 to F12. Type function keys out, like Ctrl+Alt+F9. On Linux, your desktop decides which keys an app gets.</p>
       <p>If you use Sync, update Sesame on all your devices. If one has left Sync, the others may ask you to take a new vault key. You need your master password, and each device gives you a new recovery kit to save.</p>
       <p>If you run your own server, <a href={selfHostingUrl} rel="noreferrer">update it to 0.7.5 or later</a> first. Older servers cannot answer the new identity check.</p>
-      <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile once</a> to fill and save passwords.</p>
+      <p>{chromeExtensionNeeds} <a href="/support#pair-browser">Pair each browser profile once</a> to fill and save passwords. Passkeys in your browser need extension 0.7.0, which isn't out yet.</p>
     </aside>
     <div class="release-downloads">
       <h2>Downloads</h2>
